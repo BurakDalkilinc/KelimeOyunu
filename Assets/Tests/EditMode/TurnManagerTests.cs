@@ -57,6 +57,33 @@ public class TurnManagerTests
 
     static void Kill(PlayerState player) => player.Health.TakeDamage(999);
 
+    // ---- Deneme kancası: zorunlu yazan ----
+
+    [Test]
+    public void DebugForcedWriter_IsChosenEveryRoll_WhileAlive()
+    {
+        PlayerState forced = match.Players[2];
+        turns.DebugForcedWriter = forced;
+
+        turns.Start();
+        Assert.AreSame(forced, turns.Writer);
+
+        turns.Tick(config.diceSeconds + config.typingSeconds); // Süre doldu, yeni zar
+        Assert.AreSame(forced, turns.Writer);
+    }
+
+    [Test]
+    public void DebugForcedWriter_IsIgnored_WhenEliminated()
+    {
+        PlayerState forced = match.Players[2];
+        Kill(forced);
+        turns.DebugForcedWriter = forced;
+
+        turns.Start();
+        Assert.AreNotSame(forced, turns.Writer);
+        Assert.IsTrue(turns.Writer.IsAlive);
+    }
+
     // ---- Maç sonu ----
 
     [Test]

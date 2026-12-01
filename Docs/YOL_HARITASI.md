@@ -62,7 +62,7 @@ Claude `/sonraki-adim` ile buradaki ilk işaretlenmemiş görevi alır.
 
 ## Aşama 5 — Steam sayfası ve demo
 - [x] Oyun adı, logo, kapsül görselleri (ad: WordRoyale; görseller `Steam/Store/`, üretici `Tools/GenerateStoreArt.py`)
-- [ ] 30 sn fragman
+- [x] 30 sn fragman (`Steam/Trailer/WordRoyale_Trailer_30s.mp4`; oyun içi kayıt `Assets/Scripts/Trailer/`, kurgu Remotion `Steam/Trailer/remotion`; bkz. `Steam/Trailer/README.md`)
 - [ ] Steam sayfası yayında, wishlist toplanıyor
 - ~~Next Fest demosu~~ (iptal: oyunun demosu olmayacak)
 

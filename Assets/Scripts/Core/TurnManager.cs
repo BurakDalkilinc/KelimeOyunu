@@ -45,6 +45,12 @@ public class TurnManager : ITurnView
     /// <summary>Maç bittiğinde kazanan.</summary>
     public PlayerState Winner { get; private set; }
 
+    /// <summary>
+    /// Deneme/fragman aracı için: doluysa ve hayattaysa zar her atışta bu oyuncuyu seçer (zar animasyonu yine oynar).
+    /// Normal oyunda hep null'dır.
+    /// </summary>
+    public PlayerState DebugForcedWriter { get; set; }
+
     bool IsRunning => Phase == TurnPhase.Dice || Phase == TurnPhase.Typing || Phase == TurnPhase.Result;
 
     public TurnManager(GameConfig config, MatchState match, Dice dice, MatchWordTracker words)
@@ -150,7 +156,7 @@ public class TurnManager : ITurnView
         TurnNumber++;
         CurrentWord = null;
 
-        Writer = dice.Roll(match.AlivePlayers);
+        Writer = DebugForcedWriter != null && DebugForcedWriter.IsAlive ? DebugForcedWriter : dice.Roll(match.AlivePlayers);
         foreach (PlayerState player in match.AlivePlayers)
             player.MissedTurns = player == Writer ? 0 : player.MissedTurns + 1;
 

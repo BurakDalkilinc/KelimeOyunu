@@ -38,3 +38,6 @@ crashlytics-build.properties
 
 # Build: oyunla birlikte gönderilmeyecek hata ayıklama yedeği
 *_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# Fragman: büyük video dosyaları (kaynaktan yeniden üretilir, bkz. Steam/Trailer/README.md)
+Steam/Trailer/*.mp4
