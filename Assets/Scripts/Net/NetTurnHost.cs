@@ -75,7 +75,18 @@ public class NetTurnHost
     /// </summary>
     public SubmitStatus Submit(int senderPlayerId, string text)
     {
-        return Turns.SubmitWord(senderPlayerId, text);
+        return Submit(senderPlayerId, text, out _);
+    }
+
+    /// <summary>
+    /// <see cref="Submit(int, string)"/> gibi; ayrıca <see cref="SubmitStatus.Suggested"/>'da önerilen kelimeyi verir (diğerlerinde null).
+    /// Öneri yalnızca gönderene, kimliğiyle iletilir; istemci kendi dilindeki adını gösterir.
+    /// </summary>
+    public SubmitStatus Submit(int senderPlayerId, string text, out WordEntry suggestion)
+    {
+        SubmitStatus status = Turns.SubmitWord(senderPlayerId, text);
+        suggestion = status == SubmitStatus.Suggested ? Turns.LastSuggestion : null;
+        return status;
     }
 
     /// <summary>

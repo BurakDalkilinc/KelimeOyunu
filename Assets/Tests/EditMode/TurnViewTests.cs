@@ -134,7 +134,8 @@ public class TurnViewTests
         public override PlayerState LocalPlayer => Local;
         public override string DescribeLocalStatus() => "";
         public override string DescribeShove() => "";
-        public override void SubmitWord(string text, System.Action<SubmitStatus> onResult) { }
+        public override void SubmitWord(string text, System.Action<SubmitStatus, WordEntry> onResult) { }
+        public override IReadOnlyList<WordEntry> AllWords => new List<WordEntry>();
         public override bool CanRestart => false;
         public override void Restart() { }
     }

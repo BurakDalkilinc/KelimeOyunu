@@ -50,6 +50,24 @@ public class TypingBoxView : MonoBehaviour
     /// <summary>Kutunun içindeki metin (yalnızca sıra sendeyken çizilir).</summary>
     public string Text { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Kutunun üstündeki öneri satırı ("Ejderha mı demek istedin? (Enter: evet)"); boşsa ipucu görünür.
+    /// Hata yazısı varken hata önce gelir.
+    /// </summary>
+    public string Suggestion
+    {
+        get => suggestion;
+        set
+        {
+            string next = value ?? string.Empty;
+            if (next.Length > 0 && next != suggestion) suggestionAt = Time.unscaledTime;
+            suggestion = next;
+        }
+    }
+
+    string suggestion = string.Empty;
+    float suggestionAt = -1000f;
+
     /// <summary>Kutunun son çizildiği yer (gizlenince son açık hali saklanır). Uçan harfler buradan çıkar.</summary>
     public Rect LastBoxRect { get; private set; }
 
@@ -481,17 +499,22 @@ public class TypingBoxView : MonoBehaviour
         return die != null && die.rect.width > 0f ? die.rect.height / die.rect.width : 1f;
     }
 
-    /// <summary>Kutunun üstünde: sıra sendeyken ipucu, hata olunca kırmızı sebep.</summary>
+    /// <summary>Kutunun üstünde: sıra sendeyken ipucu, öneri varsa sarı "X mı demek istedin?", hata olunca kırmızı sebep.</summary>
     void DrawHint(Rect box, float u, float now)
     {
         bool hasFeedback = feedback.Length > 0 && now < feedbackUntil;
+        bool hasSuggestion = !hasFeedback && mode == TypingBoxMode.Typing && suggestion.Length > 0;
         if (mode != TypingBoxMode.Typing && !hasFeedback) return;
 
-        string text = hasFeedback ? feedback : Loc.T("typing.hint");
-        lineStyle.fontSize = Mathf.Max(1, Mathf.RoundToInt(config.typeBoxHintFontPixels * PixelScale));
+        string text = hasFeedback ? feedback : hasSuggestion ? suggestion : Loc.T("typing.hint");
+        float pop = hasSuggestion
+            ? UiTween.PunchIn(now - suggestionAt, config.uiLetterPopSeconds * 2f, config.uiLetterPopStartScale, config.uiLetterPopOvershoot)
+            : 1f;
+        lineStyle.fontSize = Mathf.Max(1, Mathf.RoundToInt(config.typeBoxHintFontPixels * PixelScale * pop));
         lineStyle.alignment = TextAnchor.LowerCenter;
         Rect r = new Rect(box.x - box.width, box.y - config.typeBoxDieSizePixels * u - lineStyle.fontSize * 1.6f, box.width * 3f, lineStyle.fontSize * 1.5f);
-        Color color = hasFeedback ? config.typeBoxBadTextColor : config.typeBoxHintColor;
+        Color color = hasFeedback ? config.typeBoxBadTextColor : hasSuggestion ? config.typeBoxGlowColor : config.typeBoxHintColor;
+        if (hasSuggestion) color.a = 1f;
         UiSprites.OutlinedLabel(r, text, lineStyle, WithAlpha(color, alpha), WithAlpha(config.typeBoxOutlineColor, alpha * 0.9f),
                                 Mathf.Max(1f, Mathf.Round(PixelScale * 0.5f)));
         lineStyle.alignment = TextAnchor.MiddleLeft;

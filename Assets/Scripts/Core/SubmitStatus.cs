@@ -22,6 +22,12 @@ public enum SubmitStatus
     /// <summary>Kelime kabul edildi, sonuç aşaması başladı.</summary>
     Accepted,
 
-    /// <summary>Bilinmeyen kelime kabul edildi; zararsız "???" yaratığı çıkar, tur yanmaz.</summary>
-    AcceptedUnknown
+    /// <summary>Sözlükte yok ve benzeri de yok ("Böyle bir kelime yok, tekrar yaz!"). Süre işler, tekrar denenebilir.</summary>
+    Unknown,
+
+    /// <summary>
+    /// Sözlükte yok ama benzeri var ("Ejderha mı demek istedin?"). Önerilen kelime cevapla birlikte gelir; oyuncu Enter'a
+    /// basarsa istemci onu gönderir (host yine doğrular). Süre işler, kelime kilitlenmez.
+    /// </summary>
+    Suggested
 }

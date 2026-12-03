@@ -62,6 +62,8 @@
     {"key": "feedback.blocked", "value": "Bu kelime yasak."},
     {"key": "feedback.already_used", "value": "Bu kelime bu maçta zaten kullanıldı!"},
     {"key": "feedback.not_writer", "value": "Şu an sıra sende değil."},
+    {"key": "feedback.unknown", "value": "Böyle bir kelime yok, tekrar yaz!"},
+    {"key": "typing.suggest", "value": "{0} {1} demek istedin? (Enter: evet)"},
     {"key": "match.winner", "value": "Kazanan: {0}"},
     {"key": "match.no_winner", "value": "Kazanan yok"},
     {"key": "match.no_words", "value": "Maçta hiç kelime yazılmadı."},

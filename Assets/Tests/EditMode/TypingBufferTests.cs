@@ -129,13 +129,14 @@ public class TypingBufferTests
     [TestCase(SubmitStatus.Blocked)]
     [TestCase(SubmitStatus.AlreadyUsed)]
     [TestCase(SubmitStatus.NotWriter)]
+    [TestCase(SubmitStatus.Unknown)]
     public void Feedback_RejectedStatuses_HaveAMessage(SubmitStatus status)
     {
         Assert.IsNotEmpty(SubmitFeedback.GetMessage(status, 50));
     }
 
     [TestCase(SubmitStatus.Accepted)]
-    [TestCase(SubmitStatus.AcceptedUnknown)]
+    [TestCase(SubmitStatus.Suggested)]
     [TestCase(SubmitStatus.WrongPhase)]
     public void Feedback_AcceptedOrIrrelevantStatuses_HaveNoMessage(SubmitStatus status)
     {

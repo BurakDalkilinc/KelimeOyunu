@@ -62,6 +62,8 @@
     {"key": "feedback.blocked", "value": "This word is not allowed."},
     {"key": "feedback.already_used", "value": "This word was already used this match!"},
     {"key": "feedback.not_writer", "value": "It's not your turn right now."},
+    {"key": "feedback.unknown", "value": "No such word, try again!"},
+    {"key": "typing.suggest", "value": "Did you mean {0}{1}? (Enter: yes)"},
     {"key": "match.winner", "value": "Winner: {0}"},
     {"key": "match.no_winner", "value": "No winner"},
     {"key": "match.no_words", "value": "No words were written this match."},

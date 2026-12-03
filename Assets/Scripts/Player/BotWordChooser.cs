@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Botun hangi kelimeyi yazacağını seçer: bu maçta henüz kullanılmamış kelimelerden rastgele biri.
-/// Hepsi kullanıldıysa bilinmeyen bir kelime yazar (zararsız "???" yaratığı çıkar, tur yanmaz).
+/// Hepsi kullanıldıysa sözlükte olmayan bir kelime yazar: reddedilir, süre dolar ve tur yanar (kimseye bir şey olmaz).
 /// Düz C# sınıfı; rastgelelik seed'li <see cref="Random"/>'dan gelir.
 /// </summary>
 public static class BotWordChooser

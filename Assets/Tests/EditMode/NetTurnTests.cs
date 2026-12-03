@@ -233,20 +233,37 @@ public class NetTurnTests
     }
 
     [Test]
-    public void Client_UnknownWord_ArrivesAsNullEntry()
+    public void Host_UnknownWord_IsRejected_AndNothingIsPlayed()
     {
         Build(Roster((1, false), (2, false)));
         bool called = false;
-        WordEntry played = words.Words[0];
-        client.WordPlayed += (w, entry) => { called = true; played = entry; };
+        client.WordPlayed += (w, entry) => called = true;
 
         host.Start();
         host.Tick(config.diceSeconds);
-        Assert.AreEqual(SubmitStatus.AcceptedUnknown, host.Submit(host.Turns.Writer.Id, "zzzzqq"));
+        Assert.AreEqual(SubmitStatus.Unknown, host.Submit(host.Turns.Writer.Id, "zzzzqq", out WordEntry suggestion));
 
-        Assert.IsTrue(called);
-        Assert.IsNull(played);
-        Assert.IsNull(client.CurrentWord);
+        Assert.IsNull(suggestion);
+        Assert.IsFalse(called);
+        Assert.AreEqual(TurnPhase.Typing, client.Phase);
+    }
+
+    [Test]
+    public void Host_MisspelledWord_ReturnsSuggestion_ThenTheSuggestionIsAccepted()
+    {
+        Build(Roster((1, false), (2, false)));
+        host.Start();
+        host.Tick(config.diceSeconds);
+        int writer = host.Turns.Writer.Id;
+
+        Assert.AreEqual(SubmitStatus.Suggested, host.Submit(writer, "kurd", out WordEntry suggestion));
+        Assert.AreEqual("kurt", suggestion.id);
+        Assert.AreEqual(TurnPhase.Typing, host.Turns.Phase);
+
+        // İstemci önerinin adını yeniden gönderir; host her zamanki gibi doğrular.
+        Assert.AreEqual(SubmitStatus.Accepted, host.Submit(writer, suggestion.DisplayFor("tr"), out WordEntry none));
+        Assert.IsNull(none);
+        Assert.AreEqual("kurt", client.CurrentWord.id);
     }
 
     [Test]

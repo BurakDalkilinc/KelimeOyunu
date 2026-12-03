@@ -62,18 +62,23 @@ public class SfxRules
         return DefaultSound;
     }
 
-    /// <summary>Kelime gönderme sonucunun sesi: kabul → onay, reddedilen → ret; sıra/aşama hatasında ses yok (null).</summary>
+    /// <summary>
+    /// Kelime gönderme sonucunun sesi: kabul → onay, reddedilen (bilinmeyen dahil) → ret, öneri ("X mi demek istedin?") → yumuşak tık;
+    /// sıra/aşama hatasında ses yok (null).
+    /// </summary>
     public static string ForSubmit(SubmitStatus status)
     {
         switch (status)
         {
             case SubmitStatus.Accepted:
-            case SubmitStatus.AcceptedUnknown:
                 return SoundId.WordOk;
+            case SubmitStatus.Suggested:
+                return SoundId.UiClick;
             case SubmitStatus.Empty:
             case SubmitStatus.TooLong:
             case SubmitStatus.Blocked:
             case SubmitStatus.AlreadyUsed:
+            case SubmitStatus.Unknown:
                 return SoundId.WordBad;
             default:
                 return null;

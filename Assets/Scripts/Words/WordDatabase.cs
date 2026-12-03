@@ -28,6 +28,9 @@ public class WordDatabase
     /// </summary>
     public IReadOnlyList<string> EnglishNameConflicts => englishConflicts;
 
+    /// <summary>Eşleştirme anahtarı (bkz. <see cref="WordNormalizer.ToMatchKey"/>) yasaklı mı?</summary>
+    public bool IsBlockedKey(string matchKey) => !string.IsNullOrEmpty(matchKey) && blockedKeys.Contains(matchKey);
+
     /// <summary>Kimliğiyle kelimeyi bulur; yoksa null.</summary>
     public WordEntry FindById(string id)
     {

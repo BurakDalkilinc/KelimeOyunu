@@ -9,6 +9,9 @@ using UnityEngine.UI;
 /// tuş kıvılcımı, silinen harfin düşüşü, red/kabul efektleri), kabul edilen kelimenin yaratığa uçuşu <see cref="WordSpellFx"/>'te.
 /// Sahnedeki eski uGUI paneli gizli tutulur (sahne dosyası değişmez).
 /// Yazılan metin <see cref="TypingBuffer"/>'da tutulur; kelimenin geçerli olup olmadığına <see cref="TurnManager"/> karar verir.
+/// Sözlükte olmayan kelimenin benzeri varsa kutunun üstünde "X mı demek istedin? (Enter: evet)" çıkar; yazı değişmeden Enter'a
+/// basılırsa önerilen kelime gönderilir (bir harf yazılırsa öneri kaybolur). Kelime zarı (<see cref="WordDiceButton"/>)
+/// kutuya rastgele bir kelimeyi harf harf yazar (<see cref="FillFromDice"/>); göndermek yine oyuncunun işidir.
 /// </summary>
 public class TypingBoxDisplay : MonoBehaviour
 {
@@ -32,7 +35,22 @@ public class TypingBoxDisplay : MonoBehaviour
     float openedAt;
     TypingBoxView view;
     WordSpellFx spellFx;
+    WordDiceButton wordDice;
     readonly CountdownTicker ticker = new CountdownTicker();
+
+    /// <summary>Önerilen kelimenin seçili dildeki adı ve önerinin geldiği yazı; öneri yoksa boş.</summary>
+    string suggestion = string.Empty;
+    string suggestionFor = string.Empty;
+
+    /// <summary>Kelime zarının kutuya henüz yazmadığı harfler ve bir sonraki harfin zamanı.</summary>
+    readonly System.Collections.Generic.Queue<char> diceLetters = new System.Collections.Generic.Queue<char>();
+    float nextDiceLetterAt;
+
+    /// <summary>Yazı kutusu açık mı (sıra sende, yazma aşaması)?</summary>
+    public bool IsOpen => open;
+
+    /// <summary>Kelime zarının kutuya yazdığı son kelime (bir sonraki atışta aynısı gelmesin diye); oyuncu yazınca null.</summary>
+    public WordEntry DiceWord { get; private set; }
 
     /// <summary>En son gönderilen metin (kabul edilirse kelime büyüsünün harfleri bundan çıkar).</summary>
     public string LastSubmitted { get; private set; } = string.Empty;
@@ -59,6 +77,9 @@ public class TypingBoxDisplay : MonoBehaviour
         spellFx = GetComponent<WordSpellFx>();
         if (spellFx == null) spellFx = gameObject.AddComponent<WordSpellFx>();
         spellFx.Bind(config, runner, view, this);
+        wordDice = GetComponent<WordDiceButton>();
+        if (wordDice == null) wordDice = gameObject.AddComponent<WordDiceButton>();
+        wordDice.Bind(config, runner, view, this);
 
         turns.PhaseChanged += OnPhaseChanged;
 
@@ -109,20 +130,76 @@ public class TypingBoxDisplay : MonoBehaviour
         buffer.Clear();
         ticker.Reset();
         view.Text = string.Empty;
+        ClearSuggestion();
+        diceLetters.Clear();
+        DiceWord = null;
     }
 
     void Close()
     {
         open = false;
         buffer.Clear();
+        diceLetters.Clear();
+        DiceWord = null;
+        ClearSuggestion();
         if (view != null) view.Text = string.Empty;
+    }
+
+    void ClearSuggestion()
+    {
+        suggestion = string.Empty;
+        suggestionFor = string.Empty;
+        if (view != null) view.Suggestion = string.Empty;
     }
 
     void OnTextInput(char c)
     {
         if (!open || UiInputBlock.IsBlocked) return; // Ayarlar açıkken harfler kutuya gitmez
         if (Time.unscaledTime - openedAt < config.typingInputGraceSeconds) return;
+        if (c == '\r' || c == '\n') return; // Enter göndermedir (Update'te); zarın yazısını kesmesin
 
+        // Oyuncu yazmaya başladı: zarın yazısı yarıda kalır, kutudaki artık oyuncunun kelimesidir.
+        diceLetters.Clear();
+        DiceWord = null;
+        TypeChar(c);
+    }
+
+    /// <summary>
+    /// Kelime zarı: kutudakini siler ve <paramref name="word"/>'ün seçili dildeki adını harf harf yazar (harf "pop" efektiyle).
+    /// Kelimeyi göndermez. Kutu kapalıysa bir şey yapmaz.
+    /// </summary>
+    public void FillFromDice(WordEntry word)
+    {
+        if (!open || word == null) return;
+
+        string before = buffer.Text;
+        if (before.Length > 0)
+        {
+            buffer.Clear();
+            view.NotifyDeleted(before, 0);
+            view.Text = string.Empty;
+        }
+        ClearSuggestion();
+
+        diceLetters.Clear();
+        foreach (char c in word.LocalizedDisplay) diceLetters.Enqueue(c);
+        nextDiceLetterAt = Time.unscaledTime;
+        DiceWord = word;
+    }
+
+    /// <summary>Zarın sıradaki harflerini zamanı geldikçe kutuya yazar; <paramref name="all"/> ise kalanların hepsini hemen.</summary>
+    void PumpDiceLetters(bool all)
+    {
+        while (diceLetters.Count > 0 && (all || Time.unscaledTime >= nextDiceLetterAt))
+        {
+            TypeChar(diceLetters.Dequeue());
+            nextDiceLetterAt += config.wordDiceLetterSeconds;
+        }
+    }
+
+    /// <summary>Tek karakteri kutuya işler: ses, harf "pop"u, silinen harfin düşüşü. Yazı değişirse öneri kaybolur.</summary>
+    void TypeChar(char c)
+    {
         string before = buffer.Text;
         buffer.Input(c);
         string after = buffer.Text;
@@ -142,6 +219,7 @@ public class TypingBoxDisplay : MonoBehaviour
             view.NotifyDeleted(before.Substring(after.Length), TypingFxMath.SplitLetters(after).Count);
         }
         view.Text = after;
+        if (after != suggestionFor) ClearSuggestion();
     }
 
     /// <summary>Klavye çıkarılıp takılırsa (yeni cihaz örneği) metin girişine yeniden abone olur.</summary>
@@ -165,6 +243,7 @@ public class TypingBoxDisplay : MonoBehaviour
         bool enterJustPressed = enterEdge.Update(enterDown);
 
         if (!open) return;
+        PumpDiceLetters(false);
         if (enterJustPressed && !UiInputBlock.IsBlocked) Submit();
 
         // Son saniyelerde kalın tik sesi (sayaç çubuğu kutuda titrer ve kızarır).
@@ -175,20 +254,51 @@ public class TypingBoxDisplay : MonoBehaviour
     void Submit()
     {
         if (Time.unscaledTime - openedAt < config.typingInputGraceSeconds) return;
+        PumpDiceLetters(true); // Zar hâlâ yazıyorsa kelimenin tamamı gider
+
+        // Öneri varken yazı değişmediyse "evet": kutudaki yazı önerilen kelimeye döner ve o gönderilir.
+        if (suggestion.Length > 0 && buffer.Text == suggestionFor) ReplaceWithSuggestion();
+        ClearSuggestion();
 
         // Kabul edilince aşama değişir ve kutu kendiliğinden kapanır. Reddedilirse sebebi gösterilir
         // (ağda cevap host'tan biraz gecikmeyle gelir). Metin saklanır: kabulde harfleri yaratığa uçar.
-        LastSubmitted = buffer.Text;
+        string sent = buffer.Text;
+        LastSubmitted = sent;
         LastSubmittedAt = Time.unscaledTime;
-        runner.SubmitWord(buffer.Text, ShowResult);
+        runner.SubmitWord(sent, (status, suggested) => ShowResult(status, suggested, sent));
     }
 
-    void ShowResult(SubmitStatus status)
+    /// <summary>Kutudaki yazıyı önerilen kelimeyle değiştirir (harfler "pop" ile belirir).</summary>
+    void ReplaceWithSuggestion()
+    {
+        string before = buffer.Text;
+        buffer.Clear();
+        foreach (char c in suggestion) buffer.TryAppend(c);
+        string after = buffer.Text;
+        if (after == before) return;
+
+        view.Text = after;
+        int count = TypingFxMath.SplitLetters(after).Count;
+        for (int i = 0; i < count; i++) view.NotifyKey(i);
+    }
+
+    void ShowResult(SubmitStatus status, WordEntry suggested, string sent)
     {
         GameAudio.Play(SfxRules.ForSubmit(status));
 
-        bool accepted = status == SubmitStatus.Accepted || status == SubmitStatus.AcceptedUnknown;
-        if (accepted) view.NotifyAccepted();
+        if (status == SubmitStatus.Suggested)
+        {
+            // Cevap gelene kadar oyuncu yazmaya devam ettiyse öneri artık o yazıya ait değildir.
+            if (!open || suggested == null || buffer.Text != sent) return;
+            suggestion = suggested.LocalizedDisplay;
+            suggestionFor = sent;
+            // Türkçede soru eki ünlü uyumuyla seçilir ("Ejderha mı", "Kurt mu"); İngilizcede ek yok.
+            string particle = Language.Normalize(Loc.Current) == Language.Turkish ? TurkishSuffix.QuestionParticle(suggestion) : string.Empty;
+            view.Suggestion = Loc.F("typing.suggest", suggestion, particle);
+            return;
+        }
+
+        if (status == SubmitStatus.Accepted) view.NotifyAccepted();
         else if (status != SubmitStatus.WrongPhase) view.NotifyRejected();
 
         string message = SubmitFeedback.GetMessage(status, config.maxWordLength);

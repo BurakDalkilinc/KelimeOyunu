@@ -344,7 +344,8 @@ public class PlayerHudTests
         public override PlayerState LocalPlayer => Local;
         public override string DescribeLocalStatus() => string.Empty;
         public override string DescribeShove() => string.Empty;
-        public override void SubmitWord(string text, System.Action<SubmitStatus> onResult) { }
+        public override void SubmitWord(string text, System.Action<SubmitStatus, WordEntry> onResult) { }
+        public override IReadOnlyList<WordEntry> AllWords => new List<WordEntry>();
         public override bool CanRestart => false;
         public override void Restart() { }
     }

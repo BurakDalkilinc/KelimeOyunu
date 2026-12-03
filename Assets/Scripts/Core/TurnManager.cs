@@ -12,6 +12,7 @@ public class TurnManager : ITurnView
     readonly MatchState match;
     readonly Dice dice;
     readonly MatchWordTracker words;
+    readonly WordSuggester suggester;
 
     /// <summary>Aşama her değiştiğinde çağrılır.</summary>
     public event Action<TurnPhase> PhaseChanged;
@@ -19,7 +20,7 @@ public class TurnManager : ITurnView
     /// <summary>Zar atıldı ve yazacak oyuncu belli oldu.</summary>
     public event Action<PlayerState> WriterSelected;
 
-    /// <summary>Kelime kabul edildi. Bilinmeyen kelimede <c>WordEntry</c> null'dır ("???" yaratığı).</summary>
+    /// <summary>Kelime kabul edildi. <c>WordEntry</c> yalnızca deneme aracında null olabilir.</summary>
     public event Action<PlayerState, WordEntry> WordPlayed;
 
     /// <summary>Yazan oyuncu süreyi kaçırdı ya da yazarken elendi; tur yandı.</summary>
@@ -33,8 +34,14 @@ public class TurnManager : ITurnView
     /// <summary>Bu turda yazacak oyuncu (zar atıldıktan sonra dolu).</summary>
     public PlayerState Writer { get; private set; }
 
-    /// <summary>Bu turda oynanan kelime; bilinmeyen kelime ya da kelime yoksa null.</summary>
+    /// <summary>Bu turda oynanan kelime; kelime yoksa null.</summary>
     public WordEntry CurrentWord { get; private set; }
+
+    /// <summary>
+    /// Son <see cref="SubmitWord"/> <see cref="SubmitStatus.Suggested"/> döndüyse önerilen kelime, değilse null.
+    /// Her göndermede yenilenir.
+    /// </summary>
+    public WordEntry LastSuggestion { get; private set; }
 
     /// <summary>Şu anki aşamanın bitmesine kalan süre (sn).</summary>
     public float PhaseTimeLeft { get; private set; }
@@ -59,6 +66,7 @@ public class TurnManager : ITurnView
         this.match = match ?? throw new ArgumentNullException(nameof(match));
         this.dice = dice ?? throw new ArgumentNullException(nameof(dice));
         this.words = words ?? throw new ArgumentNullException(nameof(words));
+        suggester = new WordSuggester(words.Database, config);
     }
 
     /// <summary>Maçı başlatır ve ilk zarı atar. Baştan 2'den az oyuncu varsa maç hemen biter.</summary>
@@ -111,10 +119,12 @@ public class TurnManager : ITurnView
 
     /// <summary>
     /// Oyuncunun yazdığı kelimeyi dener. Yalnızca yazma aşamasında ve yalnızca seçilen oyuncudan kabul edilir.
-    /// Boş/uzun/yasaklı/kullanılmış kelime reddedilir, süre işler ve oyuncu tekrar deneyebilir.
+    /// Boş/uzun/yasaklı/kullanılmış/bilinmeyen kelime reddedilir, süre işler ve oyuncu tekrar deneyebilir.
+    /// Sözlükte olmayan kelimenin benzeri varsa <see cref="SubmitStatus.Suggested"/> döner ve öneri <see cref="LastSuggestion"/>'dadır.
     /// </summary>
     public SubmitStatus SubmitWord(int playerId, string text)
     {
+        LastSuggestion = null;
         if (Phase != TurnPhase.Typing) return SubmitStatus.WrongPhase;
         if (Writer == null || Writer.Id != playerId) return SubmitStatus.NotWriter;
         if (!Writer.IsAlive) return SubmitStatus.WrongPhase;
@@ -127,8 +137,8 @@ public class TurnManager : ITurnView
             case WordLookupStatus.Blocked: return SubmitStatus.Blocked;
             case WordLookupStatus.AlreadyUsed: return SubmitStatus.AlreadyUsed;
             case WordLookupStatus.Unknown:
-                BeginResult(null);
-                return SubmitStatus.AcceptedUnknown;
+                LastSuggestion = suggester.Suggest(text, words.IsUsed);
+                return LastSuggestion != null ? SubmitStatus.Suggested : SubmitStatus.Unknown;
             default:
                 BeginResult(result.Entry);
                 return SubmitStatus.Accepted;

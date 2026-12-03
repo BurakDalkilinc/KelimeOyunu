@@ -52,8 +52,9 @@ public class NetBotTakeoverTests
         host.Start();
         for (int guard = 0; guard < 200 && !(host.Turns.Writer.Id == playerId && host.Turns.Phase == TurnPhase.Typing); guard++)
         {
-            if (host.Turns.Phase == TurnPhase.Typing) host.Turns.SubmitWord(host.Turns.Writer.Id, "zzzz" + guard); // Sırayı geçir
-            host.Tick(0.5f);
+            // Sırayı geçir: yazma süresi kelimesiz dolar, tur yanar (bot da yazmaya fırsat bulmaz).
+            if (host.Turns.Phase == TurnPhase.Typing) host.Turns.Tick(host.Turns.PhaseTimeLeft);
+            else host.Tick(0.5f);
         }
         Assert.AreEqual(playerId, host.Turns.Writer.Id);
         Assert.AreEqual(TurnPhase.Typing, host.Turns.Phase);
@@ -236,7 +237,7 @@ public class NetBotTakeoverTests
         Build();
         AdvanceUntilHumanWriter(1);
 
-        host.Submit(1, "zzzzqqq");
+        Assert.AreEqual(SubmitStatus.Unknown, host.Submit(1, "zzzzqqq"));
 
         Assert.AreEqual(0, client.PlayedWords.Count);
     }

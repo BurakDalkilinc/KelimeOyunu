@@ -13,7 +13,8 @@ public static class SubmitFeedback
             case SubmitStatus.Blocked: return Loc.T("feedback.blocked");
             case SubmitStatus.AlreadyUsed: return Loc.T("feedback.already_used");
             case SubmitStatus.NotWriter: return Loc.T("feedback.not_writer");
-            default: return string.Empty; // Accepted, AcceptedUnknown, WrongPhase
+            case SubmitStatus.Unknown: return Loc.T("feedback.unknown");
+            default: return string.Empty; // Accepted, WrongPhase; Suggested'ın öneri satırını yazı kutusu kendisi çizer
         }
     }
 }

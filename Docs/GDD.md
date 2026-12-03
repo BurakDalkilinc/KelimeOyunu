@@ -40,7 +40,11 @@
 - Zar sadece kimin yazacağını seçer; uzun süredir seçilmeyenin şansı artar (adalet için).
 - Bir kelime ve eş anlamlıları maçta bir kez kullanılır.
 - Global tehdit = haritada çözüm de çıkar.
-- Bilinmeyen kelime: komik "???" yaratığı (zararsız), tur yanmaz.
+- Bilinmeyen kelime (sözlükte yok) kabul edilmez, sonuçlar host'ta hesaplanır:
+  - Benzeri varsa (ad, eş anlamlı, İngilizce ad; Damerau-Levenshtein mesafesi; 3-4 harfte 1, 5-8 harfte 2, daha uzunda 3 hata; `GameConfig` "Kelime önerisi") kutuda "**Ejderha** mı demek istedin? (Enter: evet)" çıkar. Yazı değişmeden Enter → önerilen kelime gönderilir (host yine doğrular); bir harf yazılırsa öneri kaybolur. Bu maçta kullanılmış ya da yasaklı kelime önerilmez; eşitlikte az hata, sonra dosya sırası.
+  - Benzeri yoksa kutu kırmızı sallanır: "Böyle bir kelime yok, tekrar yaz!"
+  - Her iki durumda süre akmaya devam eder; süre biterse tur yanar. Botun kelimesi kalmazsa yazdığı reddedilir, tur yanar.
+- Kelime zarı: yazı kutusunun sağında ayrı bir zar (sıra zarlarından farklı). Sıra sendeyken tıklayınca kutuya bu maçta kullanılmamış rastgele bir kelime harf harf yazılır; o kadar. Kelimeyi oyuncu gönderir, değiştirir ya da siler; istediğin kadar atabilirsin, süre harcamaz, ceza yok. Büyük tehditler varsayılan olarak çıkmaz (`wordDiceIncludeGlobal`). Gönderilen kelime normal yazılmış gibi sayılır (defter, başarımlar). Zar kelimenin gücünü belirlemez.
 - Alan etkili saldırılar (ör. Yumruk): yerde uyarı alanı çıkar (hedefin o anki yerinde, hedefi takip etmez), uyarı süresi dolunca alandaki herkese vurur, yazan dahil. Fırlatma (knockback) kısa süreye yayılır.
 - Gecikmeli patlayıcılar (ör. Bomba, explosive): hedefin 1,5 birim yanına düşer, fitil süresince ekranda geri sayım görünür, süre dolunca yarıçapındaki herkese hasar verir (fırlatmaz). Fitil süresinde alandan çıkılarak kaçılır.
 - Tuzaklar (ör. Muz kabuğu, trap): hedefin 2 birim yanına düşer ve yerinde bekler (15 sn). Yarıçapına kim basarsa (hedef, yazan ya da başkası) kayar ve tuzak kaybolur (tek kullanımlık). Botlar tuzakları görmez, onlardan kaçmaz.
@@ -167,7 +171,7 @@ Oyuncunun maçlarda karşılaştığı kelimeleri topladığı kişisel defter. 
 
 - Görülmüş bir kelimeyi sonradan yazarsan keşfedildi olur; keşfedildi hiçbir zaman görüldüye düşmez.
 - Eş anlamlılar ana kelimeye sayılır: eş anlamlıyı yazmak ana kelimenin kaydını açar ve sayacını artırır; eş anlamlı defterde ayrı satır olmaz.
-- Reddedilen kelimeler (bilinmeyen, maçta kullanılmış) deftere işlenmez.
+- Reddedilen kelimeler (bilinmeyen, maçta kullanılmış) ve öneriler deftere işlenmez.
 
 **Sayaçlar** (her kelime için):
 - **Yazdın:** kabul edilen yazma sayısı.

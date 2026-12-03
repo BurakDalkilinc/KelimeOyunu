@@ -53,10 +53,14 @@ public abstract class TurnViewSource : MonoBehaviour
     }
 
     /// <summary>
-    /// Yazılan kelimeyi gönderir. Sonuç (kabul, uzun, yasaklı, kullanılmış...) hazır olunca <paramref name="onResult"/> çağrılır:
-    /// tek kişilikte hemen, ağda host cevap verince.
+    /// Yazılan kelimeyi gönderir. Sonuç (kabul, uzun, yasaklı, kullanılmış, bilinmeyen, öneri...) hazır olunca <paramref name="onResult"/>
+    /// çağrılır: tek kişilikte hemen, ağda host cevap verince. İkinci değer yalnızca <see cref="SubmitStatus.Suggested"/>'da doludur
+    /// (önerilen kelime), diğerlerinde null.
     /// </summary>
-    public abstract void SubmitWord(string text, Action<SubmitStatus> onResult);
+    public abstract void SubmitWord(string text, Action<SubmitStatus, WordEntry> onResult);
+
+    /// <summary>Oyundaki tüm kelimeler (kelime zarının havuzu için). Yüklenmediyse boş.</summary>
+    public abstract IReadOnlyList<WordEntry> AllWords { get; }
 
     /// <summary>Maç bitince yeni maç başlatılabilir mi (ağda yalnızca host)?</summary>
     public abstract bool CanRestart { get; }

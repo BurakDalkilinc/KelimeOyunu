@@ -72,6 +72,8 @@ ROWS = [
     ("feedback.blocked", "Bu kelime yasak.", "This word is not allowed."),
     ("feedback.already_used", "Bu kelime bu maçta zaten kullanıldı!", "This word was already used this match!"),
     ("feedback.not_writer", "Şu an sıra sende değil.", "It's not your turn right now."),
+    ("feedback.unknown", "Böyle bir kelime yok, tekrar yaz!", "No such word, try again!"),
+    ("typing.suggest", "{0} {1} demek istedin? (Enter: evet)", "Did you mean {0}{1}? (Enter: yes)"),
 
     # Maç sonu
     ("match.winner", "Kazanan: {0}", "Winner: {0}"),

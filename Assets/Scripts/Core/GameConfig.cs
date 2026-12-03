@@ -605,6 +605,27 @@ public class GameConfig : ScriptableObject
     [Tooltip("Reddedilen kelime mesajının (ör. 'Bu kelime kullanıldı') ekranda kalma süresi (sn).")]
     [Min(0.5f)] public float typingFeedbackSeconds = 2f;
 
+    [Header("Kelime önerisi (sözlükte olmayan kelime yazılınca)")]
+    [Tooltip("Bu kadar harften kısa yazıya öneri yapılmaz.")]
+    [Min(1)] public int suggestMinLength = 3;
+    [Tooltip("En çok bu kadar harfli yazıda 'suggestErrorsShort' hataya izin verilir (3-4 harf → 1 hata).")]
+    [Min(1)] public int suggestShortMaxLength = 4;
+    [Tooltip("En çok bu kadar harfli yazıda 'suggestErrorsMedium' hataya izin verilir (5-8 harf → 2 hata). Daha uzunda 'suggestErrorsLong'.")]
+    [Min(1)] public int suggestMediumMaxLength = 8;
+    [Min(0)] public int suggestErrorsShort = 1;
+    [Min(0)] public int suggestErrorsMedium = 2;
+    [Min(0)] public int suggestErrorsLong = 3;
+
+    [Header("Kelime zarı (yazı kutusunun yanındaki öneri zarı)")]
+    [Tooltip("Zar büyük tehditleri (scope: global) de önersin mi?")]
+    public bool wordDiceIncludeGlobal = false;
+    [Tooltip("Zarın boyu (resim pikseli) ve kutunun sağ kenarına uzaklığı.")]
+    [Min(4f)] public float wordDiceSizePixels = 18f;
+    [Min(0f)] public float wordDiceGapPixels = 4f;
+    [Tooltip("Tıklayınca zarın dönme süresi (sn); sonra kelime harf harf kutuya düşer (harf başına sn).")]
+    [Min(0f)] public float wordDiceRollSeconds = 0.35f;
+    [Min(0f)] public float wordDiceLetterSeconds = 0.035f;
+
     [Header("Global tehdit")]
     [Tooltip("Tehdit geldikten sonra çözüme ulaşmak için en az süre.")]
     [Min(1f)] public float globalThreatWarningSeconds = 5f;

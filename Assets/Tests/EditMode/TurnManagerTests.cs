@@ -295,21 +295,43 @@ public class TurnManagerTests
     }
 
     [Test]
-    public void SubmitWord_UnknownWord_IsAcceptedWithMinResultTime_AndNoEntry()
+    public void SubmitWord_UnknownWordWithoutLookalike_IsRejected_AndTimeKeepsRunning()
     {
         GoToTyping();
         bool fired = false;
-        WordEntry played = new WordEntry();
-        turns.WordPlayed += (p, e) => { fired = true; played = e; };
+        turns.WordPlayed += (p, e) => fired = true;
+        float timeBefore = turns.PhaseTimeLeft;
 
         var status = turns.SubmitWord(turns.Writer.Id, "blablabla");
 
-        Assert.AreEqual(SubmitStatus.AcceptedUnknown, status);
-        Assert.AreEqual(TurnPhase.Result, turns.Phase);
-        Assert.IsTrue(fired);
-        Assert.IsNull(played);
-        Assert.IsNull(turns.CurrentWord);
-        Assert.AreEqual(config.resultSecondsMin, turns.PhaseTimeLeft, 0.0001f);
+        Assert.AreEqual(SubmitStatus.Unknown, status);
+        Assert.IsNull(turns.LastSuggestion);
+        Assert.AreEqual(TurnPhase.Typing, turns.Phase);
+        Assert.IsFalse(fired);
+        Assert.AreEqual(timeBefore, turns.PhaseTimeLeft, 0.0001f);
+
+        turns.Tick(config.typingSeconds); // Süre doldu: tur yanar (bugünkü gibi)
+        Assert.AreNotEqual(TurnPhase.Typing, turns.Phase);
+    }
+
+    [Test]
+    public void SubmitWord_Misspelled_SuggestsClosestWord_WithoutLockingIt()
+    {
+        GoToTyping();
+        int writer = turns.Writer.Id;
+
+        Assert.AreEqual(SubmitStatus.Suggested, turns.SubmitWord(writer, "Kaplumbaa"));
+        Assert.AreEqual("kaplumbaga", turns.LastSuggestion.id);
+        Assert.AreEqual(TurnPhase.Typing, turns.Phase);
+        Assert.IsFalse(words.IsUsed("kaplumbaga"));
+
+        // Öneri her göndermede yenilenir.
+        Assert.AreEqual(SubmitStatus.Unknown, turns.SubmitWord(writer, "blablabla"));
+        Assert.IsNull(turns.LastSuggestion);
+
+        // Oyuncu öneriyi kabul eder: önerinin adı gönderilir ve normal kelime gibi kabul edilir.
+        Assert.AreEqual(SubmitStatus.Accepted, turns.SubmitWord(writer, "Kaplumbağa"));
+        Assert.AreEqual("kaplumbaga", turns.CurrentWord.id);
     }
 
     [TestCase("", SubmitStatus.Empty)]

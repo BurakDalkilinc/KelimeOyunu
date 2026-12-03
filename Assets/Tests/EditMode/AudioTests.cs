@@ -87,7 +87,8 @@ public class AudioTests
     // ---- Gönderme ve maç sonu ----
 
     [TestCase(SubmitStatus.Accepted, SoundId.WordOk)]
-    [TestCase(SubmitStatus.AcceptedUnknown, SoundId.WordOk)]
+    [TestCase(SubmitStatus.Suggested, SoundId.UiClick)]
+    [TestCase(SubmitStatus.Unknown, SoundId.WordBad)]
     [TestCase(SubmitStatus.Empty, SoundId.WordBad)]
     [TestCase(SubmitStatus.TooLong, SoundId.WordBad)]
     [TestCase(SubmitStatus.Blocked, SoundId.WordBad)]

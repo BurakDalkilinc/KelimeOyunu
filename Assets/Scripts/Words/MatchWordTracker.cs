@@ -16,6 +16,9 @@ public class MatchWordTracker
         this.database = database;
     }
 
+    /// <summary>Kelimelerin geldiği veritabanı.</summary>
+    public WordDatabase Database => database;
+
     /// <summary>Bu maçta kullanılan kelimeler, kullanılma sırasıyla (maç sonu ekranı için).</summary>
     public IReadOnlyList<WordEntry> UsedWords => usedWords;
 

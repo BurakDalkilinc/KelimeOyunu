@@ -85,11 +85,15 @@ public class MatchRunner : TurnViewSource
         hud.ChanceText = DescribeChance();
     }
 
-    public override void SubmitWord(string text, Action<SubmitStatus> onResult)
+    public override void SubmitWord(string text, Action<SubmitStatus, WordEntry> onResult)
     {
         SubmitStatus status = Turns.SubmitWord(Turns.Writer.Id, text);
-        onResult?.Invoke(status);
+        onResult?.Invoke(status, Turns.LastSuggestion);
     }
+
+    public override IReadOnlyList<WordEntry> AllWords => Words != null ? Words.Words : NoWords;
+
+    static readonly List<WordEntry> NoWords = new List<WordEntry>();
 
     public override bool CanRestart => true;
 

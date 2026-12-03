@@ -75,7 +75,7 @@ public class NetTurnChannel : NetworkBehaviour, INetAvatars
     /// <summary>Maç başladı mı (istemci tur mesajı aldı)?</summary>
     public bool MatchActive => Client != null && Client.Phase != TurnPhase.NotStarted;
 
-    Action<SubmitStatus> pendingSubmitResult;
+    Action<SubmitStatus, WordEntry> pendingSubmitResult;
 
     /// <summary>Host'taki yaratık dünyası ve can/etki durumu; maç başlayana kadar ve istemcilerde null.</summary>
     public NetMatchSim Sim { get; private set; }
@@ -128,6 +128,9 @@ public class NetTurnChannel : NetworkBehaviour, INetAvatars
 
     /// <summary>Bu bilgisayardaki oyuncu şu an hedef seçmek zorunda mı?</summary>
     public bool IAmChoosingTarget => TargetingWriterId >= 0 && TargetingWriterId == LocalPlayerId;
+
+    /// <summary>Oyundaki tüm kelimeler (her bilgisayarda aynı dosyadan yüklenir); Awake'ten önce null.</summary>
+    public WordDatabase Words => words;
 
     /// <summary>Kelime kimliğinden kelimeyi bulur (yaratığın sprite'ı için); yoksa null.</summary>
     public WordEntry FindWord(string id)
@@ -259,7 +262,7 @@ public class NetTurnChannel : NetworkBehaviour, INetAvatars
     }
 
     /// <summary>Bir kelime gönderir; host cevap verince <paramref name="onResult"/> çağrılır.</summary>
-    public void SubmitWord(string text, Action<SubmitStatus> onResult)
+    public void SubmitWord(string text, Action<SubmitStatus, WordEntry> onResult)
     {
         if (!IsSpawned || !MatchActive) return;
         pendingSubmitResult = onResult;
@@ -646,19 +649,22 @@ public class NetTurnChannel : NetworkBehaviour, INetAvatars
         if (!submitLimiter.Allow(sender, Time.unscaledTime)) return; // Mesaj seli: sessizce yok sayılır
 
         // Dev metinler hiç işlenmez; oyuncuya "çok uzun" denir.
+        WordEntry suggestion = null;
         SubmitStatus status = text != null && text.Length > MaxIncomingTextLength
             ? SubmitStatus.TooLong
-            : host.Submit((int)sender, text);
-        FeedbackRpc((int)status, RpcTarget.Single(sender, RpcTargetUse.Temp));
+            : host.Submit((int)sender, text, out suggestion);
+        FeedbackRpc((int)status, suggestion != null ? suggestion.id : "", RpcTarget.Single(sender, RpcTargetUse.Temp));
     }
 
+    /// <summary>Gönderme sonucu yalnızca gönderene gider. Öneri varsa kelime kimliği gelir; adı burada seçili dilde bulunur.</summary>
     [Rpc(SendTo.SpecifiedInParams)]
-    void FeedbackRpc(int status, RpcParams rpcParams)
+    void FeedbackRpc(int status, string suggestionId, RpcParams rpcParams)
     {
         lastFeedback = (SubmitStatus)status;
+        WordEntry suggestion = (SubmitStatus)status == SubmitStatus.Suggested ? FindWord(suggestionId) : null;
 
-        Action<SubmitStatus> callback = pendingSubmitResult;
+        Action<SubmitStatus, WordEntry> callback = pendingSubmitResult;
         pendingSubmitResult = null;
-        callback?.Invoke((SubmitStatus)status);
+        callback?.Invoke((SubmitStatus)status, suggestion);
     }
 }

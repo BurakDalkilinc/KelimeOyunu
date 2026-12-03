@@ -101,10 +101,14 @@ public class NetTurnViewSource : TurnViewSource
         hud.ChanceText = DescribeChance(mine.PlayerId);
     }
 
-    public override void SubmitWord(string text, Action<SubmitStatus> onResult)
+    public override void SubmitWord(string text, Action<SubmitStatus, WordEntry> onResult)
     {
         channel.SubmitWord(text, onResult);
     }
+
+    public override IReadOnlyList<WordEntry> AllWords => channel != null && channel.Words != null ? channel.Words.Words : NoWords;
+
+    static readonly List<WordEntry> NoWords = new List<WordEntry>();
 
     public override bool CanRestart => channel != null && channel.CanRestart;
 
