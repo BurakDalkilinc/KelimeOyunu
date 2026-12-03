@@ -1,6 +1,6 @@
 # Bilinmeyen Kelime ve Kelime Zarı — Onaylı Plan (2026-12-03)
 
-Kullanıcı ONAYLADI; doğrudan uygula, tekrar sorma. Kararlar: benzer kelime **önerilir, oyuncu seçer**; zar **rastgele kelime yazar** (büyük tehdit çıkmaz, süre yer);
+Kullanıcı ONAYLADI; doğrudan uygula, tekrar sorma. Kararlar: benzer kelime **önerilir, oyuncu seçer**; ayrı bir **öneri zarı** tıklanınca yazı kutusuna rastgele kelime yazar, o kadar (bkz. bölüm 2);
 yanlış denemede **süre akmaya devam eder**.
 
 ## 1. Bilinmeyen kelime: "???" kalkar, öneri ya da "tekrar yaz"
