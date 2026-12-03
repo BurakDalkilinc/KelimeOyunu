@@ -533,6 +533,35 @@ def make_karinca():
     return c
 
 
+def make_anahtar():
+    c = Canvas()
+    c.ellipse(7.5, 3.8, 4.0, 3.6, w)        # sap: halka
+    c.ellipse(7.5, 4.4, 3.0, 2.6, g)        # halkanın gölgeli iç kenarı
+    c.erase_ellipse(7.5, 3.8, 1.3, 1.2)     # halkanın deliği
+    c.set(4, 2, W); c.set(5, 1, W)          # parlama
+    c.rect(4, 8, 11, 8, G)                  # boyun bileziği
+    c.rect(5, 9, 10, 13, w)                 # gövde (anahtar ucu)
+    c.rect(10, 9, 10, 13, g)                # sağ kenar gölgesi
+    c.set(5, 9, W)
+    c.rect(11, 9, 12, 9, g)                 # dişler (sağa çıkıntı)
+    c.rect(11, 11, 13, 11, g)
+    c.rect(11, 13, 12, 13, g)
+    c.set(11, 10, G); c.set(11, 12, G)
+    c.set(6, 10, K); c.set(9, 10, K)        # çatık kaşlar (içe doğru inen)
+    c.set(5, 9, K); c.set(10, 9, K)
+    c.set(6, 11, R); c.set(9, 11, R)        # kızgın gözler
+    c.rect(7, 12, 8, 12, K)                 # somurtkan ağız
+    c.sym_rect(5, 14, 6, 14, G)             # küçük bacaklar
+    c.sym_rect(4, 15, 6, 15, INK)           # ayaklar
+    c.outline()
+    hole = [(x, y_) for y_ in range(c.h) for x in range(c.w) if c.px[y_][x] == K and y_ <= 6
+            and all(c.px[y_ + dy][x + dx] is not None for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            and abs(x - 7.5) < 1 and 2 <= y_ <= 5]
+    for x, y_ in hole:                      # halkanın deliği şeffaf kalsın (gözle karışmasın)
+        c.px[y_][x] = None
+    return c
+
+
 def make_boga():
     c = Canvas()
     c.ellipse(7.5, 11, 5.0, 3.6, n)         # iri gövde
@@ -1704,6 +1733,24 @@ def make_houses():
     return c
 
 
+def make_weapons():
+    c = Canvas()
+    c.ellipse(8.0, 12.6, 6.0, 1.0, G)       # yerdeki gölge
+    c.rect(2, 4, 13, 6, g)                  # namlu / kızak
+    c.rect(2, 4, 13, 4, w)                  # üst parlama
+    c.set(13, 3, G); c.set(3, 3, G)         # nişangâhlar
+    c.set(13, 5, INK)                       # namlu ağzı
+    for xx in (5, 7, 9):                    # kızak oluklari
+        c.set(xx, 6, G)
+    c.rect(5, 7, 10, 7, G)                  # gövde
+    c.poly([(2, 7), (6, 7), (5, 12), (1, 12)], n)   # kabza (ahşap)
+    c.set(3, 8, N); c.set(3, 9, N); c.set(2, 10, N)
+    c.rect(7, 8, 9, 9, INK)                 # tetik korkuluğu
+    c.set(8, 8, G)                          # tetik
+    c.outline()
+    return c
+
+
 # ---------------- Zemin / duvar karoları (kenar çizgisi yok, tam opak) ----------------
 def make_floor():
     c = Canvas()
@@ -2799,6 +2846,7 @@ ATTACK_POSES = {
     "yilan": lambda c: (c.set(12, 4, W), c.set(12, 5, R), c.set(12, 6, W), c.rect(13, 5, 14, 5, R), c.set(15, 4, R), c.set(15, 6, R)),
     "hayalet": lambda c: (c.ellipse(7.5, 9.5, 1.6, 2.0, K), c.sym_rect(1, 6, 2, 9, W)),
     "yarasa": lambda c: (_move(c, 0, 5, 6, 11, 0, -2), _bite(c, 6, 9, 9)),
+    "anahtar": lambda c: (c.rect(11, 11, 14, 11, w), c.set(14, 10, g), _bite(c, 6, 9, 12)),
     "karinca": lambda c: (c.rect(0, 7, 1, 7, W), c.rect(0, 11, 1, 11, W), c.set(2, 9, R)),
     "boga": lambda c: _charge(c),
     "ninja": lambda c: (c.erase_rect(12, 4, 14, 5), c.rect(11, 9, 12, 10, INK), c.rect(12, 2, 13, 8, w), c.rect(11, 8, 14, 8, y)),
@@ -2992,6 +3040,7 @@ WINDUP_POSES = {
     "yilan": _pose0_yilan,
     "hayalet": lambda c: (c.ellipse(7.5, 9.5, 1.0, 1.2, W), c.rect(7, 9, 8, 9, K), c.sym_set(4, 5, K), _crouch(c)),
     "yarasa": lambda c: (_move(c, 0, 5, 6, 11, 0, 1), c.sym_set(7, 10, p), _crouch(c)),
+    "anahtar": lambda c: (c.set(7, 12, K), c.set(8, 12, K), _crouch(c)),
     "karinca": lambda c: _move(c, 0, 5, 5, 11, 1, 0, mirror=False),
     "boga": _paw_back,
     "ninja": _pose0_ninja,
@@ -4283,12 +4332,13 @@ def main():
         "tilki": make_tilki, "baykus": make_baykus, "sincap": make_sincap, "yengec": make_yengec, "deve": make_deve, "kanguru": make_kanguru, "panda": make_panda, "kirpi": make_kirpi, "viking": make_viking, "gladyator": make_gladyator, "sumocu": make_sumocu, "boksor": make_boksor, "futbolcu": make_futbolcu, "asci": make_asci,
         "minotor": make_minotor, "medusa": make_medusa, "golem": make_golem, "gargoyle": make_gargoyle, "fil": make_fil, "mamut": make_mamut, "cakal": make_cakal, "sirtlan": make_sirtlan, "penguen": make_penguen, "sumuklu": make_sumuklu, "solucan": make_solucan, "denizanasi": make_denizanasi, "pterodaktil": make_pterodaktil, "hirsiz": make_hirsiz,
         "maymun": make_maymun, "papagan": make_papagan, "su_aygiri": make_su_aygiri, "peri": make_peri, "kovboy": make_kovboy,
+        "anahtar": make_anahtar,
     }
     static = {
         "yumruk": make_yumruk, "muz_kabugu": make_muz, "miknatis": make_miknatis, "bomba": make_bomba, "mermi": make_mermi, "ors": make_ors, "piyano": make_piyano, "saksi": make_saksi, "top": make_top, "bowling": make_bowling, "motor": make_motor, "araba": make_araba, "cali": make_cali, "kilic": make_kilic, "sopa": make_sopa,
         "ok": make_ok, "bumerang": make_bumerang, "lazer": make_lazer, "kartopu": make_kartopu, "tas": make_tas,
         "yildirim": make_yildirim, "mayin": make_mayin, "ag": make_ag,
-        "shelter": make_shelter, "tower": make_tower, "cave": make_cave, "houses": make_houses,
+        "shelter": make_shelter, "tower": make_tower, "cave": make_cave, "houses": make_houses, "weapons": make_weapons,
         "floor": make_floor, "wall": make_wall, "border": make_border,
         "t_grass": lambda: make_t_grass(0), "t_grass_alt": lambda: make_t_grass(1), "t_path": make_t_path,
         "t_wood": make_t_wood, "t_woodwall": make_t_woodwall,

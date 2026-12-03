@@ -43,6 +43,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     readonly Dictionary<WallSegment, int> wallIds = new Dictionary<WallSegment, int>();
     readonly List<GlobalThreat> threats = new List<GlobalThreat>();
     readonly Dictionary<SafeZone, int> zoneIds = new Dictionary<SafeZone, int>();
+    readonly Dictionary<WeaponDrop, int> dropIds = new Dictionary<WeaponDrop, int>();
     int nextId = 1;
     int nextWallId = 1;
     int nextZoneId = 1;
@@ -68,6 +69,9 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         if (terrain != null) terrain.IsHouseProtected = house => RefugeFinder.IsHouseRefuge(threats, terrain.Map, house);
         if (terrain != null) terrain.Hazards.IsSheltered = player => RefugeFinder.IsSheltered(threats, player); // Mağaradakine yerdeki ateş işlemez
     }
+
+    /// <summary>Kelime kimliğinden kelimeyi bulur (yere düşen silahın kelimesi için). Ağ katmanı kelime listesinden bağlar.</summary>
+    public Func<string, WordEntry> FindWord { get; set; }
 
     /// <summary>Devam eden büyük tehditler (uyarıda ya da etkisi sürenler).</summary>
     public IReadOnlyList<GlobalThreat> Threats => threats;
@@ -145,9 +149,9 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     void BeginThreat(PlayerState writer, WordEntry word)
     {
         var threat = new GlobalThreat(word, writer, config, arena, this, new Random(random.Next()), this,
-                                      Terrain != null ? (Func<Vector2, bool>)Terrain.IsBlocked : null);
+                                      Terrain != null ? (Func<Vector2, bool>)Terrain.IsBlocked : null, FindWord);
         // Ekran parlaması yalnızca çözüm alanı olan (sığınılan) tehditlerde; meteor yağmuru yavaş yavaş başlar.
-        if (ThreatSpec.HasZones(word)) threat.Impacted += () => impactCount++;
+        if (ThreatSpec.HasZones(word) || ThreatSpec.HasWeaponDrops(word)) threat.Impacted += () => impactCount++;
         threats.Add(threat);
     }
 
@@ -286,7 +290,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         }
 
         Vector2 direction = facing;
-        if (onlyIfVictims && !WeaponFire.TryAimAtNearest(shooter, from, this, config.weaponRange * 0.8f, out direction)) return false;
+        if (onlyIfVictims && !WeaponFire.TryAimForBot(shooter, from, this, Models(), config.weaponRange * 0.8f, out direction)) return false;
 
         if (!shooter.Status.TryUseWeaponShot(config.weaponShotIntervalSeconds, out WordEntry weapon)) return false;
 
@@ -347,7 +351,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         for (int i = creatures.Count - 1; i >= 0; i--)
         {
             CreatureModel model = creatures[i].Model;
-            CreatureDriver.Advance(model, deltaSeconds, this, config, hits, creatures[i].Wander);
+            CreatureDriver.Advance(model, deltaSeconds, this, config, hits, creatures[i].Wander, model.IsProjectile ? Models() : null);
 
             if (model.IsFinished)
             {
@@ -440,6 +444,34 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
                     Radius = zone.Radius, Capacity = zone.Capacity, Occupied = zone.Occupants.Count,
                 });
             }
+        }
+
+        // Yere düşen silahlar da çözüm alanı fotoğrafıyla gider (tür "weapons"; istemci silah simgesi çizer).
+        var aliveDrops = new HashSet<WeaponDrop>();
+        foreach (GlobalThreat threat in threats)
+        {
+            foreach (WeaponDrop drop in threat.Weapons.Drops)
+            {
+                aliveDrops.Add(drop);
+                if (!dropIds.TryGetValue(drop, out int id))
+                {
+                    id = nextZoneId++;
+                    dropIds[drop] = id;
+                }
+
+                into.Add(new ZoneSnapshot
+                {
+                    Id = id, Type = ThreatSpec.WeaponsType, X = drop.Position.x, Y = drop.Position.y,
+                    Radius = drop.Radius, Capacity = 1, Occupied = 0,
+                });
+            }
+        }
+        if (dropIds.Count > aliveDrops.Count)
+        {
+            var staleDrops = new List<WeaponDrop>();
+            foreach (WeaponDrop known in dropIds.Keys)
+                if (!aliveDrops.Contains(known)) staleDrops.Add(known);
+            foreach (WeaponDrop gone in staleDrops) dropIds.Remove(gone);
         }
 
         // Kalkan alanların numarası unutulur.

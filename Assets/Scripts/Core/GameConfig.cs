@@ -630,6 +630,16 @@ public class GameConfig : ScriptableObject
     [Tooltip("Tehdit geldikten sonra çözüme ulaşmak için en az süre.")]
     [Min(1f)] public float globalThreatWarningSeconds = 5f;
 
+    [Header("Yere düşen silahlar (\"weapons\" çözümü: anahtar istilası)")]
+    [Tooltip("Kelime oran yazmıyorsa yere düşen silah sayısı = hayattaki oyuncu sayısı x bu oran (aşağı yuvarlanır). Herkese yetmesin diye 1'den küçük.")]
+    [Range(0.1f, 1f)] public float weaponDropRatio = 0.5f;
+    [Tooltip("Yere en az kaç silah düşer.")]
+    [Min(1)] public int weaponDropMin = 1;
+    [Tooltip("Silahın üstüne yürüyen oyuncunun merkezi bu yarıçapa girince silahı kapar (birim).")]
+    [Min(0.1f)] public float weaponDropPickupRadius = 0.7f;
+    [Tooltip("Yere düşen silahlar birbirinden en az bu kadar uzakta çıkar (birim).")]
+    [Min(0f)] public float weaponDropSeparation = 3f;
+
     [Header("Çözüm alanları (sığınak, kule, mağara, ev)")]
     [Tooltip("Çözüm alanı sayısı (kule, mağara, ev) kelimedeki sayı bu oyuncu sayısı için ayarlıdır; hayattaki oyuncu sayısıyla orantılı büyür/küçülür.")]
     [Min(1)] public int zoneReferencePlayers = 8;

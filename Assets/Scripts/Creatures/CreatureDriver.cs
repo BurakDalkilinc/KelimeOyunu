@@ -14,14 +14,15 @@ public static class CreatureDriver
     /// <summary>
     /// <paramref name="hits"/> yeniden kullanılan geçici listedir (her çağrıda temizlenir).
     /// <paramref name="wanderBrain"/> yalnızca hedefsiz ("???") yaratık için gerekir.
+    /// <paramref name="creatures"/> sahnedeki bütün yaratıklardır: mermi değdiği öldürülebilir yaratığı ("killable") öldürür.
     /// </summary>
     public static void Advance(CreatureModel model, float dt, ICreatureWorld world, GameConfig config,
-                               List<CreatureHit> hits, BotBrain wanderBrain)
+                               List<CreatureHit> hits, BotBrain wanderBrain, IEnumerable<CreatureModel> creatures = null)
     {
-        // Mermi düz uçar, değdiği ilk rakibe vurur.
+        // Mermi düz uçar, değdiği ilk rakibe (ya da öldürülebilir yaratığa) vurur.
         if (model.IsProjectile)
         {
-            model.TickProjectile(dt, world, config.playerRadius);
+            model.TickProjectile(dt, world, config.playerRadius, creatures);
             return;
         }
 

@@ -288,6 +288,28 @@ public class CreatureModel
         return true;
     }
 
+    // ---- Öldürülebilir sürü üyesi ("killable") ----
+
+    /// <summary>Tek mermiyle ya da itişle ölen yaratık mı? ("killable" etiketi: anahtar istilasının anahtarları.)</summary>
+    public bool IsKillable { get; set; }
+
+    /// <summary>Bir oyuncu tarafından öldürüldü mü? (Süresi bitip gitmekten ayrı; ekranda parçalanır.)</summary>
+    public bool WasKilled { get; private set; }
+
+    /// <summary>Öldüren oyuncu; öldürülmediyse null.</summary>
+    public PlayerState Killer { get; private set; }
+
+    /// <summary>Öldürülebilir yaratığı öldürür (kaybolur). Öldürdüyse true.</summary>
+    public bool Kill(PlayerState killer)
+    {
+        if (!IsKillable || IsFinished) return false;
+
+        WasKilled = true;
+        Killer = killer;
+        IsFinished = true;
+        return true;
+    }
+
     // ---- Mermi (silah) ----
 
     /// <summary>Mermiyi atan oyuncu (ona değmez). Mermi değilse null.</summary>
@@ -299,6 +321,9 @@ public class CreatureModel
     /// <summary>Düz uçan bir mermi mi? (Silah kelimesinin atışı.)</summary>
     public bool IsProjectile { get; private set; }
 
+    /// <summary>Merminin öldürdüğü yaratık (öldürmediyse null).</summary>
+    public CreatureModel KilledCreature { get; private set; }
+
     /// <summary>Yaratığı mermiye çevirir: <paramref name="velocity"/> ile düz uçar, <paramref name="owner"/>'a değmez.</summary>
     public void MakeProjectile(PlayerState owner, Vector2 velocity)
     {
@@ -309,9 +334,11 @@ public class CreatureModel
 
     /// <summary>
     /// Mermiyi ilerletir: küçük adımlarla uçar; duvara ya da arena kenarına değince kaybolur, değdiği ilk hayattaki rakibe
-    /// hasar verip kaybolur (uçanlara değmez). Vurduğu oyuncuyu döndürür, yoksa null.
+    /// hasar verip kaybolur (uçanlara değmez). <paramref name="creatures"/> verilirse değdiği öldürülebilir yaratığı
+    /// ("killable") öldürüp kaybolur (<see cref="KilledCreature"/>). Vurduğu oyuncuyu döndürür, yoksa null.
     /// </summary>
-    public PlayerState TickProjectile(float deltaSeconds, IPlayerLocator world, float playerRadius)
+    public PlayerState TickProjectile(float deltaSeconds, IPlayerLocator world, float playerRadius,
+                                      IEnumerable<CreatureModel> creatures = null)
     {
         if (IsFinished || !IsProjectile) return null;
 
@@ -332,6 +359,15 @@ public class CreatureModel
             }
 
             Position = next;
+            CreatureModel prey = FindKillableVictim(creatures);
+            if (prey != null)
+            {
+                prey.Kill(Owner);
+                KilledCreature = prey;
+                IsFinished = true;
+                return null;
+            }
+
             PlayerState hit = FindProjectileVictim(world, playerRadius);
             if (hit != null)
             {
@@ -342,6 +378,18 @@ public class CreatureModel
         }
 
         if (LifeLeft <= 0f) IsFinished = true;
+        return null;
+    }
+
+    CreatureModel FindKillableVictim(IEnumerable<CreatureModel> creatures)
+    {
+        if (creatures == null) return null;
+
+        foreach (CreatureModel creature in creatures)
+        {
+            if (creature == null || creature == this || !creature.IsKillable || creature.IsFinished) continue;
+            if ((creature.Position - Position).magnitude <= Radius + creature.Radius) return creature;
+        }
         return null;
     }
 

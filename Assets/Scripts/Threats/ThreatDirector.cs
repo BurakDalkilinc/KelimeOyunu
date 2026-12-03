@@ -18,6 +18,7 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
 
     readonly List<GlobalThreat> threats = new List<GlobalThreat>();
     readonly Dictionary<SafeZone, GameObject> zoneViews = new Dictionary<SafeZone, GameObject>();
+    readonly Dictionary<WeaponDrop, GameObject> dropViews = new Dictionary<WeaponDrop, GameObject>();
     readonly HashSet<WaveEffect> waveViews = new HashSet<WaveEffect>();
     TurnManager turns;
     ArenaBounds arena;
@@ -52,6 +53,9 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
         foreach (GameObject view in zoneViews.Values)
             if (view != null) Destroy(view);
         zoneViews.Clear();
+        foreach (GameObject view in dropViews.Values)
+            if (view != null) Destroy(view);
+        dropViews.Clear();
     }
 
     void OnWordPlayed(PlayerState writer, WordEntry word)
@@ -60,14 +64,18 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
 
         BindHouseProtection();
         var threat = new GlobalThreat(word, writer, config, arena, bootstrap, new System.Random(random.Next()), spawner,
-                                       bootstrap.Terrain != null ? (System.Func<Vector2, bool>)bootstrap.Terrain.IsBlocked : null);
+                                       bootstrap.Terrain != null ? (System.Func<Vector2, bool>)bootstrap.Terrain.IsBlocked : null,
+                                       runner.Words != null ? (System.Func<string, WordEntry>)runner.Words.FindById : null);
         threat.Zones.Added += CreateZoneView;
         threat.Zones.Removed += DestroyZoneView;
+        threat.Weapons.Removed += DestroyDropView;
+        threat.Weapons.PickedUp += (drop, player) => GameAudio.Play(SoundId.Shield);
         // Ekran parlaması yalnızca çözüm alanı olan (sığınılan) tehditlerde; meteor yağmuru yavaş yavaş başlar.
-        if (ThreatSpec.HasZones(word)) threat.Impacted += () => OnImpact(word);
+        if (ThreatSpec.HasZones(word) || ThreatSpec.HasWeaponDrops(word)) threat.Impacted += () => OnImpact(word);
 
         // Alanlar kurucuda eklendi; abone olmadan önce eklenenlerin görüntüsü burada çıkar.
         foreach (SafeZone zone in threat.Zones.Zones) CreateZoneView(zone);
+        foreach (WeaponDrop drop in threat.Weapons.Drops) CreateDropView(drop);
 
         threats.Add(threat);
     }
@@ -182,6 +190,23 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
         zoneViews[zone] = go;
     }
 
+    void CreateDropView(WeaponDrop drop)
+    {
+        var go = new GameObject("Çözüm: " + ThreatText.GetZoneName(ThreatSpec.WeaponsType));
+        go.transform.SetParent(transform, false);
+        go.AddComponent<WeaponDropView>().Initialize(drop);
+        dropViews[drop] = go;
+    }
+
+    void DestroyDropView(WeaponDrop drop)
+    {
+        if (dropViews.TryGetValue(drop, out GameObject view))
+        {
+            if (view != null) Destroy(view);
+            dropViews.Remove(drop);
+        }
+    }
+
     void DestroyZoneView(SafeZone zone)
     {
         if (zoneViews.TryGetValue(zone, out GameObject view))
@@ -191,13 +216,13 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
         }
     }
 
-    /// <summary>Şu an haritada çözüm alanı (sığınak, kule, mağara, ev) var mı? Kamera bu sırada tüm arenayı gösterir.</summary>
+    /// <summary>Şu an haritada çözüm alanı (sığınak, kule, mağara, ev) ya da yerde silah var mı? Kamera bu sırada tüm arenayı gösterir.</summary>
     public bool HasZones
     {
         get
         {
             foreach (GlobalThreat threat in threats)
-                if (threat.Zones.Zones.Count > 0) return true;
+                if (threat.Zones.Zones.Count > 0 || threat.Weapons.Drops.Count > 0) return true;
             return false;
         }
     }

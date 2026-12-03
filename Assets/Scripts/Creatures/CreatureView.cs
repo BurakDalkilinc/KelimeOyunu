@@ -47,8 +47,8 @@ public class CreatureView : MonoBehaviour
 
         if (Model.IsFinished)
         {
-            // Öldürülen boss parçalara ayrılır (süresi bitip giden değil).
-            if (Model.IsBoss && Model.BossHealth <= 0 && bodyRenderer != null)
+            // Öldürülen boss ve öldürülebilir sürü üyesi (anahtar) parçalara ayrılır (süresi bitip giden değil).
+            if ((Model.IsBoss && Model.BossHealth <= 0 || Model.WasKilled) && bodyRenderer != null)
                 Gore.Explode(bodyRenderer.sprite, Model.Position, bodyRenderer.bounds.size.x, bodyRenderer.color);
             else CreatureFx.Vanished(Model.Position, Model.Radius, Model.IsProjectile, Model.IsStrike); // Süresi bitince puf
             Destroy(gameObject);
@@ -64,7 +64,9 @@ public class CreatureView : MonoBehaviour
 
     void Advance(float dt)
     {
-        CreatureDriver.Advance(Model, dt, bootstrap, config, hits, wanderBrain);
+        // Mermi sahnedeki öldürülebilir yaratıklara da değer (yalnızca mermide liste istenir).
+        IEnumerable<CreatureModel> others = Model.IsProjectile && bootstrap != null && bootstrap.CreatureSource != null ? bootstrap.CreatureSource() : null;
+        CreatureDriver.Advance(Model, dt, bootstrap, config, hits, wanderBrain, others);
     }
 
     void BuildBody(Color color, float radius)

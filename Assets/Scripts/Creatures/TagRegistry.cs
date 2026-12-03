@@ -36,7 +36,8 @@ public static class TagRegistry
         new WeaponTag(),
         new MeleeTag(),
         new VehicleTag(),
-        new BossTag());
+        new BossTag(),
+        new KillableTag());
 
     /// <summary>Hız zaten kelimenin değerinden geldiği için ek davranışı olmayan etiketler.</summary>
     public static readonly IReadOnlyCollection<string> LabelOnlyTags = new[] { "slow", "fast", "armored" };

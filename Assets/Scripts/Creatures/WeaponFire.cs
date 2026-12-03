@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -35,6 +36,40 @@ public static class WeaponFire
             found = true;
         }
         return found;
+    }
+
+    /// <summary>
+    /// Botlar için nişan: <paramref name="range"/> içindeki en yakın öldürülebilir yaratığa ("killable": anahtar) doğru birim yön.
+    /// Sürü saldırırken bot önce onları vurur. Kimse yoksa false.
+    /// </summary>
+    public static bool TryAimAtNearestKillable(IEnumerable<CreatureModel> creatures, Vector2 from, float range, out Vector2 direction)
+    {
+        direction = Vector2.zero;
+        if (creatures == null) return false;
+
+        float best = range * range;
+        bool found = false;
+        foreach (CreatureModel creature in creatures)
+        {
+            if (creature == null || !creature.IsKillable || creature.IsFinished) continue;
+
+            Vector2 delta = creature.Position - from;
+            float distance = delta.sqrMagnitude;
+            if (distance < 0.0001f || distance > best) continue;
+
+            best = distance;
+            direction = delta.normalized;
+            found = true;
+        }
+        return found;
+    }
+
+    /// <summary>Bot nişanı: önce menzildeki öldürülebilir yaratık, yoksa en yakın rakip.</summary>
+    public static bool TryAimForBot(PlayerState shooter, Vector2 from, IPlayerLocator world, IEnumerable<CreatureModel> creatures,
+                                    float range, out Vector2 direction)
+    {
+        return TryAimAtNearestKillable(creatures, from, range, out direction)
+               || TryAimAtNearest(shooter, from, world, range, out direction);
     }
 
     /// <summary>

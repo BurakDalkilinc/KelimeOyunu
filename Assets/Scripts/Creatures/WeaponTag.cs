@@ -12,11 +12,22 @@ public class WeaponTag : ITagBehaviour, ISelfEffectTag
 
     public void ApplySelf(SelfEffectContext context)
     {
-        WordStats stats = context.Word?.stats;
+        Arm(context.Writer, context.Word, context.Config);
+    }
+
+    /// <summary>
+    /// Oyuncunun eline <paramref name="weapon"/> kelimesinin silahını verir (atış sayısı ve süre kelimeden).
+    /// Yazana verilen silah ve yerden kapılan silah (<see cref="WeaponDropField"/>) aynı hesabı kullanır.
+    /// </summary>
+    public static void Arm(PlayerState player, WordEntry weapon, GameConfig config)
+    {
+        if (player == null || weapon == null) return;
+
+        WordStats stats = weapon.stats;
         int shots = stats != null && stats.count > 0 ? stats.count : 1;
         float seconds = stats != null && stats.duration > 0f ? stats.duration
-                      : context.Config != null ? context.Config.weaponDefaultSeconds : 15f;
+                      : config != null ? config.weaponDefaultSeconds : 15f;
 
-        context.Writer.Status.ArmWeapon(context.Word, shots, seconds);
+        player.Status.ArmWeapon(weapon, shots, seconds);
     }
 }

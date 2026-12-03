@@ -133,7 +133,8 @@ public class NetThreatRenderer : MonoBehaviour
                 zones[z.Id] = view;
             }
 
-            view.Label.text = ThreatText.GetZoneLabel(z.Type, z.Occupied, z.Capacity);
+            view.Label.text = z.Type == ThreatSpec.WeaponsType ? ThreatText.GetZoneName(z.Type) // Yerdeki silah: doluluk yok
+                            : ThreatText.GetZoneLabel(z.Type, z.Occupied, z.Capacity);
         }
 
         toRemove.Clear();
@@ -151,6 +152,13 @@ public class NetThreatRenderer : MonoBehaviour
         var root = new GameObject("Çözüm: " + ThreatText.GetZoneName(z.Type));
         root.transform.SetParent(transform, false);
         root.transform.position = new Vector3(z.X, z.Y, 0f);
+
+        // Yerdeki silah tek kişilik sahnedeki görüntüyle aynı çizilir.
+        if (z.Type == ThreatSpec.WeaponsType)
+        {
+            WeaponDropView.Build(root.transform, z.Type, z.Radius);
+            return new ZoneView { Root = root, Label = root.GetComponentInChildren<TextMesh>() };
+        }
 
         var body = new GameObject("Alan");
         body.transform.SetParent(root.transform, false);

@@ -3,14 +3,15 @@ using UnityEngine;
 
 /// <summary>
 /// Boss'a vurma kuralı: Boşluk'a basan oyuncunun önünde (itiş menzili + boss'un yarıçapı, itiş açısı içinde) duran
-/// bosslar 1 hasar alır. Boss'un içine girmiş oyuncu hangi yöne bakarsa baksın vurur. Boss'u bitiren ödül alır:
+/// bosslar 1 hasar alır; öldürülebilir sürü üyeleri ("killable": anahtar) tek vuruşta ölür. Boss'un içine girmiş oyuncu hangi yöne bakarsa baksın vurur. Boss'u bitiren ödül alır:
 /// canı eksikse +1 can, canı tamsa bir vuruşluk kalkan. Tek kişilik sahne ve ağ maçı aynı kuralı kullanır.
 /// Düz C# sınıfı, test edilebilir.
 /// </summary>
 public static class BossRules
 {
     /// <summary>
-    /// Vurulabilecek boss sayısı. <paramref name="apply"/> true ise vurur (canlarını düşürür, ölene ödül verir).
+    /// Vurulabilecek boss ve öldürülebilir yaratık sayısı. <paramref name="apply"/> true ise vurur (boss'un canını düşürür,
+    /// bitirene ödül verir; öldürülebilir yaratığı öldürür, ödülsüz).
     /// </summary>
     public static int HitBosses(IEnumerable<CreatureModel> creatures, PlayerState hitter, Vector2 from, Vector2 facing,
                                 GameConfig config, bool apply)
@@ -23,7 +24,7 @@ public static class BossRules
         int count = 0;
         foreach (CreatureModel boss in creatures)
         {
-            if (boss == null || !boss.IsBoss || boss.IsFinished) continue;
+            if (boss == null || boss.IsFinished || !(boss.IsBoss || boss.IsKillable)) continue;
 
             Vector2 delta = boss.Position - from;
             float distance = delta.magnitude;
@@ -33,7 +34,9 @@ public static class BossRules
             if (!inside && Vector2.Dot(forward, delta / distance) < cosLimit) continue;
 
             count++;
-            if (apply && boss.TakeBossHit(hitter, config.bossHitDamage)) Reward(hitter, config);
+            if (!apply) continue;
+            if (boss.IsBoss) { if (boss.TakeBossHit(hitter, config.bossHitDamage)) Reward(hitter, config); }
+            else boss.Kill(hitter);
         }
         return count;
     }

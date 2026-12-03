@@ -17,8 +17,15 @@ public class ThreatContext
     /// <summary>Etkilerin sahneye yaratık koyduğu yer (meteor gibi). Yoksa null; yaratık koyan etkiler bir şey yapmaz.</summary>
     public ICreatureSink Creatures { get; }
 
+    /// <summary>Bu tehdidin yere düşürdüğü silahlar ("weapons" çözümü).</summary>
+    public WeaponDropField Weapons { get; } = new WeaponDropField();
+
+    /// <summary>Kelime kimliğinden kelimeyi bulur (yere düşecek silahın kelimesi için). Yoksa null; silah düşmez.</summary>
+    public System.Func<string, WordEntry> FindWord { get; }
+
     public ThreatContext(WordEntry word, PlayerState writer, GameConfig config, ArenaBounds arena,
-                         IPlayerLocator world, System.Random random, SafeZoneField zones, ICreatureSink creatures = null)
+                         IPlayerLocator world, System.Random random, SafeZoneField zones, ICreatureSink creatures = null,
+                         System.Func<string, WordEntry> findWord = null)
     {
         Word = word;
         Writer = writer;
@@ -28,5 +35,6 @@ public class ThreatContext
         Random = random;
         Zones = zones;
         Creatures = creatures;
+        FindWord = findWord;
     }
 }

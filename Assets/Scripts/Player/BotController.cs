@@ -116,6 +116,11 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         if (attackingBoss != null && !attackingBoss.IsFinished) { Bootstrap.TryShove(State.Id, true); return; }
         if (huntingWithMelee) { Bootstrap.TryShove(State.Id, true); return; } // Kılıç/sopa: kurban önündeyse vurur
 
+        // Silahlı bot menzildeki öldürülebilir yaratığa (anahtar) her düşünüşte ateş eder.
+        if (State.Status.HasWeapon && Bootstrap.CreatureSource != null
+            && WeaponFire.TryAimAtNearestKillable(Bootstrap.CreatureSource(), transform.position, config.weaponRange * 0.8f, out _))
+        { Bootstrap.TryShove(State.Id, true); return; }
+
         if (shoveRandom.NextDouble() < config.botShoveChancePerSecond * 0.25f)
             Bootstrap.TryShove(State.Id, true);
     }

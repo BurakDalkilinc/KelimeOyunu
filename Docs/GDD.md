@@ -106,6 +106,7 @@
 | `melee` | `weapon` ile birlikte: silah ateş etmez, Boşluk ile önündeki yay içindekilere (menzil `stats.radius`) kelimenin hasarı kadar vurur (Kılıç: 2 hasar, menzil 1,3, 2 vuruş, 10 sn; Sopa). Savuruştan önce 0,2 sn hazırlık (silah parlar, vuracağı yay kırmızı noktalarla görünür, yön kilitlenir; yaydan çıkan kurtulur), vuruştan sonra 0,8 sn bekleme (`GameConfig.swordWindupSeconds`, `swordSwingCooldownSeconds`). Yakın silahlı bot en yakın rakibi kovalar |
 | `vehicle` | Yazan araca biner (Motor, Araba): süresi bitene kadar hiç durmaz, WASD yön verir, arena kenarından seker, değdiğini kelimenin hasarı kadar ezer (kalkan korur; aynı kişi bir sürüşte bir kez ezilir; uçanlar ezilmez). `stats.count` araçta "kaç kişiyi ezince durur" demektir (ör. araba 1): sınır dolunca araç durur, sürücü sağ salim iner; 0 = sınırsız. `explosive` ile birlikte binaya/duvara çarpınca patlar: sürücü ölür (kalkan kurtarmaz), 2 birim içindekiler 2 ateş hasarı alıp (tutuşur) savrulur, tahtalar tutuşur. `explosive` etiketi olmayan araç eve/duvara çarpınca yalnızca durur, sürücü iner. Botlar en yakın rakibin üstüne sürer |
 | `boss` | Can barlı dev (Godzilla): en yakına saldırır; herkes Boşluk ile vurup canını eritir, son vuran +1 can (canı tamsa kalkan) alır. Canı kalabalığa göre ölçeklenir: kelimenin canı + (canlı oyuncu − 1) × 3. Canı en az 2 olan botlar da yakındaki (14 birim) boss'a gidip vurur (silahlı ya da canı az bot kaçar); botlar 1,5 sn'de bir, oyuncular 0,5 sn'de bir vurur, böylece son vuruşu oyuncunun yapma şansı kalır |
+| `killable` | Tek vuruşta ölen sürü üyesi (anahtar istilası): değen mermi ya da itiş onu öldürür, ödül yok |
 
 ## Harita ve arazi
 Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her maçta tohumdan üretilir (`terrainSeed` 0 ise rastgele); ağ maçında host üretir, herkese durum gider.
@@ -126,6 +127,9 @@ Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her ma�
 | `cave` | Ejderha |
 | `shadows` | Meteor yağmuru (çözüm = gölgeleri görmek) |
 | `houses` | Zombi sürüsü |
+| `weapons` | Anahtar istilası (çözüm = yere düşen silahlar) |
+
+**Anahtar istilası (`weapons`):** uyarı (5 sn) başlarken haritaya hayattaki oyuncuların yarısı kadar tabanca düşer (`counter.countRatio`, silah `counter.weapon`); herkese yetmez. Üstüne yürüyen, elinde silah olmayan, uçmayan ve araç sürmeyen oyuncu kapar. Uyarı bitince 16 anahtar kenarlardan girip en yakındakini kovalar (değen 1 can). `killable` etiketli yaratık tek mermiyle ya da itişle ölür (ödül yok). Silahlı botlar önce anahtarlara nişan alır, silahsız botlar en yakın silaha koşar. Tehdit bitince kapılmayan silahlar kaybolur. Sayılar `GameConfig` "Yere düşen silahlar"; kapma ve çarpışma host'ta.
 
 ## Görsel
 - **Tarz:** 3D piksel. Karakterler ve araçlar katmanlı piksel dilimlerinden (sprite stacking) çizilir ve gittikleri yöne döner (gözler öne bakar, yürürken hafifçe zıplar). Yaratıklar voxel modeldir ve hep kameraya bakar (yalnızca sağa-sola aynalanır), üstten bakan kamerada çarpık görünmesinler diye.

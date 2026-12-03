@@ -32,6 +32,9 @@ public class GlobalThreat
     public WordEntry Word => context.Word;
     public PlayerState Writer => context.Writer;
     public SafeZoneField Zones => context.Zones;
+
+    /// <summary>Yere düşen silahlar ("weapons" çözümü); diğer tehditlerde boştur.</summary>
+    public WeaponDropField Weapons => context.Weapons;
     public ThreatPhase Phase { get; private set; }
 
     /// <summary>Etkilerin hepsi işini bitirdi mi? (Toparlanma süresi ayrıdır.)</summary>
@@ -48,7 +51,7 @@ public class GlobalThreat
 
     public GlobalThreat(WordEntry word, PlayerState writer, GameConfig config, ArenaBounds arena,
                         IPlayerLocator world, System.Random random, ICreatureSink creatures = null,
-                        System.Func<Vector2, bool> isBlockedPoint = null)
+                        System.Func<Vector2, bool> isBlockedPoint = null, System.Func<string, WordEntry> findWord = null)
     {
         this.isBlockedPoint = isBlockedPoint;
         if (word == null) throw new ArgumentNullException(nameof(word));
@@ -58,13 +61,16 @@ public class GlobalThreat
         if (random == null) throw new ArgumentNullException(nameof(random));
 
         var zones = new SafeZoneField();
-        context = new ThreatContext(word, writer, config, arena, world, random, zones, creatures);
+        context = new ThreatContext(word, writer, config, arena, world, random, zones, creatures, findWord);
         effects = TagRegistry.CreateThreatEffects(word);
 
         PlaceZones();
+        PlaceWeapons();
 
-        // Uyarı süresi yalnızca ani felaketlerde (patlama, dalga) gerekir; yaratıklar hemen görünür.
-        WarningLeft = effects.Exists(e => e.NeedsWarning) ? ThreatSpec.GetWarningSeconds(word, config) : 0f;
+        // Uyarı süresi yalnızca ani felaketlerde (patlama, dalga) ve yere silah düşen tehditte (silahı kapma süresi) gerekir;
+        // diğer yaratıklar hemen görünür.
+        bool needsWarning = effects.Exists(e => e.NeedsWarning) || ThreatSpec.HasWeaponDrops(word);
+        WarningLeft = needsWarning ? ThreatSpec.GetWarningSeconds(word, config) : 0f;
         Phase = ThreatPhase.Warning;
         if (WarningLeft <= 0f) Activate();
     }
@@ -84,13 +90,34 @@ public class GlobalThreat
             context.Zones.Add(new SafeZone(Word.counter.type, position, config.safeZoneRadius, capacity, float.MaxValue));
     }
 
-    /// <summary>Zamanı ilerletir: korunanları günceller, uyarıyı sayar, etkileri çalıştırır.</summary>
+    /// <summary>
+    /// "weapons" çözümü: hayattaki oyuncuların bir kısmı kadar silah haritaya dağılır (herkese yetmez).
+    /// Silahın kelimesi counter'daki "weapon" kimliğinden bulunur; bulunamazsa silah düşmez.
+    /// </summary>
+    void PlaceWeapons()
+    {
+        if (!ThreatSpec.HasWeaponDrops(Word) || context.FindWord == null) return;
+
+        WordEntry weapon = context.FindWord(Word.counter.weapon);
+        if (weapon == null) return;
+
+        GameConfig config = context.Config;
+        int alive = context.World.Players.Count(p => p.IsAlive);
+        int count = ThreatSpec.GetWeaponDropCount(Word, alive, config);
+        List<Vector2> positions = ZonePlacement.Pick(context.Arena, count, config.safeZoneEdgeMargin, config.weaponDropSeparation, context.Random, isBlockedPoint);
+
+        foreach (Vector2 position in positions)
+            context.Weapons.Add(new WeaponDrop(weapon, position, config.weaponDropPickupRadius));
+    }
+
+    /// <summary>Zamanı ilerletir: korunanları günceller, yerdeki silahları dağıtır, uyarıyı sayar, etkileri çalıştırır.</summary>
     public void Tick(float deltaSeconds)
     {
         if (Phase == ThreatPhase.Finished) return;
 
         float dt = Mathf.Max(0f, deltaSeconds);
         context.Zones.Update(context.World, dt);
+        context.Weapons.Update(context.World, context.Config);
         ExtinguishSheltered();
 
         if (Phase == ThreatPhase.Warning)
@@ -128,6 +155,7 @@ public class GlobalThreat
         {
             Phase = ThreatPhase.Finished;
             context.Zones.Clear();
+            context.Weapons.Clear(); // Kapılmayan silahlar kaybolur
         }
     }
 

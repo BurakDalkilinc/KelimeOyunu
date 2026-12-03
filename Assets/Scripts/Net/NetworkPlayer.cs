@@ -460,6 +460,12 @@ public class NetworkPlayer : NetworkBehaviour
         // Boss'a saldıran bot her düşünüşte vurmayı dener (önünde boss yoksa hak harcanmaz).
         if (botBossFacing.HasValue) { ServerTryShove(true); return; }
 
+        // Silahlı bot menzildeki öldürülebilir yaratığa (anahtar) her düşünüşte ateş eder.
+        NetMatchSim armedSim = channel != null ? channel.Sim : null;
+        if (state.Status.HasWeapon && armedSim != null
+            && WeaponFire.TryAimAtNearestKillable(armedSim.CreatureModels, ServerPosition, config.weaponRange * 0.8f, out _))
+        { ServerTryShove(true); return; }
+
         if (shoveRandom.NextDouble() < config.botShoveChancePerSecond * 0.25f) ServerTryShove(true);
     }
 

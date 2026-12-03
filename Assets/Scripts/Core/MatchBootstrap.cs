@@ -230,7 +230,8 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         Vector2 direction;
         if (onlyIfVictims)
         {
-            if (!WeaponFire.TryAimAtNearest(shooter, from, this, config.weaponRange * 0.8f, out direction)) return false;
+            IEnumerable<CreatureModel> creatures = CreatureSource != null ? CreatureSource() : null;
+            if (!WeaponFire.TryAimForBot(shooter, from, this, creatures, config.weaponRange * 0.8f, out direction)) return false;
         }
         else direction = TryGetFacing(shooter.Id, out Vector2 f) ? f : Vector2.up;
 

@@ -177,6 +177,7 @@ public class NetTurnChannel : NetworkBehaviour, INetAvatars
 
         // Kabul edilen kelime host'ta yaratığa dönüşür (ilk zar atılmadan önce abone ol).
         Sim = new NetMatchSim(config, host.Match, this, config.CreateRandom(), terrain);
+        Sim.FindWord = words.FindById; // Yere düşen silahın kelimesi (anahtar istilası)
         terrainSendPending = true;
 
         // İnsan karakterler güvenli karelere taşınır (lavda, duvarda doğmasın).

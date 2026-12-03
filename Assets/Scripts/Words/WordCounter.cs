@@ -7,7 +7,7 @@ using System;
 [Serializable]
 public class WordCounter
 {
-    /// <summary>Çözüm türü: shelter, tower, cave, shadows, houses.</summary>
+    /// <summary>Çözüm türü: shelter, tower, cave, shadows, houses, weapons.</summary>
     public string type;
     /// <summary>Kaç tane çözüm nesnesi çıkar.</summary>
     public int count;
@@ -15,4 +15,8 @@ public class WordCounter
     public int capacityPerItem;
     /// <summary>Kapasite, hayattaki oyuncuların bu oranı kadardır (sığınak için).</summary>
     public float capacityRatio;
+    /// <summary>"weapons": yere düşen silah sayısı, hayattaki oyuncuların bu oranı kadardır (yazmıyorsa GameConfig'teki oran).</summary>
+    public float countRatio;
+    /// <summary>"weapons": yere düşen silahın kelime kimliği (words.json'daki bir "weapon" etiketli kelime, ör. "tabanca").</summary>
+    public string weapon;
 }

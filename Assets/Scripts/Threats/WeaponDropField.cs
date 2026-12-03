@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Bir tehdidin yere düşürdüğü silahlar. Her karede üstüne basan oyuncuya silahı verir ve silahı yerden kaldırır.
+/// Yalnızca hayattaki, uçmayan, araç sürmeyen ve elinde silah olmayan oyuncu kapar; aynı anda iki kişi basarsa
+/// merkeze en yakın olan alır. Sonuç host'ta hesaplanır. Düz C# sınıfı, test edilebilir.
+/// </summary>
+public class WeaponDropField
+{
+    readonly List<WeaponDrop> drops = new List<WeaponDrop>();
+
+    /// <summary>Yerde duran (henüz kapılmamış) silahlar.</summary>
+    public IReadOnlyList<WeaponDrop> Drops => drops;
+
+    /// <summary>Yeni silah yere düşünce (ekranda çizmek için).</summary>
+    public event Action<WeaponDrop> Added;
+
+    /// <summary>Silah yerden kalkınca (kapıldı ya da tehdit bitti).</summary>
+    public event Action<WeaponDrop> Removed;
+
+    /// <summary>Biri silahı kapınca (ses, başarım için).</summary>
+    public event Action<WeaponDrop, PlayerState> PickedUp;
+
+    public WeaponDrop Add(WeaponDrop drop)
+    {
+        if (drop == null) throw new ArgumentNullException(nameof(drop));
+
+        drops.Add(drop);
+        Added?.Invoke(drop);
+        return drop;
+    }
+
+    /// <summary>Üstüne basanlara silahı verir. Kapılan silah sayısını döndürür.</summary>
+    public int Update(IPlayerLocator world, GameConfig config)
+    {
+        if (world == null || drops.Count == 0) return 0;
+
+        int picked = 0;
+        for (int i = drops.Count - 1; i >= 0; i--)
+        {
+            WeaponDrop drop = drops[i];
+            PlayerState taker = FindTaker(drop, world);
+            if (taker == null) continue;
+
+            drop.Take(taker);
+            WeaponTag.Arm(taker, drop.Weapon, config);
+            drops.RemoveAt(i);
+            Removed?.Invoke(drop);
+            PickedUp?.Invoke(drop, taker);
+            picked++;
+        }
+        return picked;
+    }
+
+    /// <summary>Yerdeki bütün silahları hemen kaldırır (tehdit bitti).</summary>
+    public void Clear()
+    {
+        for (int i = drops.Count - 1; i >= 0; i--)
+        {
+            WeaponDrop drop = drops[i];
+            drops.RemoveAt(i);
+            Removed?.Invoke(drop);
+        }
+    }
+
+    /// <summary>Verilen oyuncu için en yakın yerdeki silah; yoksa false.</summary>
+    public bool TryGetNearest(Vector2 from, out WeaponDrop nearest)
+    {
+        nearest = null;
+        float best = float.MaxValue;
+        foreach (WeaponDrop drop in drops)
+        {
+            float distance = (drop.Position - from).sqrMagnitude;
+            if (distance >= best) continue;
+            best = distance;
+            nearest = drop;
+        }
+        return nearest != null;
+    }
+
+    /// <summary>Bu oyuncu yerden silah kapabilir mi?</summary>
+    public static bool CanPickUp(PlayerState player)
+    {
+        return player != null && player.IsAlive && !player.Status.IsFlying && !player.Status.IsDriving && !player.Status.HasWeapon;
+    }
+
+    static PlayerState FindTaker(WeaponDrop drop, IPlayerLocator world)
+    {
+        PlayerState best = null;
+        float bestDistance = float.MaxValue;
+        foreach (PlayerState player in world.Players)
+        {
+            if (!CanPickUp(player)) continue;
+            if (!world.TryGetPosition(player.Id, out Vector2 at)) continue;
+
+            float distance = (at - drop.Position).magnitude;
+            if (distance <= drop.Radius && distance < bestDistance)
+            {
+                best = player;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+}

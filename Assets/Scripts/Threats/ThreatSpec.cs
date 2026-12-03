@@ -9,10 +9,31 @@ public static class ThreatSpec
     /// <summary>"shadows" (gölge uyarısı) çözümü: haritada alan çıkmaz, tehdit kendi uyarısını verir.</summary>
     public const string ShadowsType = "shadows";
 
-    /// <summary>Haritada çözüm alanı çıkaran bir counter mı?</summary>
+    /// <summary>"weapons" (yere düşen silahlar) çözümü: haritaya sığınak yerine silah düşer, oyuncular kapıp sürüyü vurur.</summary>
+    public const string WeaponsType = "weapons";
+
+    /// <summary>Haritada çözüm alanı (içindekini koruyan daire) çıkaran bir counter mı?</summary>
     public static bool HasZones(WordEntry word)
     {
-        return word != null && word.HasCounter && word.counter.type != ShadowsType;
+        return word != null && word.HasCounter && word.counter.type != ShadowsType && word.counter.type != WeaponsType;
+    }
+
+    /// <summary>Çözümü yere düşen silahlar mı?</summary>
+    public static bool HasWeaponDrops(WordEntry word)
+    {
+        return word != null && word.HasCounter && word.counter.type == WeaponsType;
+    }
+
+    /// <summary>
+    /// Yere düşen silah sayısı: hayattaki oyuncuların "countRatio" oranı (yazmıyorsa <see cref="GameConfig.weaponDropRatio"/>),
+    /// aşağı yuvarlanır, en az <see cref="GameConfig.weaponDropMin"/>. Kapışma çıksın diye herkese yetmez.
+    /// </summary>
+    public static int GetWeaponDropCount(WordEntry word, int alivePlayers, GameConfig config)
+    {
+        if (!HasWeaponDrops(word)) return 0;
+
+        float ratio = word.counter.countRatio > 0f ? word.counter.countRatio : config.weaponDropRatio;
+        return Mathf.Max(config.weaponDropMin, Mathf.FloorToInt(Mathf.Max(0, alivePlayers) * ratio));
     }
 
     /// <summary>Kaç alan çıkar (en az 1).</summary>
@@ -61,7 +82,7 @@ public static class ThreatSpec
     public static float GetWarningSeconds(WordEntry word, GameConfig config)
     {
         if (word == null) return 0f;
-        if (!HasZones(word)) return 0f;
+        if (!HasZones(word) && !HasWeaponDrops(word)) return 0f;
 
         float written = word.stats != null ? word.stats.warningSeconds : 0f;
         return Mathf.Max(config.globalThreatWarningSeconds, written);
