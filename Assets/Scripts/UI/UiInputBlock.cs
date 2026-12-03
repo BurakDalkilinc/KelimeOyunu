@@ -5,5 +5,5 @@
 public static class UiInputBlock
 {
     /// <summary>Şu an oyun girdisi kapalı mı?</summary>
-    public static bool IsBlocked => SettingsScreen.IsOpen || CollectionBookScreen.IsOpen;
+    public static bool IsBlocked => SettingsScreen.IsOpen || CollectionBookScreen.IsOpen || AchievementScreen.IsOpen;
 }

@@ -23,6 +23,14 @@ ROWS = [
      "Display settings change with \"Apply\". Sound settings are heard right away."),
     ("settings.percent", "%{0}", "{0}%"),
 
+    # Başarımlar
+    ("achievements.title", "Başarımlar", "Achievements"),
+    ("achievements.summary", "Açılan: {0} / {1} (%{2})", "Unlocked: {0} / {1} ({2}%)"),
+    ("achievements.unlocked", "Açıldı!", "Unlocked!"),
+    ("achievements.unlocked_toast", "Başarım açıldı!", "Achievement unlocked!"),
+    ("achievements.hidden", "Gizli başarım: açılınca görünür.", "Hidden achievement: revealed when unlocked."),
+    ("achievements.empty", "Henüz başarım yok.", "No achievements yet."),
+
     # Defter
     ("collection.title", "Koleksiyon Defteri", "Collection Book"),
     ("collection.menu_button", "Defter (koleksiyon)", "Book (collection)"),
@@ -196,6 +204,7 @@ ROWS = [
     ("menu.solo", "Tek kişilik oyna", "Play solo"),
     ("menu.multiplayer", "Çok oyunculu", "Multiplayer"),
     ("menu.book", "Defter", "Book"),
+    ("menu.achievements", "Başarımlar", "Achievements"),
     ("menu.quit", "Çıkış", "Quit"),
     ("menu.back", "< Geri", "< Back"),
     ("menu.lan_host", "Yerel ağda kur (host)", "Host on local network"),

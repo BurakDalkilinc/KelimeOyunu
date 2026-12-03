@@ -87,7 +87,7 @@ public class ButtonPainter
     }
 
     /// <summary>Ayarlar ya da defter açıkken alttaki düğmeler tepki vermesin.</summary>
-    static bool UiInputBlockedByOverlay() => SettingsScreen.IsOpen || CollectionBookScreen.IsOpen;
+    static bool UiInputBlockedByOverlay() => UiInputBlock.IsBlocked;
 
     void EnsureStyles()
     {

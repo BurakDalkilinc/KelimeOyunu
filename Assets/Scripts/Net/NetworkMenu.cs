@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Ana menü (IMGUI): hareketli arka plan, WordRoyale piksel logosu ve ortada dikey düğme listesi
-/// (Tek kişilik oyna / Çok oyunculu / Defter / Ayarlar / Çıkış). "Çok oyunculu" sayfasında yerel ağ host/katıl düğmeleri,
+/// (Tek kişilik oyna / Çok oyunculu / Defter / Başarımlar / Ayarlar / Çıkış). "Çok oyunculu" sayfasında yerel ağ host/katıl düğmeleri,
 /// katlanır "Gelişmiş" bölümünde host IP alanı ve yanda Steam lobisi kutusu (<c>SteamLobbyMenu</c>) durur.
 /// Ağ başladıktan sonra yalnızca köşede küçük bağlantı kutusu kalır. Adres çözümü <see cref="ConnectionSettings"/>'dedir.
 /// </summary>
@@ -32,7 +32,7 @@ public class NetworkMenu : MonoBehaviour
     /// <summary>Steam lobisi kutusu şu an çizilmeli mi (çok oyunculu sayfası açık, ağ başlamamış, üstte başka ekran yok)?</summary>
     public static bool OnlinePanelVisible =>
         active != null && active.isActiveAndEnabled && active.page == Page.Multiplayer
-        && !CollectionBookScreen.IsOpen && !SettingsScreen.IsOpen
+        && !UiInputBlock.IsBlocked
         && (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening);
 
     /// <summary>Steam lobisi kutusunun yeri (ekran pikseli; yüksekliği kutunun kendisi belirler).</summary>
@@ -66,7 +66,7 @@ public class NetworkMenu : MonoBehaviour
         }
 
         backdrop.Draw(Time.unscaledTime);
-        if (CollectionBookScreen.IsOpen || SettingsScreen.IsOpen) return; // Defter/ayarlar açıkken ekranı onlar kaplar
+        if (UiInputBlock.IsBlocked) return; // Defter/ayarlar açıkken ekranı onlar kaplar
 
         EnsureStyles();
         float logoBottom = DrawLogo();
@@ -111,6 +111,7 @@ public class NetworkMenu : MonoBehaviour
         if (Button(x, ref y, Loc.T("menu.solo"), "solo")) PlaySolo(NetworkManager.Singleton);
         if (Button(x, ref y, Loc.T("menu.multiplayer"), "multi")) { page = Page.Multiplayer; error = null; }
         if (Button(x, ref y, Loc.T("menu.book"), "book")) CollectionBookScreen.Open();
+        if (Button(x, ref y, Loc.T("menu.achievements"), "achievements")) AchievementScreen.Open();
         if (Button(x, ref y, SettingsText.MenuButton, "settings")) SettingsScreen.Open();
         if (Button(x, ref y, Loc.T("menu.quit"), "quit")) Quit();
     }
@@ -195,7 +196,7 @@ public class NetworkMenu : MonoBehaviour
     /// <summary>Köşede küçük bağlantı kutusu: kaç kişi bağlı, bağlantıyı kes, ayarlar.</summary>
     void DrawConnectedBox(NetworkManager manager)
     {
-        if (CollectionBookScreen.IsOpen || SettingsScreen.IsOpen) return;
+        if (UiInputBlock.IsBlocked) return;
 
         // Sol alta: sol üst köşe Arena arayüzünün "Can" yazısına ait.
         const float height = 108f;

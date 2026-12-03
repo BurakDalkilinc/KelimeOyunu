@@ -130,7 +130,7 @@ Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her ma�
 - **Saldırı animasyonu:** yaratık her vuruşta hedefe atılır ve büyür, sonra geri çekilir; vurduğu yerde toz halkası ve saçılan toprak çıkar, kamera sarsılır (devlerde sert). Devler (boss, King Kong...) yürürken her adımda yer sarsılır ve ayaklarından toz kalkar. Yalnızca görüntüdür.
 
 ## Menü ve deneme araçları
-- **Ana menü:** "Host (oyunu kur)", "Katıl", "Tek kişilik oyna (botlarla)", "Defter" ve "Ayarlar". Tek kişilik oyun build'de de açılır.
+- **Ana menü:** "Host (oyunu kur)", "Katıl", "Tek kişilik oyna (botlarla)", "Defter", "Başarımlar" ve "Ayarlar". Tek kişilik oyun build'de de açılır.
 - **Esc:** defter açıksa defteri kapatır, değilse ayarlar ekranını açar/kapatır (menüde de maçta da). Tek kişilik maçtan ana menüye dönüş ayarlar ekranındaki "Ana menüye dön" düğmesiyledir.
 - **F1 deneme paneli:** yalnızca Unity Editor'da ve geliştirme (development) build'inde vardır; oyuncuya giden sürümde yoktur. Kelimeyi sırayı beklemeden "ben yazmış gibi" ya da "bot yazmış gibi" oynatır (kilitlemez); ölümsüzlük, zaman hızı, botları dondurma/yanına toplama, herkesi diriltme, yaratıkları ve kanı temizleme içerir.
 
@@ -195,6 +195,13 @@ Oyuncunun maçlarda karşılaştığı kelimeleri topladığı kişisel defter. 
 - [ ] Steam başarımları: "10 / 50 / 100 kelime keşfet", "Tüm büyük tehditleri keşfet".
 - [ ] Steam Cloud ile defter eşitleme.
 - [ ] Defterde "en çok yazdığın 5 kelime" istatistiği.
+
+## Başarımlar
+Oyun içinde tutulur (Steam'e şimdilik bağlı değil; `IAchievementSink` ile sonradan bağlanır). Tanımlar `Resources/Data/achievements.json`, kayıt `persistentDataPath/achievements.json`.
+
+**Türler** (`kind`): `words_written` (yazdığın kelime; isteğe bağlı `tags` hepsi olmalı, `maxSeconds` yazma süresi sınırı), `matches_played` (`minPlayers`), `wins` (`maxHealth` maç sonu can sınırı, `flawless` hiç can kaybetmeden), `threats_survived` (`perMatch` tek maçtaki en yüksek), `revived`, `collection_discovered` (defterdeki keşif sayısı). `target` gereken sayı, `hidden` açılana kadar "???".
+
+**Sayma kuralları:** yalnızca bu bilgisayardaki oyuncunun yaptıkları sayılır. Yazma süresi zar animasyonundan sonra, yazma aşaması başlayınca başlar. Küresel tehditten sağ çıkmak: tehdidin uyarısı + süresi + 1 sn pay bittiğinde hayatta olmak (arada elenen, sonra canlansa da sayılmaz; maç tehdit sürerken biterse hayatta olan sayılır). Can kaybı iyileşmeyle silinmez.
 
 ## Ağ mimarisi (Aşama 3 kararı)
 - **Kütüphane:** Netcode for GameObjects (Unity'nin resmi çözümü). Bağlantı katmanı (transport) önce Unity Transport ile yerel ağda denenir; Steam lobisi/daveti en sona kalır (Steamworks entegrasyonu, test için App ID 480).

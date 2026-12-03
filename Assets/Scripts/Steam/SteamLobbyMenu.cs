@@ -44,7 +44,7 @@ public class SteamLobbyMenu : MonoBehaviour
 
     void OnGUI()
     {
-        if (CollectionBookScreen.IsOpen || SettingsScreen.IsOpen) return; // Defter/ayarlar açıkken ekranı onlar kaplar
+        if (CollectionBookScreen.IsOpen || SettingsScreen.IsOpen || AchievementScreen.IsOpen) return; // Defter/ayarlar açıkken ekranı onlar kaplar
 
         var manager = NetworkManager.Singleton;
         if (manager == null) return;

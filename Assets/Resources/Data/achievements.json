@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "achievements": [
+    {"id": "ilk_kelime", "name": "İlk Kelime", "nameEn": "First Word", "description": "İlk kelimeni yaz.", "descriptionEn": "Write your first word.", "icon": "ui_die_6", "kind": "words_written", "target": 1},
+    {"id": "soz_ustasi", "name": "Söz Ustası", "nameEn": "Wordsmith", "description": "Toplam 100 kelime yaz.", "descriptionEn": "Write 100 words in total.", "icon": "ui_typebox_ok", "kind": "words_written", "target": 100},
+    {"id": "ilk_zafer", "name": "İlk Zafer", "nameEn": "First Victory", "description": "Bir maç kazan.", "descriptionEn": "Win a match.", "icon": "ui_heart_full", "kind": "wins", "target": 1},
+    {"id": "sampiyon", "name": "Şampiyon", "nameEn": "Champion", "description": "10 maç kazan.", "descriptionEn": "Win 10 matches.", "icon": "godzilla", "kind": "wins", "target": 10},
+    {"id": "ejderha_terbiyecisi", "name": "Ejderha Terbiyecisi", "nameEn": "Dragon Tamer", "description": "Uçan ve ateş saçan bir yaratık çağır.", "descriptionEn": "Summon a flying, fire-breathing creature.", "icon": "ejderha", "kind": "words_written", "tags": ["fire", "flying"], "target": 1},
+    {"id": "zombi_kiyameti", "name": "Zombi Kıyameti", "nameEn": "Zombie Apocalypse", "description": "Bir ölümsüz sürüsü çağır.", "descriptionEn": "Summon a horde of the undead.", "icon": "zombi", "kind": "words_written", "tags": ["undead", "swarm"], "target": 1},
+    {"id": "silahsor", "name": "Silahşör", "nameEn": "Gunslinger", "description": "5 kez silah yazıp kuşan.", "descriptionEn": "Write and wield a weapon 5 times.", "icon": "mermi", "kind": "words_written", "tags": ["weapon"], "target": 5},
+    {"id": "sofor", "name": "Şoför", "nameEn": "Driver", "description": "5 kez araç yazıp bin.", "descriptionEn": "Write and ride a vehicle 5 times.", "icon": "araba", "kind": "words_written", "tags": ["vehicle"], "target": 5},
+    {"id": "hiz_canavari", "name": "Hız Canavarı", "nameEn": "Speed Demon", "description": "Sıra sana gelince kelimeni 2 saniyeden kısa sürede yaz.", "descriptionEn": "Write your word in under 2 seconds once it's your turn.", "icon": "yildirim", "kind": "words_written", "maxSeconds": 2, "target": 1},
+    {"id": "siginak_ustasi", "name": "Sığınak Ustası", "nameEn": "Shelter Master", "description": "Haritayı saran bir tehditten sağ çık.", "descriptionEn": "Survive a map-wide threat.", "icon": "shelter", "kind": "threats_survived", "target": 1},
+    {"id": "kiyametten_sonra", "name": "Kıyametten Sonra", "nameEn": "After the Apocalypse", "description": "Tek maçta 3 küresel tehditten sağ çık.", "descriptionEn": "Survive 3 map-wide threats in a single match.", "icon": "bomba", "kind": "threats_survived", "perMatch": true, "target": 3, "hidden": true},
+    {"id": "pamuk_ipligi", "name": "Pamuk İpliği", "nameEn": "Hanging by a Thread", "description": "Tek canla maç kazan.", "descriptionEn": "Win a match with one life left.", "icon": "ui_heart_half", "kind": "wins", "maxHealth": 1, "target": 1, "hidden": true},
+    {"id": "dokunulmaz", "name": "Dokunulmaz", "nameEn": "Untouchable", "description": "Hiç can kaybetmeden maç kazan.", "descriptionEn": "Win a match without losing a single life.", "icon": "ui_status_shield", "kind": "wins", "flawless": true, "target": 1, "hidden": true},
+    {"id": "hayaletten_donus", "name": "Hayaletten Dönüş", "nameEn": "Back from the Beyond", "description": "Elendikten sonra yeniden canlan.", "descriptionEn": "Come back to life after being eliminated.", "icon": "hayalet", "kind": "revived", "target": 1, "hidden": true},
+    {"id": "koleksiyoncu_1", "name": "Koleksiyoncu I", "nameEn": "Collector I", "description": "Defterde 50 kelime keşfet.", "descriptionEn": "Discover 50 words in the book.", "icon": "ui_icon_book", "kind": "collection_discovered", "target": 50},
+    {"id": "koleksiyoncu_2", "name": "Koleksiyoncu II", "nameEn": "Collector II", "description": "Defterde 150 kelime keşfet.", "descriptionEn": "Discover 150 words in the book.", "icon": "ui_icon_book", "kind": "collection_discovered", "target": 150},
+    {"id": "koleksiyoncu_3", "name": "Koleksiyoncu III", "nameEn": "Collector III", "description": "Defterde 300 kelime keşfet.", "descriptionEn": "Discover 300 words in the book.", "icon": "ui_icon_book", "kind": "collection_discovered", "target": 300},
+    {"id": "ilk_mac", "name": "Arenaya Hoş Geldin", "nameEn": "Welcome to the Arena", "description": "İlk maçını bitir.", "descriptionEn": "Finish your first match.", "icon": "asker", "kind": "matches_played", "target": 1},
+    {"id": "emektar", "name": "Emektar", "nameEn": "Veteran", "description": "50 maç oyna.", "descriptionEn": "Play 50 matches.", "icon": "viking", "kind": "matches_played", "target": 50},
+    {"id": "kalabalik", "name": "Kalabalık", "nameEn": "Packed House", "description": "20 kişilik bir maçı bitir.", "descriptionEn": "Finish a 20-player match.", "icon": "karinca", "kind": "matches_played", "minPlayers": 20, "target": 1}
+  ]
+}

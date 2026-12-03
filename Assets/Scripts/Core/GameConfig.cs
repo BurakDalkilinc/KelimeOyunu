@@ -1150,4 +1150,40 @@ public class GameConfig : ScriptableObject
     };
     [Tooltip("Küçük yazıların (saniye, rozet, seçilme şansı) ölçek düşüşü: küçük yazı = piksel ölçeği eksi bu (en az 1).")]
     [Min(0)] public int hudSmallTextScaleDrop = 1;
+
+    [Header("Başarımlar")]
+    [Tooltip("Başarım tanımları (Resources altındaki JSON, uzantısız).")]
+    public string achievementsPath = "Data/achievements";
+    [Tooltip("Başarım kaydının dosya adı (persistentDataPath içinde).")]
+    public string achievementsFileName = "achievements.json";
+    [Tooltip("Küresel tehdidin uyarı + süresi bittikten sonra 'sağ çıktı' sayılmak için beklenen ek süre (sn).")]
+    [Min(0f)] public float achievementThreatGraceSeconds = 1f;
+
+    [Tooltip("Açılma bildirimi: ekranda kalma, kayarak girip çıkma süresi (sn).")]
+    [Min(0.5f)] public float achievementToastSeconds = 3.5f;
+    [Min(0.05f)] public float achievementToastSlideSeconds = 0.35f;
+    [Tooltip("Bildirim kartının boyu (1080p referans piksel) ve ekran kenarına uzaklığı.")]
+    public Vector2 achievementToastSize = new Vector2(420f, 96f);
+    [Min(0f)] public float achievementToastMargin = 24f;
+    [Min(0f)] public float achievementToastPadding = 12f;
+    [Min(0f)] public float achievementToastEdgeThickness = 3f;
+    [Min(8)] public int achievementToastTitleFontSize = 18;
+    [Min(8)] public int achievementToastNameFontSize = 26;
+    public Color achievementToastColor = new Color(0.12f, 0.1f, 0.16f, 0.95f);
+    public Color achievementToastEdgeColor = new Color(0.98f, 0.78f, 0.25f, 1f);
+    public Color achievementToastTitleColor = new Color(0.98f, 0.78f, 0.25f, 1f);
+    public Color achievementToastTextColor = new Color(1f, 0.97f, 0.9f, 1f);
+    [Range(0f, 1f)] public float achievementToastVolume = 0.8f;
+
+    [Tooltip("Başarımlar ekranı: satır yüksekliği, sayfa başına satır, simge boyu (referans piksel, defterle aynı ölçek).")]
+    [Min(20f)] public float achievementRowHeight = 92f;
+    [Min(1)] public int achievementRowsPerPage = 6;
+    [Min(8f)] public float achievementIconSize = 64f;
+    [Tooltip("İlerleme çubuğunun en büyük genişliği; satırın en fazla %30'u.")]
+    [Min(20f)] public float achievementBarMaxWidth = 260f;
+    public Color achievementUnlockedColor = new Color(0.98f, 0.9f, 0.6f, 1f);
+    public Color achievementLockedColor = new Color(0.55f, 0.55f, 0.6f, 1f);
+    public Color achievementBarBackColor = new Color(0f, 0f, 0f, 0.35f);
+    public Color achievementBarFillColor = new Color(0.95f, 0.7f, 0.2f, 1f);
+    [Range(0f, 1f)] public float achievementLockedIconAlpha = 0.3f;
 }

@@ -19,6 +19,13 @@ public class SettingsHotkey : MonoBehaviour
             return;
         }
 
+        if (AchievementScreen.IsOpen)
+        {
+            GameAudio.Click();
+            AchievementScreen.Close();
+            return;
+        }
+
         GameAudio.Click();
         SettingsScreen.Toggle();
     }

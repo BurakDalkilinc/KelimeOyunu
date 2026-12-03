@@ -190,7 +190,7 @@ public class MatchEndScreen : MonoBehaviour
     /// <summary>Panelin hemen altında "Tekrar oyna" ve "Ana menü" düğmeleri (satırlar bitince belirir).</summary>
     void DrawButtons()
     {
-        if (SettingsScreen.IsOpen || CollectionBookScreen.IsOpen) return;
+        if (UiInputBlock.IsBlocked) return;
 
         float appear = UiTween.StaggerProgress(RowsElapsed, rows.Count + 1, config.uiEndRowDelay, config.uiEndRowFadeSeconds);
         if (appear <= 0f) return;
