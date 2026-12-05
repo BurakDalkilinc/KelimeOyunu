@@ -16,6 +16,10 @@ public class CreatureView : MonoBehaviour
     SpriteRenderer bodyRenderer;
     SpriteRenderer fillRenderer;
     TextMesh labelMesh;
+    GameObject bodyObject;
+    WordEntry drawnWord;   // Ekranda çizilen kelime (Ohio kılığında değişir)
+    string baseLabel;      // Kılıktan önceki yazı
+    ArenaBounds arena;
 
     /// <summary>Bu yaratığın oyun mantığı.</summary>
     public CreatureModel Model { get; private set; }
@@ -27,6 +31,8 @@ public class CreatureView : MonoBehaviour
         Model = model;
         this.config = config;
         this.bootstrap = bootstrap;
+        this.arena = arena;
+        drawnWord = model.Word;
 
         if (model.Target == null)
             wanderBrain = new BotBrain(config, arena, wanderRandom);
@@ -45,15 +51,28 @@ public class CreatureView : MonoBehaviour
         transform.position = Model.Position;
         UpdateStrikeVisual();
         if (Model.IsBoss && labelMesh != null) labelMesh.text = BossRules.Label(Model); // "Godzilla 7/10"
+        UpdateDisguise();
 
         if (Model.IsFinished)
         {
+            if (bootstrap != null) ThiefRules.DropLoot(Model, bootstrap.LooseItems, config, arena); // Vurulan martı kaptığını düşürür
             // Öldürülen boss ve öldürülebilir sürü üyesi (anahtar) parçalara ayrılır (süresi bitip giden değil).
             if ((Model.IsBoss && Model.BossHealth <= 0 || Model.WasKilled) && bodyRenderer != null)
                 Gore.Explode(bodyRenderer.sprite, Model.Position, bodyRenderer.bounds.size.x, bodyRenderer.color);
             else CreatureFx.Vanished(Model.Position, Model.Radius, Model.IsProjectile, Model.IsStrike); // Süresi bitince puf
             Destroy(gameObject);
         }
+    }
+
+    /// <summary>Ohio: yaratık başka kılığa girdiyse resmini/yazısını değiştirir; karıştırıcının kendisi ekranı titretir.</summary>
+    void UpdateDisguise()
+    {
+        if (Model.IsShuffler && !Model.IsFinished) ShuffleFx.Report();
+        WordEntry shown = Model.ShownWord;
+        if (shown == drawnWord) return;
+        if (ShuffleFx.SwapFrames(bodyObject, drawnWord, shown) && labelMesh != null && !string.IsNullOrEmpty(baseLabel))
+            labelMesh.text = shown == Model.Word ? baseLabel : shown.LocalizedDisplay;
+        drawnWord = shown;
     }
 
     /// <summary>Saldırdığı oyuncunun konumu (saldırı animasyonunun yönü için).</summary>
@@ -66,7 +85,7 @@ public class CreatureView : MonoBehaviour
     void Advance(float dt)
     {
         // Mermi sahnedeki öldürülebilir yaratıklara da değer (yalnızca mermide liste istenir).
-        IEnumerable<CreatureModel> others = Model.IsProjectile && bootstrap != null && bootstrap.CreatureSource != null ? bootstrap.CreatureSource() : null;
+        IEnumerable<CreatureModel> others = CreatureDriver.NeedsCreatureList(Model) && bootstrap != null && bootstrap.CreatureSource != null ? bootstrap.CreatureSource() : null;
         CreatureDriver.Advance(Model, dt, bootstrap, config, hits, wanderBrain, others);
     }
 
@@ -75,6 +94,7 @@ public class CreatureView : MonoBehaviour
         var body = new GameObject("Body");
         body.transform.SetParent(transform, false);
         body.transform.localScale = Vector3.one * (radius * 2f);
+        bodyObject = body;
 
         bodyRenderer = body.AddComponent<SpriteRenderer>();
         bodyRenderer.sprite = SpriteFactory.Circle();
@@ -179,6 +199,7 @@ public class CreatureView : MonoBehaviour
         labelMesh = mesh;
         mesh.font = font;
         mesh.text = text;
+        baseLabel = text;
         mesh.fontSize = 64;
         mesh.characterSize = 0.1f;
         mesh.anchor = TextAnchor.MiddleCenter;

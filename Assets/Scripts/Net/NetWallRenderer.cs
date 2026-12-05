@@ -35,7 +35,7 @@ public class NetWallRenderer : MonoBehaviour
                 views[wall.Id] = view;
             }
 
-            Color color = wallColor;
+            Color color = WallPresenter.ColorFor(wall.Style, wallColor);
             color.a = Mathf.Clamp01(wall.LifeRatio / FadeBelowRatio); // Son çeyrekte solar
             WallPresenter.ApplyLayerColors(view, color); // Katmanlı (3D piksel) duvarın tüm katları
         }
@@ -67,18 +67,7 @@ public class NetWallRenderer : MonoBehaviour
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sortingOrder = 6;
 
-        Sprite brick = SpriteLibrary.Get("wall");
-        if (brick != null)
-        {
-            sr.sprite = brick;
-            sr.drawMode = SpriteDrawMode.Tiled;
-            sr.size = new Vector2(wall.Length, wall.Thickness);
-        }
-        else
-        {
-            go.transform.localScale = new Vector3(wall.Length, wall.Thickness, 1f);
-            sr.sprite = SpriteFactory.Square();
-        }
+        WallPresenter.ApplySprite(go, sr, wall.Style, wall.Length, wall.Thickness); // Kütük duvar kendi resmiyle
 
         WallPresenter.Extrude(go, sr); // Yükselen blok (3D piksel), tek kişilik sahnedeki gibi
         return sr;

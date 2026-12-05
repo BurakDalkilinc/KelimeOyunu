@@ -239,6 +239,7 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
     /// </summary>
     public bool TryGetRefuge(PlayerState player, Vector2 position, out Vector2 point)
     {
-        return RefugeFinder.TryGetRefuge(threats, player, position, out point);
+        return RefugeFinder.TryGetRefuge(threats, player, position, out point)
+            || RefugeFinder.TryGetLooseItem(bootstrap != null ? bootstrap.LooseItems : null, player, position, config.botLooseItemRange, out point); // Yerdeki eşya
     }
 }

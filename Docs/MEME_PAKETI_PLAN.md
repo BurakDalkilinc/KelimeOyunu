@@ -27,7 +27,7 @@ sonuçlar host'ta; her yeni etiket/çözüm için EditMode testi; botlar yeni du
 - Yeni etiket `reveal`. Uçan, `killable` (mermiyle düşer; hepsi düşerse etki biter).
 - Çizim: kırmızı göz LED'li, pervaneli güvercin.
 
-## Parti 2 — yeni davranışlar (ikinci yeni sohbet)
+## Parti 2 — yeni davranışlar (ikinci yeni sohbet) — UYGULANDI (2026-12-06)
 
 ### 4. Simitçi martı (`simitci_marti`) — yerel sürü
 - Eş anlamlılar: "martı", "simitçi martı", "martı sürüsü", "seagull", "seagulls".

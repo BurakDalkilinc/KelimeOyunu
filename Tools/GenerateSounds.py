@@ -383,10 +383,76 @@ def sfx_book_page(rng):
     return out
 
 
+def _voice(segments, gain=1.0, buzz=0.55):
+    """Basit 'ses telinden' sentez: testere dalga + iki bant (formant) suzgeci gibi davranan alcak geciren katmanlar.
+    segments: (sure, baslangic_frekansi, bitis_frekansi, parlaklik_baslangic, parlaklik_bitis) listesi."""
+    total = sum(seg[0] for seg in segments)
+    out = [0.0] * seconds(total)
+    phase = 0.0
+    lp1, lp2 = Lowpass(800), Lowpass(2400)
+    i = 0
+    for dur, f0, f1, b0, b1 in segments:
+        n = seconds(dur)
+        for k in range(n):
+            u = k / max(1, n - 1)
+            f = f0 * ((f1 / f0) ** u) * (1.0 + 0.025 * math.sin(2 * math.pi * 6.5 * (i / SAMPLE_RATE)))
+            phase += f / SAMPLE_RATE
+            raw = buzz * osc("saw", phase) + (1.0 - buzz) * osc("square", phase, 0.3)
+            bright = b0 + (b1 - b0) * u
+            lp1.set(500 + 900 * bright)
+            lp2.set(1400 + 2600 * bright)
+            v = 0.7 * lp1(raw) + 0.3 * bright * lp2(raw)
+            if i < len(out):
+                out[i] = v * gain
+            i += 1
+    n = len(out)
+    for j in range(n):
+        out[j] *= envelope(j, n, seconds(0.02), seconds(0.18))
+    return out
+
+
+def sfx_seagull(rng):
+    # Martı cigligi: iki kez tiz 'kii-yaa' (yukaridan kayarak inen, hirildayan), sonunda kisa 'ak ak'
+    buf = silence(1.25)
+    for start, top in ((0.0, 1650), (0.42, 1500)):
+        cry = tone(top, 0.34, "square", duty=0.2, attack=0.01, release=0.12, slide_to=top * 0.55, vibrato=0.04, vibrato_rate=28)
+        mix_into(buf, cry, seconds(start), 0.5)
+        mix_into(buf, noise(0.34, rng, attack=0.01, release=0.12, cutoff=3000, hold=3), seconds(start), 0.12)
+    for start in (0.9, 1.05):
+        mix_into(buf, tone(1100, 0.09, "square", duty=0.25, attack=0.003, release=0.04, slide_to=800), seconds(start), 0.4)
+    return buf
+
+
+def sfx_bober(rng):
+    # "BO-BEEEER!": kisa boguk 'bo', sonra uzayan, yukari kivrilip titreyen tiz 'beeer' cigligi
+    voice = _voice([
+        (0.12, 300, 260, 0.15, 0.10),     # bo
+        (0.05, 260, 420, 0.10, 0.70),     # b- (dudak acilir)
+        (0.75, 420, 640, 0.80, 1.00),     # eeee (yukselir)
+        (0.30, 640, 520, 1.00, 0.45),     # er (kivrilip duser)
+    ], gain=1.0)
+    buf = silence(1.3)
+    mix_into(buf, voice, 0)
+    mix_into(buf, noise(0.05, rng, release=0.03, cutoff=2500), seconds(0.17), 0.25)   # 'b' patlamasi
+    return buf
+
+
+def sfx_ohio(rng):
+    # Ohio: kulak tirmalamayan tuhaf ugultu; iki hafif ayrik ton (dalgalanan), ters kayan tiz cizgi
+    n = seconds(1.6)
+    buf = [0.0] * n
+    mix_into(buf, tone(110, 1.6, "triangle", attack=0.08, release=0.4, vibrato=0.03, vibrato_rate=3), 0, 0.5)
+    mix_into(buf, tone(116.5, 1.6, "triangle", attack=0.08, release=0.4, vibrato=0.03, vibrato_rate=4.2), 0, 0.5)
+    mix_into(buf, tone(900, 1.2, "sine", attack=0.2, release=0.3, slide_to=1500, vibrato=0.06, vibrato_rate=9), seconds(0.2), 0.18)
+    mix_into(buf, noise(1.6, rng, attack=0.3, release=0.5, cutoff=600, hold=6), 0, 0.1)
+    return buf
+
+
 EFFECTS = [
     ("sfx_dice_roll", sfx_dice_roll), ("sfx_dice_land", sfx_dice_land), ("sfx_key", sfx_key),
     ("sfx_word_ok", sfx_word_ok), ("sfx_word_bad", sfx_word_bad), ("sfx_spawn", sfx_spawn),
     ("sfx_explosion", sfx_explosion), ("sfx_hit", sfx_hit), ("sfx_shield", sfx_shield), ("sfx_heal", sfx_heal),
+    ("sfx_seagull", sfx_seagull), ("sfx_bober", sfx_bober), ("sfx_ohio", sfx_ohio),
     ("sfx_fire", sfx_fire), ("sfx_water", sfx_water), ("sfx_fly", sfx_fly), ("sfx_siren", sfx_siren),
     ("sfx_eliminated", sfx_eliminated), ("sfx_victory", sfx_victory), ("sfx_defeat", sfx_defeat),
     ("sfx_ui_click", sfx_ui_click), ("sfx_book_page", sfx_book_page),

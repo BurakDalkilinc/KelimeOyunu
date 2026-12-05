@@ -45,7 +45,7 @@ public class WeaponDropField
             if (taker == null) continue;
 
             drop.Take(taker);
-            WeaponTag.Arm(taker, drop.Weapon, config);
+            drop.GiveTo(taker, config);
             drops.RemoveAt(i);
             Removed?.Invoke(drop);
             PickedUp?.Invoke(drop, taker);
@@ -80,6 +80,24 @@ public class WeaponDropField
         return nearest != null;
     }
 
+    /// <summary>
+    /// <paramref name="player"/>'ın kapabileceği, <paramref name="maxDistance"/> içindeki en yakın yerdeki şey (botlar için).
+    /// </summary>
+    public bool TryGetNearestFor(PlayerState player, Vector2 from, float maxDistance, out WeaponDrop nearest)
+    {
+        nearest = null;
+        float best = maxDistance * maxDistance;
+        foreach (WeaponDrop drop in drops)
+        {
+            if (!drop.CanBeTakenBy(player)) continue;
+            float distance = (drop.Position - from).sqrMagnitude;
+            if (distance > best) continue;
+            best = distance;
+            nearest = drop;
+        }
+        return nearest != null;
+    }
+
     /// <summary>Bu oyuncu yerden silah kapabilir mi?</summary>
     public static bool CanPickUp(PlayerState player)
     {
@@ -92,7 +110,7 @@ public class WeaponDropField
         float bestDistance = float.MaxValue;
         foreach (PlayerState player in world.Players)
         {
-            if (!CanPickUp(player)) continue;
+            if (!drop.CanBeTakenBy(player)) continue;
             if (!world.TryGetPosition(player.Id, out Vector2 at)) continue;
 
             float distance = (at - drop.Position).magnitude;

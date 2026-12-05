@@ -88,6 +88,12 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     /// <summary>Haritadaki duvarlar. Karakterler ve yerdeki yaratıklar bunların içinden geçemez.</summary>
     public WallField Walls { get; } = new WallField();
 
+    /// <summary>Yere düşen kapılmış eşyalar (vurulan martının bıraktığı). Üstüne basan kapar.</summary>
+    public WeaponDropField LooseItems { get; } = new WeaponDropField();
+
+    /// <summary>Ohio'nun dönüşüm havuzu (ağ katmanı kelime listesinden bağlar).</summary>
+    public IReadOnlyList<WordEntry> ShufflePool { get; set; }
+
     /// <summary>Bir insan yazan hedef seçmeye başladı (yazanın numarası, süre). Ağ katmanı herkese duyurur.</summary>
     public event Action<int, float> TargetingStarted;
 
@@ -167,7 +173,8 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     bool IRefugeProvider.IsSheltered(PlayerState player) => RefugeFinder.IsSheltered(threats, player);
 
     bool IRefugeProvider.TryGetRefuge(PlayerState player, Vector2 position, out Vector2 point)
-        => RefugeFinder.TryGetRefuge(threats, player, position, out point);
+        => RefugeFinder.TryGetRefuge(threats, player, position, out point)
+           || RefugeFinder.TryGetLooseItem(LooseItems, player, position, config.botLooseItemRange, out point); // Yerdeki eşya
 
     void BeginAttack(PlayerState writer, WordEntry word)
     {
@@ -235,8 +242,16 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         if (!avatars.TryGetPosition(target.Id, out Vector2 targetPosition)) return;
 
         List<CreatureModel> models = CreatureBuilder.BuildAttack(word, target, targetPosition, config, arena, random, Terrain?.Map);
+
+        // Karıştırıcı (ohio): dönüştürecek yaratık yoksa birkaç rastgele yaratık da doğar.
+        List<CreatureModel> extras = null;
+        if (models.Exists(m => m.IsShuffler))
+            extras = ShuffleRules.BuildExtras(Models(), ShufflePool, target, targetPosition, config, arena, random, Terrain?.Map);
+
         for (int i = 0; i < models.Count; i++)
             Add(models[i], models.Count == 1 || i == 0 ? CreatureLabel.NameToken : "", false); // Ad istemcide, kendi dilinde yazılır
+        if (extras != null)
+            foreach (CreatureModel extra in extras) Add(extra, CreatureLabel.NameToken, false);
     }
 
     /// <summary>Koruma kelimeleri yazana uygulanır: can, kalkan, görünmezlik, uçma, duvar...</summary>
@@ -310,6 +325,8 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     {
         model.Locator = this; // Hedefi ölünce ya da başkası yaklaşınca yeniden seçebilsin
         BossRules.ScaleForPlayers(model, match.AliveCount, config); // Kalabalıkta boss'un canı artar
+        model.WallSink = Walls;                              // Bober kütük duvarlarını buraya diker
+        if (model.IsShuffler) model.ShufflePool = ShufflePool; // Ohio'nun dönüşüm havuzu
         model.Obstacles = Obstacles; // Uçmayan yaratıklar duvardan (oyuncu duvarları ve ev duvarları) geçemez
 
         creatures.Add(new SimCreature
@@ -334,6 +351,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         }
 
         Walls.Tick(deltaSeconds);
+        LooseItems.Update(this, config);
         TickSelection(deltaSeconds);
 
         for (int i = threats.Count - 1; i >= 0; i--)
@@ -351,10 +369,11 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         for (int i = creatures.Count - 1; i >= 0; i--)
         {
             CreatureModel model = creatures[i].Model;
-            CreatureDriver.Advance(model, deltaSeconds, this, config, hits, creatures[i].Wander, model.IsProjectile ? Models() : null);
+            CreatureDriver.Advance(model, deltaSeconds, this, config, hits, creatures[i].Wander, CreatureDriver.NeedsCreatureList(model) ? Models() : null);
 
             if (model.IsFinished)
             {
+                ThiefRules.DropLoot(model, LooseItems, config, arena); // Vurulan martı kaptığını düşürür
                 creatures.RemoveAt(i);
                 continue;
             }
@@ -403,7 +422,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
             into.Add(new CreatureSnapshot
             {
                 Id = creature.Id,
-                WordId = m.Word != null ? m.Word.id : "",
+                WordId = m.ShownWord != null ? m.ShownWord.id : "", // Ohio'da büründüğü yaratık çizilir
                 X = m.Position.x,
                 Y = m.Position.y,
                 Radius = m.Radius,
@@ -466,12 +485,27 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
                 });
             }
         }
+        // Vurulan martının düşürdüğü eşyalar (tür "item:<kimlik>"; istemci eşyanın resmini çizer).
+        foreach (WeaponDrop drop in LooseItems.Drops)
+        {
+            aliveDrops.Add(drop);
+            if (!dropIds.TryGetValue(drop, out int id))
+            {
+                id = nextZoneId++;
+                dropIds[drop] = id;
+            }
+            into.Add(new ZoneSnapshot
+            {
+                Id = id, Type = drop.SnapshotType, X = drop.Position.x, Y = drop.Position.y,
+                Radius = drop.Radius, Capacity = 1, Occupied = 0,
+            });
+        }
         if (dropIds.Count > aliveDrops.Count)
         {
-            var staleDrops = new List<WeaponDrop>();
+            var staleItems = new List<WeaponDrop>();
             foreach (WeaponDrop known in dropIds.Keys)
-                if (!aliveDrops.Contains(known)) staleDrops.Add(known);
-            foreach (WeaponDrop gone in staleDrops) dropIds.Remove(gone);
+                if (!aliveDrops.Contains(known)) staleItems.Add(known);
+            foreach (WeaponDrop gone in staleItems) dropIds.Remove(gone);
         }
 
         // Kalkan alanların numarası unutulur.
@@ -551,6 +585,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
                 DirX = wall.Direction.x, DirY = wall.Direction.y,
                 Length = wall.Length, Thickness = wall.Thickness,
                 LifeRatio = wall.TotalLife > 0f ? Mathf.Clamp01(wall.LifeLeft / wall.TotalLife) : 0f,
+                Style = wall.Style,
             });
         }
     }
@@ -560,6 +595,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         if (m.IsStrike) return CreatureKind.Strike;
         if (m.IsPull) return CreatureKind.Pull;
         if (m.IsSanctuary) return CreatureKind.Sanctuary;
+        if (m.IsShuffler) return CreatureKind.Shuffle;
         if (m.IsTrap) return CreatureKind.Trap;
         if (m.IsArea) return m.BurnsArea ? CreatureKind.FireArea : CreatureKind.Area;
         return CreatureKind.Chaser;

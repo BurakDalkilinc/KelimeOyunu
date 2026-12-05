@@ -68,6 +68,17 @@ public static class RefugeFinder
     }
 
     /// <summary>
+    /// Sığınak yoksa: yakındaki yere düşmüş kapılmış eşyaya (vurulan martının bıraktığı silah/kalkan/araç) gitmek. Yoksa false.
+    /// </summary>
+    public static bool TryGetLooseItem(WeaponDropField looseItems, PlayerState player, Vector2 position, float maxDistance, out Vector2 point)
+    {
+        point = Vector2.zero;
+        if (looseItems == null || player == null || !looseItems.TryGetNearestFor(player, position, maxDistance, out WeaponDrop drop)) return false;
+        point = drop.Position;
+        return true;
+    }
+
+    /// <summary>
     /// Bu ev, süren bir küresel tehdidin sığınağı mı? Evlere sığınılan ("houses") tehdidin çözüm alanı evin dikdörtgenine değiyorsa
     /// evet: tehdit sürerken (bitene dek) bu ev yıkılmaz, çözüm haritada kalır.
     /// </summary>

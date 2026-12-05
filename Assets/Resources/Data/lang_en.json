@@ -115,6 +115,7 @@
     {"key": "zone.houses", "value": "House"},
     {"key": "zone.weapons", "value": "Gun"},
     {"key": "zone.furniture", "value": "Furniture"},
+    {"key": "zone.shield", "value": "Shield"},
     {"key": "zone.default", "value": "Zone"},
     {"key": "zone.label", "value": "{0} {1}/{2}"},
     {"key": "player.you", "value": "You"},

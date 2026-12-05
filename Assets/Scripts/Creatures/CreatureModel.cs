@@ -198,6 +198,102 @@ public class CreatureModel
     /// </summary>
     public bool Reveals { get; set; }
 
+    // ---- Hırsız ("thief": simitçi martı) ----
+
+    /// <summary>Elinde eşya olan en yakın oyuncuya dalıp silahını/kalkanını/aracını kapan yaratık mı? "thief" etiketi açar.</summary>
+    public bool IsThief { get; set; }
+
+    /// <summary>Kaptığı eşya (yoksa null). Yaratık vurulursa yere düşer (bkz. <see cref="ThiefRules.DropLoot"/>).</summary>
+    public CarriedItem Carried { get; set; }
+
+    /// <summary>Hedefi değiştirir (hırsız elinde eşya olana yönelir). Hayatta olmayan oyuncuya geçmez.</summary>
+    public void Retarget(PlayerState target)
+    {
+        if (target == null || !target.IsAlive || IsFinished) return;
+        Target = target;
+        CancelPounce();
+    }
+
+    /// <summary>Kapıp kaçar: <paramref name="seconds"/> içinde hedeften uzaklaşıp kaybolur (bu sırada kimseye dokunmaz).</summary>
+    public void BeginEscape(float seconds)
+    {
+        if (IsFinished) return;
+        float s = Mathf.Max(0.05f, seconds);
+        LeaveBeforeEndSeconds = s;
+        LimitLife(s);
+    }
+
+    // ---- Kurucu ("builder": bober) ----
+
+    /// <summary>Oyuncuların önüne kütük duvar diken yaratık mı? "builder" etiketi açar.</summary>
+    public bool IsBuilder { get; set; }
+
+    /// <summary>Kurucunun duvarları koyduğu yer (sahne ya da ağ simülasyonu bağlar). Yoksa duvar dikemez.</summary>
+    public WallField WallSink { get; set; }
+
+    /// <summary>Kurucunun sıradaki duvara kadar beklediği süre (sn).</summary>
+    public float BuildCooldownLeft { get; set; }
+
+    /// <summary>Kurucunun diktiği duvar sayısı.</summary>
+    public int WallsBuilt { get; set; }
+
+    // ---- Karıştırıcı ("shuffle": ohio) ----
+
+    /// <summary>Haritadaki yaratıkları süre boyunca başka yaratıklara dönüştüren (kendisi kımıldamayan) yaratık mı? "shuffle" açar.</summary>
+    public bool IsShuffler { get; set; }
+
+    /// <summary>Dönüşüm havuzu (sahne/ağ bağlar: global olmayan kovalayan yaratık kelimeleri).</summary>
+    public System.Collections.Generic.IReadOnlyList<WordEntry> ShufflePool { get; set; }
+
+    /// <summary>Sıradaki karıştırmaya kalan süre (sn).</summary>
+    public float ShuffleCooldownLeft { get; set; }
+
+    /// <summary>Karıştırıcının rastgele sayıları (aynı tohum → aynı dönüşümler).</summary>
+    public System.Random ShuffleRandom { get; set; }
+
+    /// <summary>Karıştırıcının dönüştürdüğü yaratıklar (süre bitince eski hâllerine döner).</summary>
+    public readonly System.Collections.Generic.List<CreatureModel> Shuffled = new System.Collections.Generic.List<CreatureModel>();
+
+    /// <summary>Şu an büründüğü yaratığın kelimesi (ohio); yoksa null. Görüntü ve hız buna göre.</summary>
+    public WordEntry Disguise { get; private set; }
+
+    /// <summary>Görünen kelime: kılık varsa o, yoksa kendi kelimesi (çizim ve ağdaki kimlik).</summary>
+    public WordEntry ShownWord => Disguise ?? Word;
+
+    float speedBeforeDisguise;
+
+    /// <summary>
+    /// Başka bir yaratığa bürünür: görüntüsü o kelime olur, hızı o kelimenin hızına göre ölçeklenir
+    /// (kendi hızının <paramref name="minScale"/>-<paramref name="maxScale"/> katı arası).
+    /// </summary>
+    public void PutOnDisguise(WordEntry disguise, float minScale, float maxScale)
+    {
+        if (disguise == null || IsFinished) return;
+        if (Disguise == null) speedBeforeDisguise = Speed;
+        Disguise = disguise;
+
+        float own = Word?.stats != null ? Word.stats.speed : 0f;
+        float other = disguise.stats != null ? disguise.stats.speed : 0f;
+        float scale = own > 0.01f && other > 0.01f ? Mathf.Clamp(other / own, minScale, maxScale) : 1f;
+        Speed = speedBeforeDisguise * scale;
+    }
+
+    /// <summary>Yerinde duran yaratığın (karıştırıcı) ömrünü ilerletir; süre dolunca biter.</summary>
+    public void Age(float deltaSeconds)
+    {
+        if (IsFinished) return;
+        LifeLeft -= Mathf.Max(0f, deltaSeconds);
+        if (LifeLeft <= 0f) IsFinished = true;
+    }
+
+    /// <summary>Kılığı çıkarır: eski görüntüsüne ve hızına döner.</summary>
+    public void TakeOffDisguise()
+    {
+        if (Disguise == null) return;
+        Disguise = null;
+        Speed = speedBeforeDisguise;
+    }
+
     /// <summary>Çekme gücü (birim/sn). "pull" etiketi kelimenin "stats.pullForce" değerinden ayarlar.</summary>
     public float PullForce { get; set; }
 
@@ -529,7 +625,7 @@ public class CreatureModel
     /// </summary>
     public bool Tick(float deltaSeconds, Vector2 targetPosition, float targetRadius, float hitCooldownSeconds)
     {
-        if (IsFinished || IsStrike || IsArea || IsTrap || IsPull || IsSanctuary) return false;
+        if (IsFinished || IsStrike || IsArea || IsTrap || IsPull || IsSanctuary || IsShuffler) return false;
 
         float dt = Mathf.Max(0f, deltaSeconds);
         LifeLeft -= dt;

@@ -66,6 +66,12 @@ public class CreatureSpawner : MonoBehaviour, ICreatureSink
         }
     }
 
+    List<WordEntry> shufflePool;
+
+    /// <summary>Ohio'nun dönüşüm havuzu: kelime listesinden bir kez kurulur.</summary>
+    IReadOnlyList<WordEntry> ShufflePool
+        => shufflePool ?? (shufflePool = ShuffleRules.BuildPool(runner != null && runner.Words != null ? runner.Words.Words : null));
+
     /// <summary>Mermi (silah atışı): yazısız, saldırı rengiyle.</summary>
     void SpawnProjectile(CreatureModel model)
     {
@@ -138,8 +144,16 @@ public class CreatureSpawner : MonoBehaviour, ICreatureSink
         if (!bootstrap.TryGetPosition(target.Id, out Vector2 targetPosition)) return;
 
         List<CreatureModel> models = CreatureBuilder.BuildAttack(word, target, targetPosition, config, arena, random, bootstrap.Terrain?.Map);
+
+        // Karıştırıcı (ohio): dönüştürecek yaratık yoksa birkaç rastgele yaratık da doğar.
+        List<CreatureModel> extras = null;
+        if (models.Exists(m => m.IsShuffler))
+            extras = ShuffleRules.BuildExtras(Models(), ShufflePool, target, targetPosition, config, arena, random, bootstrap.Terrain?.Map);
+
         for (int i = 0; i < models.Count; i++)
             Create(models[i], attackColor, models.Count == 1 || i == 0 ? CreatureLabel.NameToken : string.Empty);
+        if (extras != null)
+            foreach (CreatureModel extra in extras) Create(extra, attackColor, CreatureLabel.NameToken);
     }
 
     void SpawnUnknown()
@@ -157,6 +171,8 @@ public class CreatureSpawner : MonoBehaviour, ICreatureSink
     {
         model.Locator = bootstrap; // Hedefi ölünce ya da başkası yaklaşınca yeniden seçebilsin (boss, ejderha)
         BossRules.ScaleForPlayers(model, bootstrap.Match.AliveCount, config); // Kalabalıkta boss'un canı artar
+        model.WallSink = bootstrap.Walls;             // Bober kütük duvarlarını buraya diker
+        if (model.IsShuffler) model.ShufflePool = ShufflePool; // Ohio'nun dönüşüm havuzu
         model.Obstacles = bootstrap.Obstacles; // Uçmayan yaratıklar duvardan (oyuncu duvarları ve ev duvarları) geçemez
         label = CreatureLabel.Resolve(label, model.Word); // "{w}" → kelimenin seçili dildeki adı
 

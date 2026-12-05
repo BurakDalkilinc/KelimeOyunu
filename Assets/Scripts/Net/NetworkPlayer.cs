@@ -518,7 +518,9 @@ public class NetworkPlayer : NetworkBehaviour
 
         // Önündeki boss'a da vurur (boss dövmek için bekleme kısa).
         int bosses = BossRules.HitBosses(sim.CreatureModels, me, shovePositions[myIndex], facing, config, apply: false);
-        if (onlyIfVictims && shoveHits.Count == 0 && bosses == 0) return false;
+        int logs = WallBreakRules.HitWalls(sim.Walls, shovePositions[myIndex], facing, config, apply: false); // Bober kütükleri
+        if (onlyIfVictims && shoveHits.Count == 0 && bosses == 0 && logs == 0) return false;
+        if (logs > 0) WallBreakRules.HitWalls(sim.Walls, shovePositions[myIndex], facing, config, apply: true);
 
         if (bosses > 0)
         {

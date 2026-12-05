@@ -643,6 +643,92 @@ def make_kus_dron():
     return c
 
 
+def make_marti():
+    """Simitçi martı: beyaz gövde, gri kanatlar, sarı gaga; gagasında kaptığı susamlı simit (hırsız)."""
+    c = Canvas()
+    c.ellipse(7.0, 10.0, 4.6, 3.0, W)        # gövde
+    c.ellipse(7.0, 11.2, 3.4, 1.6, w)        # karın gölgesi
+    c.poly([(1, 8), (8, 6), (12, 9), (4, 11)], g)   # gri kanat (üstte)
+    c.rect(1, 8, 2, 9, INK)                  # kanat ucu siyah
+    c.rect(11, 9, 13, 11, w)                 # kuyruk
+    c.ellipse(4.5, 5.5, 2.4, 2.2, W)         # kafa (öne doğru)
+    c.set(4, 4, INK)                         # göz
+    c.set(3, 4, Y)                           # göz halkası (kurnaz bakış)
+    c.rect(0, 6, 2, 6, Y)                    # gaga
+    c.set(0, 7, O)                           # gaga ucu kırmızı benek
+    c.ellipse(1.5, 9.5, 1.6, 1.6, y)         # gagadan sarkan simit
+    c.set(1, 9, None); c.set(2, 10, None)    # simidin deliği
+    c.set(0, 9, Y); c.set(2, 8, Y)           # susamlar
+    c.rect(6, 13, 6, 15, O); c.rect(8, 13, 8, 15, O)  # turuncu bacaklar
+    c.outline()
+    return c
+
+
+def make_bober():
+    """Bober: dik duran, iri dişli kunduz; kucağında taşıdığı kütük, arkasında yassı kuyruk."""
+    c = Canvas()
+    c.ellipse(11.5, 12.5, 3.0, 1.6, n)       # yassı kuyruk (arkada)
+    c.set(11, 12, N); c.set(13, 12, N)       # kuyruk deseni
+    c.ellipse(7.5, 10.5, 4.0, 4.4, N)        # gövde
+    c.ellipse(7.5, 11.0, 2.4, 3.0, s)        # açık karın
+    c.ellipse(7.5, 4.5, 3.4, 3.0, N)         # kafa
+    c.sym_set(4, 2, n)                       # küçük kulaklar
+    c.ellipse(7.5, 6.0, 2.0, 1.2, s)         # ağız çevresi
+    c.set(7, 5, INK); c.set(8, 5, INK)       # burun
+    c.rect(7, 7, 8, 8, W)                    # iri ön dişler
+    c.set(7, 8, w)
+    c.set(5, 3, INK); c.set(10, 3, INK)      # gözler
+    c.set(5, 2, W); c.set(10, 2, W)          # gözlerde ışık (şaşkın bakış)
+    c.rect(3, 10, 12, 11, (150, 96, 50))     # kucağındaki kütük
+    c.rect(3, 10, 3, 11, (210, 170, 110)); c.rect(12, 10, 12, 11, (210, 170, 110))  # kütük kesik uçları
+    c.set(3, 10, (170, 120, 70)); c.set(12, 11, (170, 120, 70))
+    c.sym_rect(4, 14, 5, 15, n)              # ayaklar
+    c.outline()
+    return c
+
+
+def make_ohio():
+    """Ohio: eğri büğrü, titreyen mor-yeşil yol tabelası; ortasında tek bir göz (her şey tuhaf)."""
+    c = Canvas()
+    MOR, YES = (140, 60, 200), (80, 230, 110)
+    c.rect(7, 9, 8, 15, G)                   # tabela direği
+    c.set(7, 15, g)
+    c.poly([(1, 2), (14, 1), (15, 9), (2, 10)], MOR)    # yamuk tabela
+    c.poly([(2, 3), (13, 2), (14, 8), (3, 9)], p)       # iç çerçeve
+    c.ellipse(8.0, 5.5, 3.2, 2.2, W)         # ortadaki göz
+    c.ellipse(8.4, 5.5, 1.5, 1.5, YES)       # yeşil iris
+    c.set(8, 5, K); c.set(9, 5, K)           # bebek
+    c.set(7, 4, W)                           # ışık
+    c.set(3, 3, YES); c.set(13, 8, YES); c.set(12, 3, YES)   # parazit pikseller
+    c.set(4, 8, PINK); c.set(14, 4, PINK)
+    c.outline()
+    c.set(0, 6, YES); c.set(15, 11, MOR)     # tabeladan taşan bozulma
+    return c
+
+
+def make_wall_log():
+    """Bober'in kütük duvarı (karo): yatay kütükler, halkalı kesik uçlar, aralarda koyu çizgi."""
+    c = Canvas()
+    bark, bark_dk, bark_lt = (139, 90, 43), (90, 58, 30), (170, 118, 66)
+    ring, ring_dk = (214, 176, 118), (160, 120, 70)
+    for yy in range(16):
+        for xx in range(16):
+            band = yy % 8
+            if band == 7:
+                c.px[yy][xx] = bark_dk                       # kütükler arası
+            elif band == 0:
+                c.px[yy][xx] = bark_lt                       # üst parlama
+            else:
+                c.px[yy][xx] = bark if (xx * 3 + yy) % 7 else bark_dk   # kabuk dokusu
+    for top in (0, 8):                                       # her kütüğün sağ ucunda kesik halka
+        for yy in range(top + 1, top + 6):
+            for xx in range(12, 16):
+                c.px[yy][xx] = ring
+        c.px[top + 3][13] = ring_dk; c.px[top + 3][14] = ring_dk
+        c.px[top + 2][14] = ring_dk; c.px[top + 4][13] = ring_dk
+    return c
+
+
 def make_boga():
     c = Canvas()
     c.ellipse(7.5, 11, 5.0, 3.6, n)         # iri gövde
@@ -4459,6 +4545,7 @@ def main():
         "minotor": make_minotor, "medusa": make_medusa, "golem": make_golem, "gargoyle": make_gargoyle, "fil": make_fil, "mamut": make_mamut, "cakal": make_cakal, "sirtlan": make_sirtlan, "penguen": make_penguen, "sumuklu": make_sumuklu, "solucan": make_solucan, "denizanasi": make_denizanasi, "pterodaktil": make_pterodaktil, "hirsiz": make_hirsiz,
         "maymun": make_maymun, "papagan": make_papagan, "su_aygiri": make_su_aygiri, "peri": make_peri, "kovboy": make_kovboy,
         "anahtar": make_anahtar, "kapibara": make_kapibara, "kus_dron": make_kus_dron,
+        "marti": make_marti, "bober": make_bober,
     }
     static = {
         "yumruk": make_yumruk, "muz_kabugu": make_muz, "miknatis": make_miknatis, "bomba": make_bomba, "mermi": make_mermi, "ors": make_ors, "piyano": make_piyano, "saksi": make_saksi, "top": make_top, "bowling": make_bowling, "motor": make_motor, "araba": make_araba, "cali": make_cali, "kilic": make_kilic, "sopa": make_sopa,
@@ -4466,7 +4553,7 @@ def main():
         "yildirim": make_yildirim, "mayin": make_mayin, "ag": make_ag,
         "shelter": make_shelter, "tower": make_tower, "cave": make_cave, "houses": make_houses, "weapons": make_weapons,
         "furniture": make_furniture, "furniture_1": make_furniture_1, "furniture_2": make_furniture_2,
-        "floor": make_floor, "wall": make_wall, "border": make_border,
+        "floor": make_floor, "wall": make_wall, "border": make_border, "wall_log": make_wall_log, "ohio": make_ohio,
         "t_grass": lambda: make_t_grass(0), "t_grass_alt": lambda: make_t_grass(1), "t_path": make_t_path,
         "t_wood": make_t_wood, "t_woodwall": make_t_woodwall,
         "t_lava": lambda: make_t_lava(0), "t_lava_b": lambda: make_t_lava(1),

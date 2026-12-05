@@ -31,10 +31,11 @@ public static class CreatureBuilder
             if (model.IsPull) model.PlaceAt(Vector2.zero);
 
             // Sığınak (kapibara) arenanın ortasına oturur; ev/duvar varsa en yakın boş yere kayar.
-            if (model.IsSanctuary)
+            if (model.IsSanctuary || model.IsShuffler)
             {
                 model.PlaceAt(Vector2.zero);
                 MoveToClearSpot(model, map);
+                if (model.IsShuffler) model.ShuffleRandom = new System.Random(random.Next()); // Ohio'nun dönüşümleri
             }
 
             if (model.PlacesNearTarget)
@@ -45,7 +46,7 @@ public static class CreatureBuilder
                     : targetPosition;
                 model.PlaceAt(at);
             }
-            else if (!model.IsPull && !model.IsSanctuary) MoveToClearSpot(model, map); // Hedefin üstüne/yanına düşenler ve mıknatıs olduğu yerde kalır
+            else if (!model.IsPull && !model.IsSanctuary && !model.IsShuffler) MoveToClearSpot(model, map); // Hedefin üstüne/yanına düşenler ve mıknatıs olduğu yerde kalır
 
             if (config.creaturesHuntEveryone) MakeHunter(model);
             CreatureAggression.Apply(model, word, config); // Hız/ömür çarpanı, atılma, sendeletme, vuramadığından dönme
@@ -63,6 +64,7 @@ public static class CreatureBuilder
     {
         if (model == null || model.IsStrike || model.IsArea || model.IsTrap || model.IsPull || model.IsProjectile || model.PlacesNearTarget) return;
         if (model.Speed <= 0f) return;
+        if (model.IsThief) return; // Martı en yakına değil, elinde eşya olana yönelir (ThiefRules)
 
         model.Persistent = true;
         model.TargetsNearest = true;

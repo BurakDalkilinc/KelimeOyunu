@@ -18,6 +18,42 @@ public class WallSegment
 
     public bool IsExpired => LifeLeft <= 0f;
 
+    /// <summary>Görünüm: boş = tuğla (oyuncu duvarı), "log" = kütük (bober). Ağda fotoğrafla gider.</summary>
+    public string Style { get; set; } = string.Empty;
+
+    /// <summary>Kaç itişle kırılır; 0 ise kırılmaz (tuğla duvar).</summary>
+    public int HitPoints { get; set; }
+
+    /// <summary>İtişle kırılabilen duvar mı?</summary>
+    public bool IsBreakable => HitPoints > 0 && !IsExpired;
+
+    /// <summary>İtişle kırılarak mı kalktı? (Süresi dolup kalkmaktan ayrı; ekranda parçalanır.)</summary>
+    public bool WasBroken { get; private set; }
+
+    /// <summary>Bir itiş darbesi alır: hakkı biterse duvar hemen kalkar. Kırılabilir değilse false.</summary>
+    public bool TakeHit()
+    {
+        if (!IsBreakable) return false;
+        HitPoints--;
+        if (HitPoints <= 0)
+        {
+            WasBroken = true;
+            LifeLeft = 0f;
+        }
+        return true;
+    }
+
+    /// <summary>Noktanın duvarın dikdörtgenine uzaklığı (içindeyse 0) ve dikdörtgenin ona en yakın noktası.</summary>
+    public float DistanceTo(Vector2 point, out Vector2 closest)
+    {
+        Vector2 normal = new Vector2(-Direction.y, Direction.x);
+        Vector2 relative = point - Center;
+        float along = Mathf.Clamp(Vector2.Dot(relative, Direction), -Length * 0.5f, Length * 0.5f);
+        float across = Mathf.Clamp(Vector2.Dot(relative, normal), -Thickness * 0.5f, Thickness * 0.5f);
+        closest = Center + Direction * along + normal * across;
+        return (point - closest).magnitude;
+    }
+
     /// <summary>Duvar parçasını kurar. Yön sıfırsa sağa bakar; uzunluk ve kalınlık en az 0.1'dir.</summary>
     public WallSegment(Vector2 center, Vector2 direction, float length, float thickness, float life)
     {

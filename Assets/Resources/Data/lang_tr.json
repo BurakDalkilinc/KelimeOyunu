@@ -115,6 +115,7 @@
     {"key": "zone.houses", "value": "Ev"},
     {"key": "zone.weapons", "value": "Silah"},
     {"key": "zone.furniture", "value": "Eşya"},
+    {"key": "zone.shield", "value": "Kalkan"},
     {"key": "zone.default", "value": "Alan"},
     {"key": "zone.label", "value": "{0} {1}/{2}"},
     {"key": "player.you", "value": "Sen"},

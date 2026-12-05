@@ -17,7 +17,7 @@ public class WeaponDropView : MonoBehaviour
     {
         transform.position = drop.Position;
         phase = drop.Position.x * 1.7f + drop.Position.y;
-        icon = Build(transform, ThreatSpec.WeaponsType, drop.Radius);
+        icon = Build(transform, drop.SnapshotType, drop.Radius, drop.Item != null ? drop.Item.Word : null);
     }
 
     void Update()
@@ -30,20 +30,21 @@ public class WeaponDropView : MonoBehaviour
     /// Yerdeki silahın görüntüsünü <paramref name="parent"/> altına kurar (halka, simge, yazı); simgenin dönüşümünü döndürür.
     /// Tek kişilik sahne ve ağ istemcisi aynı görüntüyü kullanır.
     /// </summary>
-    public static Transform Build(Transform parent, string type, float radius)
+    public static Transform Build(Transform parent, string type, float radius, WordEntry itemWord = null)
     {
+        bool isItem = WeaponDrop.IsItemType(type); // Martının düşürdüğü eşya: kendi resmi ve adı
         var ring = new GameObject("Alan");
         ring.transform.SetParent(parent, false);
         ring.transform.localScale = Vector3.one * (radius * 2f);
         var sr = ring.AddComponent<SpriteRenderer>();
         sr.sprite = SpriteFactory.Circle();
-        sr.color = ThreatText.GetZoneColor(type);
+        sr.color = ThreatText.GetZoneColor(isItem ? ThreatSpec.WeaponsType : type);
         sr.sortingOrder = 2;
 
         var iconObject = new GameObject("Simge");
         iconObject.transform.SetParent(parent, false);
         var iconRenderer = iconObject.AddComponent<SpriteRenderer>();
-        iconRenderer.sprite = SpriteLibrary.Get(type);
+        iconRenderer.sprite = isItem ? ItemSprite(type, itemWord) : SpriteLibrary.Get(type);
         iconRenderer.sortingOrder = 3;
 
         Font font = GameFont.Get();
@@ -57,11 +58,29 @@ public class WeaponDropView : MonoBehaviour
         label.anchor = TextAnchor.MiddleCenter;
         label.alignment = TextAlignment.Center;
         label.color = Color.white;
-        label.text = ThreatText.GetZoneName(type);
+        label.text = isItem ? ItemName(type, itemWord) : ThreatText.GetZoneName(type);
         var meshRenderer = labelObject.GetComponent<MeshRenderer>();
         meshRenderer.sharedMaterial = font.material;
         meshRenderer.sortingOrder = 20;
 
         return iconObject.transform;
+    }
+
+    /// <summary>Yerdeki eşyanın resmi: kalkan simgesi ya da kelimenin kendi resmi (yoksa tabanca).</summary>
+    static Sprite ItemSprite(string type, WordEntry word)
+    {
+        if (WeaponDrop.ItemIdOf(type) == CarriedItem.ShieldId) return SpriteLibrary.Get("ui_status_shield");
+        string name = HudStatusCollector.WeaponSprite(word);
+        Sprite[] frames = string.IsNullOrEmpty(name) ? null : SpriteLibrary.GetFrames(name);
+        if (frames != null && frames.Length > 0) return frames[0];
+        Sprite single = string.IsNullOrEmpty(name) ? null : SpriteLibrary.Get(name);
+        return single != null ? single : SpriteLibrary.Get(ThreatSpec.WeaponsType);
+    }
+
+    /// <summary>Yerdeki eşyanın yazısı: kelimenin adı ya da "Kalkan".</summary>
+    static string ItemName(string type, WordEntry word)
+    {
+        if (WeaponDrop.ItemIdOf(type) == CarriedItem.ShieldId || word == null) return Loc.T("zone.shield");
+        return word.LocalizedDisplay;
     }
 }

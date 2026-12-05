@@ -39,22 +39,35 @@ public class WallPresenter : MonoBehaviour
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sortingOrder = 6;
 
-        Sprite brick = SpriteLibrary.Get("wall");
-        if (brick != null)
-        {
-            sr.sprite = brick;
-            sr.drawMode = SpriteDrawMode.Tiled;
-            sr.size = new Vector2(wall.Length, wall.Thickness);
-        }
-        else
-        {
-            go.transform.localScale = new Vector3(wall.Length, wall.Thickness, 1f);
-            sr.sprite = SpriteFactory.Square();
-        }
-        sr.color = wallColor;
+        ApplySprite(go, sr, wall.Style, wall.Length, wall.Thickness);
+        sr.color = ColorFor(wall.Style, wallColor);
         Extrude(go, sr);
 
         views.Add(new KeyValuePair<WallSegment, SpriteRenderer>(wall, sr));
+    }
+
+    /// <summary>Duvarın karo resmini koyar: kütük duvarda "wall_log", yoksa tuğla "wall"; resim yoksa düz kare.</summary>
+    public static void ApplySprite(GameObject go, SpriteRenderer sr, string style, float length, float thickness)
+    {
+        Sprite tile = style == BuilderRules.LogStyle ? SpriteLibrary.Get("wall_log") : null;
+        if (tile == null) tile = SpriteLibrary.Get("wall");
+        if (tile != null)
+        {
+            sr.sprite = tile;
+            sr.drawMode = SpriteDrawMode.Tiled;
+            sr.size = new Vector2(length, thickness);
+        }
+        else
+        {
+            go.transform.localScale = new Vector3(length, thickness, 1f);
+            sr.sprite = SpriteFactory.Square();
+        }
+    }
+
+    /// <summary>Kütük duvar kendi renginde (beyaz = resmin rengi), tuğla duvar sahnenin duvar renginde.</summary>
+    public static Color ColorFor(string style, Color brickColor)
+    {
+        return style == BuilderRules.LogStyle && SpriteLibrary.Get("wall_log") != null ? Color.white : brickColor;
     }
 
     /// <summary>Katmanlı (3D piksel) duvar yüksekliği (dilim = 1 piksel).</summary>
@@ -116,7 +129,7 @@ public class WallPresenter : MonoBehaviour
                 continue;
             }
 
-            Color color = wallColor;
+            Color color = ColorFor(wall.Style, wallColor);
             color.a = Mathf.Clamp01(wall.LifeLeft / fadeSeconds); // Son saniyelerde solar
             sr.color = color;
             ApplyLayerColors(sr, color);

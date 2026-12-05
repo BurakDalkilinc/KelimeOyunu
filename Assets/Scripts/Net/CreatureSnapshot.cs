@@ -25,6 +25,9 @@ public enum CreatureKind
 
     /// <summary>Sığınak yaratığı (kapibara): sprite + yerde güvenli alan halkası (yarıçap kelimeden hesaplanır).</summary>
     Sanctuary,
+
+    /// <summary>Karıştırıcı (ohio): sprite + ekran mor-yeşil titrer.</summary>
+    Shuffle,
 }
 
 /// <summary>

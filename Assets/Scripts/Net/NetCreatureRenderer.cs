@@ -82,8 +82,13 @@ public class NetCreatureRenderer : MonoBehaviour
         }
 
         float follow = 1f - Mathf.Exp(-FollowSharpness * Time.deltaTime);
+        bool shuffling = false;
         foreach (View view in views.Values)
+        {
             view.Root.transform.position = Vector2.Lerp(view.Root.transform.position, view.Target, follow);
+            shuffling |= view.Last.Kind == CreatureKind.Shuffle;
+        }
+        if (shuffling) ShuffleFx.Report(); // Ohio sürerken ekran mor-yeşil titrer
     }
 
     void OnDestroy()
@@ -109,6 +114,7 @@ public class NetCreatureRenderer : MonoBehaviour
                 SpellBus.CreatureAppeared(snapshot.WordId, view.Root.transform);        // Kelime büyüsünün harfleri buraya uçar
             }
 
+            SwapDisguise(view, snapshot);
             view.Last = snapshot;
             view.Target = new Vector2(snapshot.X, snapshot.Y);
             Refresh(view);
@@ -126,6 +132,18 @@ public class NetCreatureRenderer : MonoBehaviour
             Destroy(views[id].Root);
             views.Remove(id);
         }
+    }
+
+    /// <summary>Ohio: host yaratığın görünen kelimesini değiştirdiyse resmini ve yazısını değiştirir.</summary>
+    void SwapDisguise(View view, CreatureSnapshot s)
+    {
+        string drawnId = view.Word != null ? view.Word.id : "";
+        if (s.WordId == drawnId || view.Body == null) return;
+        WordEntry shown = channel.FindWord(s.WordId);
+        if (shown == null) return;
+        if (ShuffleFx.SwapFrames(view.Body.gameObject, view.Word, shown) && view.Label != null)
+            view.Label.text = CreatureLabel.Resolve(s.Label, shown);
+        view.Word = shown;
     }
 
     View Build(CreatureSnapshot s)

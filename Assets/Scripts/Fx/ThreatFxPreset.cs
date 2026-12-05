@@ -73,6 +73,12 @@ public sealed class ThreatFxPreset
     };
 
     /// <summary>Tema adına göre ön ayar; bilinmiyorsa ya da boşsa null (eski davranış: beyaz parlama, ton yok).</summary>
+    static readonly ThreatFxPreset Ohio = new ThreatFxPreset
+    {
+        Name = "ohio", Tint = new Color(0.55f, 0.2f, 0.75f), MaxTint = 0.22f, Flash = new Color(0.45f, 1f, 0.5f), AfterglowSeconds = 1f,
+        Particles = ParticleKind.Fog, ParticleColor = new Color(0.35f, 1f, 0.45f, 0.18f), ParticlesPerSecond = 4f,
+    };
+
     public static ThreatFxPreset For(string name)
     {
         switch (name)
@@ -86,6 +92,7 @@ public sealed class ThreatFxPreset
             case "night": return Night;
             case "war": return War;
             case "dust": return Dust;
+            case "ohio": return Ohio;
             default: return null;
         }
     }

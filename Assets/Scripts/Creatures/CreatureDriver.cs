@@ -14,8 +14,12 @@ public static class CreatureDriver
     /// <summary>
     /// <paramref name="hits"/> yeniden kullanılan geçici listedir (her çağrıda temizlenir).
     /// <paramref name="wanderBrain"/> yalnızca hedefsiz ("???") yaratık için gerekir.
-    /// <paramref name="creatures"/> sahnedeki bütün yaratıklardır: mermi değdiği öldürülebilir yaratığı ("killable") öldürür.
+    /// <paramref name="creatures"/> sahnedeki bütün yaratıklardır: mermi değdiği öldürülebilir yaratığı ("killable") öldürür,
+    /// karıştırıcı (ohio) onları dönüştürür. Yalnızca bu ikisi için gerekir (<see cref="NeedsCreatureList"/>).
     /// </summary>
+    /// <summary>Bu yaratığın ilerlemesi sahnedeki yaratık listesini istiyor mu? (Mermi ve karıştırıcı.)</summary>
+    public static bool NeedsCreatureList(CreatureModel model) => model != null && (model.IsProjectile || model.IsShuffler);
+
     public static void Advance(CreatureModel model, float dt, ICreatureWorld world, GameConfig config,
                                List<CreatureHit> hits, BotBrain wanderBrain, IEnumerable<CreatureModel> creatures = null)
     {
@@ -28,6 +32,17 @@ public static class CreatureDriver
 
         // Casus kuş yaşadıkça herkesi açığa çıkarır (kendisi kovalamaya/gezinmeye devam eder).
         if (model.Reveals) model.RevealPlayers(world, config.revealLingerSeconds);
+
+        // Karıştırıcı (ohio) yerinde durur; aralıklarla haritadaki yaratıkları başka yaratıklara dönüştürür.
+        if (model.IsShuffler)
+        {
+            ShuffleRules.Tick(model, dt, creatures, config);
+            return;
+        }
+
+        // Martı elinde eşya olana yönelir, değince kapıp kaçar; bober hedefinin önüne kütük duvar diker.
+        if (model.IsThief) ThiefRules.Tick(model, world, config);
+        if (model.IsBuilder) BuilderRules.Tick(model, dt, world, config);
 
         // Sığınak (kapibara) yerinde oturur; yanındakilere hasar işlemez. Hedefi olmasa da süresi dolana kadar kalır.
         if (model.IsSanctuary)

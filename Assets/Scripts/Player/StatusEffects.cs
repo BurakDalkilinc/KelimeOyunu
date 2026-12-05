@@ -142,6 +142,20 @@ public class StatusEffects
     /// </summary>
     public int ShieldBlocks { get; private set; }
 
+    /// <summary>
+    /// Kalkanı elinden alır (martı kaptı): kalan hakkı ve süresi döner. Kalkan yoksa false.
+    /// </summary>
+    public bool TakeShield(out int charges, out float seconds)
+    {
+        charges = ShieldCharges;
+        seconds = ShieldTimeLeft;
+        if (!HasShield) return false;
+
+        shieldCharges = 0;
+        shieldTimeLeft = 0f;
+        return true;
+    }
+
     /// <summary>Kalkan varsa bir hasarı engeller (hakkı bir azalır) ve true döner; yoksa false.</summary>
     public bool TryAbsorbHit()
     {
@@ -334,6 +348,21 @@ public class StatusEffects
         weaponShots--;
         weaponShotWait = Mathf.Max(0f, shotIntervalSeconds);
         if (weaponShots <= 0) DropWeapon();
+        return true;
+    }
+
+    /// <summary>
+    /// Silahı elinden alır (martı kaptı): silahın kelimesi, kalan atışı ve süresi döner. Silah yoksa false.
+    /// </summary>
+    public bool TakeWeapon(out WordEntry word, out int shots, out float seconds)
+    {
+        word = Weapon;
+        shots = WeaponShots;
+        seconds = WeaponTimeLeft;
+        if (!HasWeapon) return false;
+
+        DropWeapon();
+        Swing.Cancel();
         return true;
     }
 

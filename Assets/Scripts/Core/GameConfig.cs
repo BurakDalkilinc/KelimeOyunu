@@ -656,6 +656,38 @@ public class GameConfig : ScriptableObject
     [Tooltip("Açığa çıkaran yaratık yaşadıkça herkesin görünmezliği bastırılır; yaratık ölünce etki bu kadar saniye sonra biter.")]
     [Min(0.05f)] public float revealLingerSeconds = 0.3f;
 
+    [Header("Hırsız (\"thief\": simitçi martı)")]
+    [Tooltip("Eşyayı kapan hırsız bu kadar saniyede kaçıp kaybolur (vurulursa eşya yere düşer).")]
+    [Min(0.2f)] public float thiefEscapeSeconds = 2.5f;
+    [Tooltip("Botlar yere düşen eşyaya (vurulan martının bıraktığı) bu uzaklıktan yakınsa koşar.")]
+    [Min(0f)] public float botLooseItemRange = 8f;
+
+    [Header("Kurucu (\"builder\": bober)")]
+    [Tooltip("Kurucu hedefine bu kadar yakınken duvar diker (birim).")]
+    [Min(0.5f)] public float builderRange = 3.5f;
+    [Tooltip("İki duvar arasında bekleme (sn).")]
+    [Min(0.2f)] public float builderIntervalSeconds = 3f;
+    [Tooltip("Duvar hedefin bu kadar ilerisine dikilir (birim). Oyuncunun içine dikilmesin diye oyuncu yarıçapından büyük.")]
+    [Min(0.5f)] public float builderWallAhead = 1.2f;
+    [Tooltip("Kütük duvarın boyu (birim).")]
+    [Min(0.5f)] public float builderWallLength = 2f;
+    [Tooltip("Kütük duvarın kalınlığı (birim).")]
+    [Min(0.1f)] public float builderWallThickness = 0.5f;
+    [Tooltip("Kütük duvarın ömrü (sn).")]
+    [Min(0.5f)] public float builderWallSeconds = 15f;
+    [Tooltip("Kütük duvar kaç itişle kırılır.")]
+    [Min(1)] public int builderWallHits = 2;
+
+    [Header("Karıştırıcı (\"shuffle\": ohio)")]
+    [Tooltip("Yaratıklar bu kadar saniyede bir yeniden başka yaratığa dönüşür.")]
+    [Min(0.5f)] public float shuffleIntervalSeconds = 3f;
+    [Tooltip("Haritada dönüşecek yaratık yoksa doğan rastgele yaratık sayısı.")]
+    [Min(0)] public int shuffleExtraCreatures = 4;
+    [Tooltip("Dönüşen yaratığın hızı kendi hızının en az bu katı olur.")]
+    [Range(0.2f, 1f)] public float shuffleSpeedScaleMin = 0.6f;
+    [Tooltip("Dönüşen yaratığın hızı kendi hızının en çok bu katı olur.")]
+    [Range(1f, 3f)] public float shuffleSpeedScaleMax = 1.6f;
+
     [Header("Çözüm alanları (sığınak, kule, mağara, ev)")]
     [Tooltip("Çözüm alanı sayısı (kule, mağara, ev) kelimedeki sayı bu oyuncu sayısı için ayarlıdır; hayattaki oyuncu sayısıyla orantılı büyür/küçülür.")]
     [Min(1)] public int zoneReferencePlayers = 8;

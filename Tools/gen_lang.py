@@ -135,6 +135,7 @@ ROWS = [
     ("zone.houses", "Ev", "House"),
     ("zone.weapons", "Silah", "Gun"),
     ("zone.furniture", "Eşya", "Furniture"),
+    ("zone.shield", "Kalkan", "Shield"),
     ("zone.default", "Alan", "Zone"),
     ("zone.label", "{0} {1}/{2}", "{0} {1}/{2}"),
 

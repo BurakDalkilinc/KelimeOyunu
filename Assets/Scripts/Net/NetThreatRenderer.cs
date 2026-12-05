@@ -133,6 +133,7 @@ public class NetThreatRenderer : MonoBehaviour
                 zones[z.Id] = view;
             }
 
+            if (WeaponDrop.IsItemType(z.Type)) continue; // Yerdeki eşyanın adı kurulurken yazıldı
             view.Label.text = z.Type == ThreatSpec.WeaponsType ? ThreatText.GetZoneName(z.Type) // Yerdeki silah: doluluk yok
                             : ThreatText.GetZoneLabel(z.Type, z.Occupied, z.Capacity);
         }
@@ -147,6 +148,12 @@ public class NetThreatRenderer : MonoBehaviour
         }
     }
 
+    /// <summary>Yerdeki eşyanın kelimesi (kalkansa null).</summary>
+    WordEntry FindItemWord(string id)
+    {
+        return id == CarriedItem.ShieldId || channel == null ? null : channel.FindWord(id);
+    }
+
     ZoneView BuildZone(ZoneSnapshot z)
     {
         var root = new GameObject("Çözüm: " + ThreatText.GetZoneName(z.Type));
@@ -154,9 +161,10 @@ public class NetThreatRenderer : MonoBehaviour
         root.transform.position = new Vector3(z.X, z.Y, 0f);
 
         // Yerdeki silah tek kişilik sahnedeki görüntüyle aynı çizilir.
-        if (z.Type == ThreatSpec.WeaponsType)
+        if (z.Type == ThreatSpec.WeaponsType || WeaponDrop.IsItemType(z.Type)) // Martının düşürdüğü eşya da
         {
-            WeaponDropView.Build(root.transform, z.Type, z.Radius);
+            WordEntry itemWord = WeaponDrop.IsItemType(z.Type) ? FindItemWord(WeaponDrop.ItemIdOf(z.Type)) : null;
+            WeaponDropView.Build(root.transform, z.Type, z.Radius, itemWord);
             return new ZoneView { Root = root, Label = root.GetComponentInChildren<TextMesh>() };
         }
 

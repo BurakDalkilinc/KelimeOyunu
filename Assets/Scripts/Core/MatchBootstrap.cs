@@ -31,6 +31,9 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
     /// <summary>Haritadaki duvarlar. Karakterler ve yaratıklar bunların içinden geçemez (uçanlar hariç).</summary>
     public WallField Walls { get; } = new WallField();
 
+    /// <summary>Yere düşen kapılmış eşyalar (vurulan martının bıraktığı silah/kalkan/araç). Üstüne basan kapar.</summary>
+    public WeaponDropField LooseItems { get; } = new WeaponDropField();
+
     /// <summary>Maçın tüm oyuncuları.</summary>
     public MatchState Match { get; private set; }
 
@@ -91,6 +94,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
     void Update()
     {
         Walls.Tick(Time.deltaTime);
+        if (Match != null) LooseItems.Update(this, config);
         foreach (ShoveCooldown cooldown in shoveCooldowns.Values) cooldown.Tick(Time.deltaTime);
         TickSwings(Time.deltaTime);
         TickTerrain(Time.deltaTime);
@@ -177,7 +181,9 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         // Önündeki boss'a da vurur (boss dövmek için bekleme kısa).
         IEnumerable<CreatureModel> creatures = CreatureSource != null ? CreatureSource() : null;
         int bosses = BossRules.HitBosses(creatures, shover, shovePositions[shoverIndex], facing, config, apply: false);
-        if (onlyIfVictims && shoveHits.Count == 0 && bosses == 0) return false;
+        int logs = WallBreakRules.HitWalls(Walls, shovePositions[shoverIndex], facing, config, apply: false); // Bober kütükleri
+        if (onlyIfVictims && shoveHits.Count == 0 && bosses == 0 && logs == 0) return false;
+        if (logs > 0) WallBreakRules.HitWalls(Walls, shovePositions[shoverIndex], facing, config, apply: true);
 
         if (bosses > 0)
         {
@@ -322,6 +328,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         Terrain = new TerrainSim(config, terrainSeed, TerrainSim.ThemeFor(config, terrainSeed), new System.Random(Random.Next()));
         Obstacles = new CompositeObstacles(Walls, Terrain.SolidObstacles);
         BotObstacles = new CompositeObstacles(Walls, Terrain.AvoidingObstacles);
+        gameObject.AddComponent<LooseItemPresenter>().Bind(LooseItems); // Yerdeki kapılmış eşyaların görüntüsü
 
         var states = new List<PlayerState>();
         var humanState = new PlayerState(0, Loc.T("player.you"), config.startingHealth); // "Sen" / "You": maç başındaki dilde
