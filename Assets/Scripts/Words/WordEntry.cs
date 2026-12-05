@@ -35,6 +35,12 @@ public class WordEntry
     public string sprite;
 
     /// <summary>
+    /// İsteğe bağlı: kelime oynanınca çalacak ses (Resources/Audio içindeki ad, ör. "sfx_keys_invasion"). Yazılırsa etiket kuralları
+    /// ve tehdit sireni yerine bu çalar (bkz. <see cref="SfxRules.ForWord"/>). Boşsa ses etiketlerden gelir.
+    /// </summary>
+    public string sound;
+
+    /// <summary>
     /// İsteğe bağlı görsel tema (büyük tehditlerde): "nuke", "solar", "ice", "toxic", "lava". Uyarı süresince ekranın rengi ve
     /// parçacıklar, etki anındaki parlamanın rengi buna göre seçilir (bkz. <see cref="ThreatFxPreset"/>). Kural değiştirmez.
     /// </summary>

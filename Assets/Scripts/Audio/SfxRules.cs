@@ -49,12 +49,13 @@ public class SfxRules
     }
 
     /// <summary>
-    /// Oynanan kelimenin sesi: bilinmeyen kelime (null) → bilinmeyen sesi; büyük tehdit → siren;
+    /// Oynanan kelimenin sesi: bilinmeyen kelime (null) → bilinmeyen sesi; kelimenin kendi sesi ("sound") varsa o; büyük tehdit → siren;
     /// yoksa kurallardaki ilk eşleşen etiket; hiçbiri yoksa varsayılan (yaratık doğma) sesi.
     /// </summary>
     public string ForWord(WordEntry word)
     {
         if (word == null) return UnknownSound;
+        if (!string.IsNullOrEmpty(word.sound)) return word.sound; // words.json'daki veri; kelimeye özel kod değil
         if (word.scope == WordEntry.ScopeGlobal) return ThreatSound;
 
         foreach (SfxTagRule rule in rules)

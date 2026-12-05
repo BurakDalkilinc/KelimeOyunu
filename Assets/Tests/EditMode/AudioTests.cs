@@ -44,6 +44,29 @@ public class AudioTests
     }
 
     [Test]
+    public void WordOwnSound_WinsOverSirenAndTags()
+    {
+        WordEntry threat = Word(WordEntry.ScopeGlobal, "fire");
+        threat.category = WordEntry.CategoryThreat;
+        threat.sound = "sfx_ozel";
+        Assert.AreEqual("sfx_ozel", Rules().ForWord(threat));
+    }
+
+    [Test]
+    public void RealWords_EveryOwnSoundHasClip()
+    {
+        ConfigPaths(out string folder, out _);
+        int count = 0;
+        foreach (WordEntry word in WordDatabase.LoadFromResources(50).Words)
+        {
+            if (string.IsNullOrEmpty(word.sound)) continue;
+            count++;
+            Assert.IsNotNull(Resources.Load<AudioClip>(folder + "/" + word.sound), $"{word.id}: Resources/{folder}/{word.sound} ses dosyası yok");
+        }
+        Assert.Greater(count, 0, "Anahtar istilasının kendi sesi var");
+    }
+
+    [Test]
     public void GlobalThreat_PlaysSiren_EvenWithOtherTags()
     {
         WordEntry threat = Word(WordEntry.ScopeGlobal, "fire", "flying");
