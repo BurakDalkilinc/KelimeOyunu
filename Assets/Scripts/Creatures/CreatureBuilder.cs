@@ -30,6 +30,13 @@ public static class CreatureBuilder
             // Mıknatıs arenanın merkezine konur ve hedefi oraya çeker.
             if (model.IsPull) model.PlaceAt(Vector2.zero);
 
+            // Sığınak (kapibara) arenanın ortasına oturur; ev/duvar varsa en yakın boş yere kayar.
+            if (model.IsSanctuary)
+            {
+                model.PlaceAt(Vector2.zero);
+                MoveToClearSpot(model, map);
+            }
+
             if (model.PlacesNearTarget)
             {
                 // Yumruk hedefin tam üstüne düşer; patlayıcı (bomba) ve tuzak (muz kabuğu) yanına düşer.
@@ -38,7 +45,7 @@ public static class CreatureBuilder
                     : targetPosition;
                 model.PlaceAt(at);
             }
-            else if (!model.IsPull) MoveToClearSpot(model, map); // Hedefin üstüne/yanına düşenler ve mıknatıs olduğu yerde kalır
+            else if (!model.IsPull && !model.IsSanctuary) MoveToClearSpot(model, map); // Hedefin üstüne/yanına düşenler ve mıknatıs olduğu yerde kalır
 
             if (config.creaturesHuntEveryone) MakeHunter(model);
             CreatureAggression.Apply(model, word, config); // Hız/ömür çarpanı, atılma, sendeletme, vuramadığından dönme

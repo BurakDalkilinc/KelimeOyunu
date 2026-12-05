@@ -314,6 +314,7 @@ public class NetworkPlayer : NetworkBehaviour
         DisguiseVisual.Attach(gameObject).SpriteName = IsGhost || string.IsNullOrEmpty(disguiseName) ? null : disguiseName; // Kamuflaj: çalı
         bool burning = !IsGhost && (Status & StatusFlags.Burning) != 0;
         BurnVisual.Attach(gameObject).Burning = burning; // Ateş aldı: alevler
+        RevealVisual.Attach(gameObject).Revealed = !IsGhost && (Status & StatusFlags.Revealed) != 0; // Casus kuşlar: yeri işaretli
         if (spriteRenderer != null && !IsGhost && (burning || charLevel.Value > 0f))
             spriteRenderer.color = StatusTint.Burnt(StatusFlagsUtil.Tint(PlayerColors.For(playerId.Value), Status), charLevel.Value, burning);
         VehicleVisual car = VehicleVisual.Attach(gameObject);
@@ -543,6 +544,14 @@ public class NetworkPlayer : NetworkBehaviour
         IRefugeProvider refugeProvider = sim;
         Vector2? refuge = refugeProvider.TryGetRefuge(state, at, out Vector2 point) ? point : (Vector2?)null;
         bool sheltered = refugeProvider.IsSheltered(state);
+
+        // Büyük tehdidin sığınağı yoksa kapibaranın (sığınak yaratığı) yanına koşar; yanındaysa orada kalır.
+        if (!refuge.HasValue && !sheltered
+            && SanctuaryFinder.TryGetSanctuary(sim.CreatureModels, at, out Vector2 sanctuary, out bool inSanctuary))
+        {
+            refuge = sanctuary;
+            sheltered = inSanctuary;
+        }
 
         // Elinde kılıç/sopa varsa en yakın rakibi kovalar.
         botBossFacing = null;

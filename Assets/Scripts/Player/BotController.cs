@@ -173,6 +173,7 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         fall.Kind = State.Falling;
         FlightVisual.Attach(gameObject).Flying = State.Status.IsFlying; // Uçarken gölge ve alev
         BurnVisual.Attach(gameObject).Burning = State.Status.IsBurning; // Ateş aldı: alevler
+        RevealVisual.Attach(gameObject).Revealed = State.IsAlive && State.Status.IsRevealed; // Casus kuşlar: yeri işaretli
         DisguiseVisual.Attach(gameObject).SpriteName = State.Status.StealthDisguise; // Kamuflaj: çalı
         if (State.Falling != FallKind.None) { groundMotion.Stop(); return; }
 
@@ -214,6 +215,14 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
             refuge = refugePoint;
 
         bool sheltered = Refuge != null && Refuge.IsSheltered(State);
+
+        // Büyük tehdidin sığınağı yoksa kapibaranın (sığınak yaratığı) yanına koşar; yanındaysa orada kalır.
+        if (!refuge.HasValue && !sheltered && Bootstrap != null && Bootstrap.CreatureSource != null
+            && SanctuaryFinder.TryGetSanctuary(Bootstrap.CreatureSource(), transform.position, out Vector2 sanctuary, out bool inSanctuary))
+        {
+            refuge = sanctuary;
+            sheltered = inSanctuary;
+        }
 
         // Gezinme hedefi lav/uçurum/duvar (ve kenarları) olmasın: bot oraya doğru yürüyüp takılmasın.
         TerrainSim terrain = Bootstrap != null ? Bootstrap.Terrain : null;
@@ -286,6 +295,8 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         if (flight != null) flight.Flying = false;
         var disguise = GetComponent<DisguiseVisual>();
         if (disguise != null) disguise.SpriteName = null;
+        var reveal = GetComponent<RevealVisual>();
+        if (reveal != null) reveal.Revealed = false;
 
         // Elenen botun hayaleti görünmez (oyuncu başkalarının hayaletini görmek istemiyor). Geriye yerdeki
         // parçaları ya da kömür cesedi kalır. Dirilirse Step yeniden görünür yapar.

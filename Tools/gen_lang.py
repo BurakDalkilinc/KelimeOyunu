@@ -97,6 +97,8 @@ ROWS = [
     ("status.stealth", "Görünmezsin", "Invisible"),
     ("status.flying_time", "Uçuyorsun ({0} sn)", "Flying ({0} s)"),
     ("status.flying", "Uçuyorsun", "Flying"),
+    ("status.revealed", "Kuşlar seni izliyor: yerin belli!", "The birds are watching: you're exposed!"),
+    ("status.sanctuary", "Kapibara koruyor", "The capybara protects you"),
     ("status.vehicle_net", "Araç sürüyorsun — eve çarparsan patlarsın!", "Driving a vehicle — hit a house and you explode!"),
 
     # Silah, itiş, can
@@ -122,6 +124,8 @@ ROWS = [
     ("threat.hint_cave", "Mağaraya sığınabilirsin!", "You can hide in a cave!"),
     ("threat.hint_houses", "Eve sığınabilirsin!", "You can hide in a house!"),
     ("threat.hint_shadows", "Gölgelere dikkat!", "Watch the shadows!"),
+    ("threat.hint_weapons", "Silah kap, sürüyü vur!", "Grab a gun, shoot the swarm!"),
+    ("threat.hint_furniture", "Eşyanın üstüne çık!", "Get on the furniture!"),
     ("threat.hint_default", "Kaç!", "Run!"),
     ("threat.alarm", "{0}! {1} ({2} sn)", "{0}! {1} ({2} s)"),
     ("threat.alarm_no_time", "{0}! {1}", "{0}! {1}"),
@@ -129,6 +133,8 @@ ROWS = [
     ("zone.tower", "Kule", "Tower"),
     ("zone.cave", "Mağara", "Cave"),
     ("zone.houses", "Ev", "House"),
+    ("zone.weapons", "Silah", "Gun"),
+    ("zone.furniture", "Eşya", "Furniture"),
     ("zone.default", "Alan", "Zone"),
     ("zone.label", "{0} {1}/{2}", "{0} {1}/{2}"),
 

@@ -21,6 +21,8 @@ public class StatusEffects
     float shieldTimeLeft;
 
     float stealthTimeLeft;
+    float revealTimeLeft;
+    float sanctuaryTimeLeft;
 
     float flightSpeedMultiplier = 1f;
     float flightTimeLeft;
@@ -48,8 +50,17 @@ public class StatusEffects
     /// <summary>Kalkanın daha kaç vuruşu engelleyeceği (kalkan yoksa 0). Göstergedeki küçük sayı rozeti.</summary>
     public int ShieldCharges => HasShield ? shieldCharges : 0;
 
-    /// <summary>Görünmez mi? (Saldırı kelimesinin hedefi seçilemez.)</summary>
-    public bool IsStealthed => stealthTimeLeft > 0f;
+    /// <summary>
+    /// Görünmez mi? (Saldırı kelimesinin hedefi seçilemez.) Açığa çıkarılmışken (<see cref="IsRevealed"/>: casus kuşlar)
+    /// görünmezlik ve kılık işlemez; süresi yine de akar.
+    /// </summary>
+    public bool IsStealthed => stealthTimeLeft > 0f && !IsRevealed;
+
+    /// <summary>Açığa çıkarıldı mı? ("reveal" yaratığı yaşadıkça: görünmezlik/kılık işe yaramaz, yeri ekranda işaretlenir.)</summary>
+    public bool IsRevealed => revealTimeLeft > 0f;
+
+    /// <summary>Sığınak yaratığının (kapibara) yanında mı? Bu sırada hiçbir hasar işlemez.</summary>
+    public bool IsSanctuaried => sanctuaryTimeLeft > 0f;
 
     /// <summary>Görünmezliğin bitmesine kalan süre (sn).</summary>
     public float StealthTimeLeft => stealthTimeLeft;
@@ -160,7 +171,7 @@ public class StatusEffects
     public void ApplyStealth(float seconds, string disguise)
     {
         if (seconds <= 0f) return;
-        bool wasStealthed = IsStealthed;
+        bool wasStealthed = stealthTimeLeft > 0f; // Açığa çıkarılmışken de süren kılık korunur
         stealthTimeLeft = Mathf.Max(stealthTimeLeft, seconds);
         // Yeni kılık varsa onu giy; yoksa süren kılığı koru (kamuflaj sürerken görünmezlik çalıyı silmesin).
         if (!string.IsNullOrEmpty(disguise)) stealthDisguise = disguise;
@@ -171,6 +182,24 @@ public class StatusEffects
     public string StealthDisguise => IsStealthed ? stealthDisguise : null;
 
     string stealthDisguise;
+
+    // ---- Açığa çıkma ----
+
+    /// <summary>Açığa çıkarır (süre tazelenir, kısalmaz). Açığa çıkaran yaratık her karede tazeler.</summary>
+    public void ApplyReveal(float seconds)
+    {
+        if (seconds <= 0f) return;
+        revealTimeLeft = Mathf.Max(revealTimeLeft, seconds);
+    }
+
+    // ---- Sığınak ----
+
+    /// <summary>Hasar bağışıklığı verir (süre tazelenir, kısalmaz). Sığınak yaratığı yanındakilere her karede tazeler.</summary>
+    public void ApplySanctuary(float seconds)
+    {
+        if (seconds <= 0f) return;
+        sanctuaryTimeLeft = Mathf.Max(sanctuaryTimeLeft, seconds);
+    }
 
     // ---- Uçma ----
 
@@ -355,6 +384,8 @@ public class StatusEffects
             if (stealthTimeLeft <= 0f) stealthTimeLeft = 0f;
         }
 
+        if (revealTimeLeft > 0f) revealTimeLeft = Mathf.Max(0f, revealTimeLeft - dt);
+        if (sanctuaryTimeLeft > 0f) sanctuaryTimeLeft = Mathf.Max(0f, sanctuaryTimeLeft - dt);
         if (burnTimeLeft > 0f) burnTimeLeft = Mathf.Max(0f, burnTimeLeft - dt);
 
         if (vehicleTimeLeft > 0f)
@@ -392,6 +423,8 @@ public class StatusEffects
         shieldCharges = 0;
         stealthTimeLeft = 0f;
         stealthDisguise = null;
+        revealTimeLeft = 0f;
+        sanctuaryTimeLeft = 0f;
         flightTimeLeft = 0f;
         flightSpeedMultiplier = 1f;
         DropWeapon();

@@ -7,7 +7,7 @@ Meme'lerden yalnızca **fikir** alınır: çizim, ses, ad ve metinler özgün. T
 Genel kurallar (CLAUDE.md): davranış etiketlerden/`counter` tipinden gelir, kelimeye özel `if` yok; `scope: "global"` olanın haritada çözümü çıkar;
 sonuçlar host'ta; her yeni etiket/çözüm için EditMode testi; botlar yeni durumları anlamalı (kaç, çözüme koş, vur).
 
-## Parti 1 — mevcut sistemlerle (ilk yeni sohbet)
+## Parti 1 — mevcut sistemlerle (ilk yeni sohbet) — UYGULANDI (2026-12-06)
 
 ### 1. Yer lav (`yer_lav`) — küresel
 - Eş anlamlılar: "yer lav", "zemin lav", "the floor is lava", "floor is lava", "lav oyunu".

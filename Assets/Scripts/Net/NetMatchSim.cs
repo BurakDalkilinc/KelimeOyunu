@@ -559,6 +559,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     {
         if (m.IsStrike) return CreatureKind.Strike;
         if (m.IsPull) return CreatureKind.Pull;
+        if (m.IsSanctuary) return CreatureKind.Sanctuary;
         if (m.IsTrap) return CreatureKind.Trap;
         if (m.IsArea) return m.BurnsArea ? CreatureKind.FireArea : CreatureKind.Area;
         return CreatureKind.Chaser;

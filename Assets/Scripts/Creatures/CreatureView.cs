@@ -33,6 +33,7 @@ public class CreatureView : MonoBehaviour
 
         BuildBody(color, model.Radius);
         BuildLabel(label, model.Radius);
+        if (model.IsSanctuary) SanctuaryRingView.Attach(transform, model.SanctuaryRadius); // Kapibaranın güvenli alanı
         transform.position = model.Position;
     }
 

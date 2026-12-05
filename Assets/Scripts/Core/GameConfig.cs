@@ -640,6 +640,22 @@ public class GameConfig : ScriptableObject
     [Tooltip("Yere düşen silahlar birbirinden en az bu kadar uzakta çıkar (birim).")]
     [Min(0f)] public float weaponDropSeparation = 3f;
 
+    [Header("Yer lav (\"fire\" + \"map_wide\": eşyanın üstüne çık)")]
+    [Tooltip("Lav süresince eşyanın (çözüm alanı) üstünde olmayan oyuncu bu kadar saniyede bir hasar alır (kelimenin \"stats.damage\" kadarı).")]
+    [Min(0.1f)] public float lavaFloorDamageIntervalSeconds = 1f;
+    [Tooltip("Kelime süre yazmıyorsa zemin bu kadar saniye lav kalır.")]
+    [Min(0.5f)] public float lavaFloorDefaultSeconds = 10f;
+
+    [Header("Sığınak yaratığı (\"sanctuary\": kapibara)")]
+    [Tooltip("Kelime yarıçap yazmıyorsa yaratığın çevresindeki güvenli alanın yarıçapı (birim).")]
+    [Min(0.5f)] public float sanctuaryDefaultRadius = 2f;
+    [Tooltip("Güvenli alandan çıkan oyuncunun hasar bağışıklığı bu kadar saniye daha sürer (kare atlamalarına karşı kısa bir tampon).")]
+    [Min(0.05f)] public float sanctuaryLingerSeconds = 0.25f;
+
+    [Header("Açığa çıkarma (\"reveal\": casus kuşlar)")]
+    [Tooltip("Açığa çıkaran yaratık yaşadıkça herkesin görünmezliği bastırılır; yaratık ölünce etki bu kadar saniye sonra biter.")]
+    [Min(0.05f)] public float revealLingerSeconds = 0.3f;
+
     [Header("Çözüm alanları (sığınak, kule, mağara, ev)")]
     [Tooltip("Çözüm alanı sayısı (kule, mağara, ev) kelimedeki sayı bu oyuncu sayısı için ayarlıdır; hayattaki oyuncu sayısıyla orantılı büyür/küçülür.")]
     [Min(1)] public int zoneReferencePlayers = 8;

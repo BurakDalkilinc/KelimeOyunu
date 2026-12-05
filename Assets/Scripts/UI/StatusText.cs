@@ -22,6 +22,8 @@ public static class StatusText
             ? Loc.F("status.disguised_time", Mathf.CeilToInt(status.StealthTimeLeft))
             : Loc.F("status.stealth_time", Mathf.CeilToInt(status.StealthTimeLeft)));
         if (status.IsFlying) parts.Add(Loc.F("status.flying_time", Mathf.CeilToInt(status.FlightTimeLeft)));
+        if (status.IsSanctuaried) parts.Add(Loc.T("status.sanctuary"));
+        if (status.IsRevealed) parts.Add(Loc.T("status.revealed"));
         return string.Join("  ", parts);
     }
 
@@ -35,6 +37,8 @@ public static class StatusText
         if ((flags & StatusFlags.Flight) != 0) parts.Add(Loc.T("status.flying"));
         if ((flags & StatusFlags.Burning) != 0) parts.Add(Loc.T("status.burning"));
         if ((flags & StatusFlags.Vehicle) != 0) parts.Add(Loc.T("status.vehicle_net"));
+        if ((flags & StatusFlags.Sanctuary) != 0) parts.Add(Loc.T("status.sanctuary"));
+        if ((flags & StatusFlags.Revealed) != 0) parts.Add(Loc.T("status.revealed"));
         return string.Join("  ", parts);
     }
 }

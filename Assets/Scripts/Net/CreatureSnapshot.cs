@@ -22,6 +22,9 @@ public enum CreatureKind
 
     /// <summary>Çeken yaratık (mıknatıs).</summary>
     Pull,
+
+    /// <summary>Sığınak yaratığı (kapibara): sprite + yerde güvenli alan halkası (yarıçap kelimeden hesaplanır).</summary>
+    Sanctuary,
 }
 
 /// <summary>

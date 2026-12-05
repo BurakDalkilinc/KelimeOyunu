@@ -23,7 +23,7 @@ public class SafeZoneView : MonoBehaviour
         sr.color = ThreatText.GetZoneColor(zone.Type);
         sr.sortingOrder = 2;
 
-        Sprite icon = SpriteLibrary.Get(zone.Type);
+        Sprite icon = ZoneIcon.For(zone.Type, zone.Position); // Eşyada kanepe/masa/sandalye yerden seçilir
         if (icon != null)
         {
             var iconObject = new GameObject("Simge");

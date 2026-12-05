@@ -36,6 +36,7 @@ public class PlayerState
     public int TakeDamage(int amount)
     {
         if (amount <= 0 || !IsAlive || IsInvulnerable) return 0;
+        if (Status.IsSanctuaried) return 0; // Sığınak yaratığının (kapibara) yanında hasar işlemez; kalkan da harcanmaz
         if (Status.TryAbsorbHit()) return 0;
         return Health.TakeDamage(amount);
     }

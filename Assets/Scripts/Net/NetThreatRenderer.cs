@@ -168,7 +168,7 @@ public class NetThreatRenderer : MonoBehaviour
         sr.color = ThreatText.GetZoneColor(z.Type);
         sr.sortingOrder = 2;
 
-        Sprite icon = SpriteLibrary.Get(z.Type);
+        Sprite icon = ZoneIcon.For(z.Type, new Vector2(z.X, z.Y)); // Eşyada kanepe/masa/sandalye yerden seçilir
         if (icon != null)
         {
             var iconObject = new GameObject("Simge");

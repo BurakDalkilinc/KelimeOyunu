@@ -7,7 +7,7 @@ using System;
 [Serializable]
 public class WordCounter
 {
-    /// <summary>Çözüm türü: shelter, tower, cave, shadows, houses, weapons.</summary>
+    /// <summary>Çözüm türü: shelter, tower, cave, shadows, houses, weapons, furniture (yer lav: masa/kanepe/sandalye).</summary>
     public string type;
     /// <summary>Kaç tane çözüm nesnesi çıkar.</summary>
     public int count;

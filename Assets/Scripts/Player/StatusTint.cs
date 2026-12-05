@@ -10,6 +10,9 @@ public static class StatusTint
     static readonly Color ShieldTint = new Color(0.55f, 0.95f, 1f);
     static readonly Color FlightTint = new Color(1f, 1f, 0.8f);
 
+    /// <summary>Sığınak yaratığının (kapibara) yanında korunan karakterin hafif yeşil tonu.</summary>
+    public static readonly Color SanctuaryTint = new Color(0.55f, 1f, 0.6f);
+
     /// <summary>Görünmez karakterin saydamlığı (0 = tamamen görünmez).</summary>
     public const float StealthAlpha = 0.3f;
 
@@ -33,6 +36,7 @@ public static class StatusTint
         if (status.IsSlowed) color = Color.Lerp(color, SlowTint, 0.6f);
         if (status.HasShield) color = Color.Lerp(color, ShieldTint, 0.5f);
         if (status.IsFlying) color = Color.Lerp(color, FlightTint, 0.5f);
+        if (status.IsSanctuaried) color = Color.Lerp(color, SanctuaryTint, 0.35f);
         if (status.IsStealthed) color.a = Mathf.Min(color.a, StealthAlpha);
         return Burnt(color, status.CharLevel, status.IsBurning);
     }

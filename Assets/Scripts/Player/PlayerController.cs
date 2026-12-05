@@ -167,6 +167,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         fall.Kind = State.Falling;
         FlightVisual.Attach(gameObject).Flying = State.IsAlive && State.Status.IsFlying; // Uçarken gölge ve alev
         BurnVisual.Attach(gameObject).Burning = State.IsAlive && State.Status.IsBurning; // Ateş aldı: alevler
+        RevealVisual.Attach(gameObject).Revealed = State.IsAlive && State.Status.IsRevealed; // Casus kuşlar: yeri işaretli
         DisguiseVisual.Attach(gameObject).SpriteName = State.IsAlive ? State.Status.StealthDisguise : null; // Kamuflaj: çalı
         VehicleVisual vehicleVisual = VehicleVisual.Attach(gameObject);
         vehicleVisual.SpriteName = State.IsAlive && State.Status.IsDriving ? SpriteLibrary.NameFor(State.Status.Vehicle) : null;

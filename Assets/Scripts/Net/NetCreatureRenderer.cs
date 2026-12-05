@@ -177,6 +177,9 @@ public class NetCreatureRenderer : MonoBehaviour
             }
         }
 
+        if (s.Kind == CreatureKind.Sanctuary) // Kapibaranın güvenli alanı (yarıçap kelimeden, host ile aynı hesap)
+            SanctuaryRingView.Attach(view.Root.transform, SanctuaryTag.RadiusFor(word, GameConfigLoader.Get()));
+
         if (s.Kind == CreatureKind.Strike)
         {
             var fill = new GameObject("Fill");

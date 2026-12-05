@@ -183,6 +183,21 @@ public class CreatureModel
     /// </summary>
     public bool IsPull { get; set; }
 
+    /// <summary>
+    /// true ise yaratık bir sığınaktır (ör. kapibara): kımıldamaz, itilemez, zarar vermez; <see cref="SanctuaryRadius"/>
+    /// içindeki oyunculara hasar işlemez. "sanctuary" etiketi açar. Arenanın ortasına oturur.
+    /// </summary>
+    public bool IsSanctuary { get; set; }
+
+    /// <summary>Sığınağın güvenli alan yarıçapı (birim; oyuncunun merkezi bu daireye girince korunur).</summary>
+    public float SanctuaryRadius { get; set; }
+
+    /// <summary>
+    /// true ise yaratık yaşadıkça herkesi açığa çıkarır: görünmezlik ve kılık işlemez, yerler ekranda işaretlenir
+    /// (ör. casus kuşlar). "reveal" etiketi açar.
+    /// </summary>
+    public bool Reveals { get; set; }
+
     /// <summary>Çekme gücü (birim/sn). "pull" etiketi kelimenin "stats.pullForce" değerinden ayarlar.</summary>
     public float PullForce { get; set; }
 
@@ -514,7 +529,7 @@ public class CreatureModel
     /// </summary>
     public bool Tick(float deltaSeconds, Vector2 targetPosition, float targetRadius, float hitCooldownSeconds)
     {
-        if (IsFinished || IsStrike || IsArea || IsTrap || IsPull) return false;
+        if (IsFinished || IsStrike || IsArea || IsTrap || IsPull || IsSanctuary) return false;
 
         float dt = Mathf.Max(0f, deltaSeconds);
         LifeLeft -= dt;
@@ -647,6 +662,55 @@ public class CreatureModel
             if (BurnsArea && Damage > 0) Burn(player);
         }
         return inside;
+    }
+
+    /// <summary>
+    /// Sığınağın (kapibara) zamanını ilerletir: yerinden kımıldamaz; <see cref="SanctuaryRadius"/> içindeki hayattaki herkese
+    /// <paramref name="lingerSeconds"/> süreli hasar bağışıklığı verir (her karede tazelenir). Hedef elense de süresi dolana
+    /// kadar kalır. Korunan oyuncu sayısını döndürür.
+    /// </summary>
+    public int TickSanctuary(float deltaSeconds, IPlayerLocator world, float lingerSeconds)
+    {
+        if (!IsSanctuary || IsFinished) return 0;
+
+        float dt = Mathf.Max(0f, deltaSeconds);
+        LifeLeft -= dt;
+        if (LifeLeft <= 0f)
+        {
+            IsFinished = true;
+            return 0;
+        }
+
+        if (world == null) return 0;
+
+        int sheltered = 0;
+        foreach (PlayerState player in world.Players)
+        {
+            if (!player.IsAlive || !world.TryGetPosition(player.Id, out Vector2 playerPosition)) continue;
+            if ((playerPosition - Position).magnitude > SanctuaryRadius) continue;
+
+            player.Status.ApplySanctuary(lingerSeconds);
+            sheltered++;
+        }
+        return sheltered;
+    }
+
+    /// <summary>
+    /// Açığa çıkaran yaratık (casus kuş) yaşadıkça hayattaki herkesi <paramref name="lingerSeconds"/> süreyle açığa çıkarır
+    /// (görünmezlik/kılık işlemez). Her karede çağrılır; yaratık ölünce etki kısa sürede biter. Etkilenen oyuncu sayısı.
+    /// </summary>
+    public int RevealPlayers(IPlayerLocator world, float lingerSeconds)
+    {
+        if (!Reveals || IsFinished || world == null) return 0;
+
+        int revealed = 0;
+        foreach (PlayerState player in world.Players)
+        {
+            if (!player.IsAlive) continue;
+            player.Status.ApplyReveal(lingerSeconds);
+            revealed++;
+        }
+        return revealed;
     }
 
     /// <summary>

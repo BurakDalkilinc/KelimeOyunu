@@ -107,6 +107,8 @@
 | `vehicle` | Yazan araca biner (Motor, Araba): süresi bitene kadar hiç durmaz, WASD yön verir, arena kenarından seker, değdiğini kelimenin hasarı kadar ezer (kalkan korur; aynı kişi bir sürüşte bir kez ezilir; uçanlar ezilmez). `stats.count` araçta "kaç kişiyi ezince durur" demektir (ör. araba 1): sınır dolunca araç durur, sürücü sağ salim iner; 0 = sınırsız. `explosive` ile birlikte binaya/duvara çarpınca patlar: sürücü ölür (kalkan kurtarmaz), 2 birim içindekiler 2 ateş hasarı alıp (tutuşur) savrulur, tahtalar tutuşur. `explosive` etiketi olmayan araç eve/duvara çarpınca yalnızca durur, sürücü iner. Botlar en yakın rakibin üstüne sürer |
 | `boss` | Can barlı dev (Godzilla): en yakına saldırır; herkes Boşluk ile vurup canını eritir, son vuran +1 can (canı tamsa kalkan) alır. Canı kalabalığa göre ölçeklenir: kelimenin canı + (canlı oyuncu − 1) × 3. Canı en az 2 olan botlar da yakındaki (14 birim) boss'a gidip vurur (silahlı ya da canı az bot kaçar); botlar 1,5 sn'de bir, oyuncular 0,5 sn'de bir vurur, böylece son vuruşu oyuncunun yapma şansı kalır |
 | `killable` | Tek vuruşta ölen sürü üyesi (anahtar istilası): değen mermi ya da itiş onu öldürür, ödül yok |
+| `sanctuary` | Sığınak yaratığı (kapibara): ortaya oturur, kımıldamaz, zarar vermez; yarıçapındaki (`stats.radius`, varsayılan 2) oyunculara hiçbir hasar işlemez |
+| `reveal` | Açığa çıkaran yaratık (casus kuşlar): yaşadıkça herkesin görünmezliği/kamuflajı işlemez ve yeri ekranda işaretlenir |
 
 ## Harita ve arazi
 Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her maçta tohumdan üretilir (`terrainSeed` 0 ise rastgele); ağ maçında host üretir, herkese durum gider.
@@ -128,8 +130,13 @@ Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her ma�
 | `shadows` | Meteor yağmuru (çözüm = gölgeleri görmek) |
 | `houses` | Zombi sürüsü |
 | `weapons` | Anahtar istilası (çözüm = yere düşen silahlar) |
+| `furniture` | Yer lav (çözüm = masa/kanepe/sandalye, kişi başı 2) |
 
 **Anahtar istilası (`weapons`):** uyarı (5 sn) başlarken haritaya hayattaki oyuncuların yarısı kadar tabanca düşer (`counter.countRatio`, silah `counter.weapon`); herkese yetmez. Üstüne yürüyen, elinde silah olmayan, uçmayan ve araç sürmeyen oyuncu kapar. Uyarı bitince 16 anahtar kenarlardan girip en yakındakini kovalar (değen 1 can). `killable` etiketli yaratık tek mermiyle ya da itişle ölür (ödül yok). Silahlı botlar önce anahtarlara nişan alır, silahsız botlar en yakın silaha koşar. Tehdit bitince kapılmayan silahlar kaybolur. Sayılar `GameConfig` "Yere düşen silahlar"; kapma ve çarpışma host'ta.
+
+**Yer lav (`furniture`, `fire` + `map_wide`):** 5 sn uyarıda haritaya eşya düşer (kanepe, masa, sandalye; her biri 2 kişilik çözüm alanı, sayı oyuncu sayısıyla ölçeklenir). Uyarı bitince 10 sn boyunca eşyanın üstünde olmayan, uçmayan herkes saniyede 1 ateş hasarı alır (`LavaFloorEffect`, aralık `GameConfig` "Yer lav"). Ekran `fx: "lava"` ile turuncuya döner.
+
+**Kapibara (`sanctuary`) ve Kuşlar gerçek değil (`reveal`):** kapibara 10 sn ortada oturur; yanındakinin hasarı (kalkan harcanmadan) engellenir, botlar ona koşar. Casus kuşlar (6, uçan, `killable`, zararsız) 10 sn herkesi açığa çıkarır; hepsi vurulursa etki biter. Sayılar `GameConfig` "Sığınak yaratığı" / "Açığa çıkarma"; kurallar host'ta.
 
 ## Görsel
 - **Tarz:** 3D piksel. Karakterler ve araçlar katmanlı piksel dilimlerinden (sprite stacking) çizilir ve gittikleri yöne döner (gözler öne bakar, yürürken hafifçe zıplar). Yaratıklar voxel modeldir ve hep kameraya bakar (yalnızca sağa-sola aynalanır), üstten bakan kamerada çarpık görünmesinler diye.

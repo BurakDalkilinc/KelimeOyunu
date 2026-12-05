@@ -16,6 +16,8 @@ public enum StatusFlags
     Weapon = 128,
     Vehicle = 256,
     Burning = 512,
+    Revealed = 1024,
+    Sanctuary = 2048,
 }
 
 /// <summary>Etkiler ile bayraklar arasında çeviri ve bayraklara göre renk. Düz hesap, test edilebilir.</summary>
@@ -36,6 +38,8 @@ public static class StatusFlagsUtil
         if (status.IsStealthed) flags |= StatusFlags.Stealth;
         if (status.IsFlying) flags |= StatusFlags.Flight;
         if (status.IsPulled) flags |= StatusFlags.Pull;
+        if (status.IsRevealed) flags |= StatusFlags.Revealed;
+        if (status.IsSanctuaried) flags |= StatusFlags.Sanctuary;
         return flags;
     }
 
@@ -49,6 +53,7 @@ public static class StatusFlagsUtil
         if ((flags & StatusFlags.Slow) != 0) color = Color.Lerp(color, SlowTint, 0.6f);
         if ((flags & StatusFlags.Shield) != 0) color = Color.Lerp(color, ShieldTint, 0.5f);
         if ((flags & StatusFlags.Flight) != 0) color = Color.Lerp(color, FlightTint, 0.5f);
+        if ((flags & StatusFlags.Sanctuary) != 0) color = Color.Lerp(color, StatusTint.SanctuaryTint, 0.35f);
         if ((flags & StatusFlags.Stealth) != 0) color.a = Mathf.Min(color.a, StatusTint.StealthAlpha);
         return color;
     }

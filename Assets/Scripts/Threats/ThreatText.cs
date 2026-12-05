@@ -15,6 +15,7 @@ public static class ThreatText
             case "tower": return Loc.T("threat.hint_tower");
             case "cave": return Loc.T("threat.hint_cave");
             case "houses": return Loc.T("threat.hint_houses");
+            case "furniture": return Loc.T("threat.hint_furniture");
             case ThreatSpec.ShadowsType: return Loc.T("threat.hint_shadows");
             case ThreatSpec.WeaponsType: return Loc.T("threat.hint_weapons");
             default: return Loc.T("threat.hint_default");
@@ -38,6 +39,7 @@ public static class ThreatText
             case "tower": return Loc.T("zone.tower");
             case "cave": return Loc.T("zone.cave");
             case "houses": return Loc.T("zone.houses");
+            case "furniture": return Loc.T("zone.furniture");
             case ThreatSpec.WeaponsType: return Loc.T("zone.weapons");
             default: return Loc.T("zone.default");
         }
@@ -52,6 +54,7 @@ public static class ThreatText
             case "tower": return new Color(0.35f, 0.65f, 1.00f, 0.30f);
             case "cave": return new Color(0.75f, 0.55f, 0.35f, 0.32f);
             case "houses": return new Color(1.00f, 0.75f, 0.30f, 0.30f);
+            case "furniture": return new Color(0.55f, 0.90f, 1.00f, 0.32f); // Lavın turuncusundan ayrılsın: serin mavi
             case ThreatSpec.WeaponsType: return new Color(1.00f, 0.35f, 0.30f, 0.35f);
             default: return new Color(0.8f, 0.8f, 0.8f, 0.3f);
         }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Bir yaratığı bir kare ilerletir: türüne göre doğru <see cref="CreatureModel"/> adımını seçer
-/// (yumruk uyarır, mıknatıs çeker, tuzak bekler, bulut alanı takip eder, diğerleri kovalar) ve vurulanları fırlatır.
+/// (yumruk uyarır, mıknatıs çeker, kapibara korur, tuzak bekler, bulut alanı takip eder, diğerleri kovalar) ve vurulanları fırlatır.
 /// Tek kişilik sahnede <see cref="CreatureView"/>, ağ maçında host'taki simülasyon bunu çağırır; kural tek yerde kalır.
 /// Düz C# sınıfı, test edilebilir.
 /// </summary>
@@ -23,6 +23,16 @@ public static class CreatureDriver
         if (model.IsProjectile)
         {
             model.TickProjectile(dt, world, config.playerRadius, creatures);
+            return;
+        }
+
+        // Casus kuş yaşadıkça herkesi açığa çıkarır (kendisi kovalamaya/gezinmeye devam eder).
+        if (model.Reveals) model.RevealPlayers(world, config.revealLingerSeconds);
+
+        // Sığınak (kapibara) yerinde oturur; yanındakilere hasar işlemez. Hedefi olmasa da süresi dolana kadar kalır.
+        if (model.IsSanctuary)
+        {
+            model.TickSanctuary(dt, world, config.sanctuaryLingerSeconds);
             return;
         }
 
