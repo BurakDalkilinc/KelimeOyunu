@@ -196,6 +196,7 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         // Araç süren bot en yakın rakibin üstüne sürer (ezmek için); kimse yoksa düz gider.
         VehicleVisual vehicleVisual = VehicleVisual.Attach(gameObject);
         vehicleVisual.SpriteName = State.Status.IsDriving ? SpriteLibrary.NameFor(State.Status.Vehicle) : null;
+        CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite = State.Status.HasWeapon ? SpriteLibrary.NameFor(State.Status.Weapon) : null; // Silah elde
         if (State.Status.IsDriving && Bootstrap != null)
         {
             vehicleVisual.WorldSize = VehicleRules.BodyRadius(State.Status.Vehicle, config) * 2f;
@@ -289,6 +290,8 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         State.Status.Clear();
         var vehicleVisual = GetComponent<VehicleVisual>();
         if (vehicleVisual != null) vehicleVisual.SpriteName = null;
+        var arms = GetComponent<CharacterArmsVisual>();
+        if (arms != null) arms.HeldWeaponSprite = null;
         var burn = GetComponent<BurnVisual>();
         if (burn != null) burn.Burning = false;
         var flight = GetComponent<FlightVisual>();

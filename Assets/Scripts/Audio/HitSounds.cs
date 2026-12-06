@@ -59,12 +59,15 @@ public static class HitSounds
         if (killed) Heavy(service, config, 1f);
     }
 
-    /// <summary>İtiş birine değdi: yalnızca kısa güm.</summary>
+    /// <summary>İtiş birine değdi: yumruk sesi (ses dosyası yoksa kısa güm).</summary>
     public static void Shove(float volume)
     {
         AudioService service = AudioService.Instance;
         if (service == null) return;
         GameConfig config = GameConfigLoader.Get();
+        if (!string.IsNullOrEmpty(config.punchSound)
+            && service.PlayPitched(config.punchSound, volume, config.hitSoundCooldown, Pitch(service, config, 1f)))
+            return;
         Thump(service, config, volume);
     }
 

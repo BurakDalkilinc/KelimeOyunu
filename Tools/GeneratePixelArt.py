@@ -4314,6 +4314,27 @@ def make_char_stack():
 
 
 
+def make_char_fist_stack():
+    """Karakterin yumruğu, yukarıdan (8x8, parmaklar sağa/ileri bakar). Beyaz çizilir: oyunda gövde renginin biraz açığına boyanır.
+    4 dilim: kenar çizgili taban, yumruk, parmak araları (öndeki koyu çizgiler), yuvarlak üst. Gövdeyle aynı piksel boyunda."""
+    out = []
+    c = Canvas(8, 8); c.ellipse(3.5, 3.5, 2.3, 2.0, w); c.outline(); out.append(c)        # 0: taban + kenar
+    c = Canvas(8, 8); c.ellipse(3.5, 3.5, 2.6, 2.3, W); out.append(c)                    # 1: yumruk
+    c = Canvas(8, 8); c.ellipse(3.5, 3.5, 2.6, 2.3, W)                                   # 2: parmak araları (önde)
+    c.set(6, 2, w); c.set(6, 4, w); c.set(5, 3, w); out.append(c)
+    c = Canvas(8, 8); c.ellipse(3.2, 3.5, 1.9, 1.7, W); out.append(c)                    # 3: üst
+    return out
+
+
+def make_char_arm_stack():
+    """Karakterin kısa kolu (dirsek topu), yukarıdan (8x8). Beyaz çizilir: oyunda gövde renginde boyanır. 3 dilim."""
+    out = []
+    c = Canvas(8, 8); c.ellipse(3.5, 3.5, 1.5, 1.5, w); c.outline(); out.append(c)        # 0: taban + kenar
+    c = Canvas(8, 8); c.ellipse(3.5, 3.5, 1.8, 1.8, W); out.append(c)                    # 1: kol
+    c = Canvas(8, 8); c.ellipse(3.5, 3.5, 1.2, 1.2, W); out.append(c)                    # 2: üst
+    return out
+
+
 def make_tank_stack():
     """Yukarıdan tank (namlu sağda): paletler, gövde, dönen kule, uzun namlu. 9 dilim."""
     out = []
@@ -4639,6 +4660,7 @@ def main():
         for frame in range(4):
             fn(frame).save("fx_%s_%d" % (kind, frame))
     stacks = {"araba": make_araba_stack, "motor": make_motor_stack, "char": make_char_stack,
+              "char_fist": make_char_fist_stack, "char_arm": make_char_arm_stack,
               "tank": make_tank_stack, "kamyon": make_kamyon_stack, "bisiklet": make_bisiklet_stack, "kaykay": make_kaykay_stack,
               "otobus": make_otobus_stack, "traktor": make_traktor_stack, "buldozer": make_buldozer_stack, "go_kart": make_go_kart_stack,
               "ambulans": make_ambulans_stack, "tren": make_tren_stack, "limuzin": make_limuzin_stack, "at_arabasi": make_at_arabasi_stack,

@@ -436,10 +436,36 @@ public class GameConfig : ScriptableObject
     [Range(0.1f, 3f)] public float hitHeavyPitch = 1.5f;
     [Tooltip("Ağır katmanın düzeyi.")]
     [Range(0f, 1f)] public float hitHeavyVolume = 0.35f;
-    [Tooltip("İtişte itilen olursa çalan güm sesinin düzeyi.")]
+    [Tooltip("İtişte itilen olursa çalan yumruk sesinin düzeyi.")]
     [Range(0f, 1f)] public float shoveThumpVolume = 0.5f;
     [Tooltip("İtişte itilenin ayağından kalkan tozun boyu.")]
     [Min(0f)] public float shoveDustSize = 0.5f;
+
+    [Header("Kollar ve yumruk (itişin görüntüsü)")]
+    [Tooltip("Yumruk animasyonunun toplam süresi (sn): kurma + vuruş + geri dönüş. İtiş halkası da bu kadar sürer.")]
+    [Min(0.05f)] public float punchSeconds = 0.22f;
+    [Tooltip("Sürenin ne kadarı kurmaya (kol geri çekilir) gider (0-1).")]
+    [Range(0f, 0.8f)] public float punchWindupFraction = 0.25f;
+    [Tooltip("Sürenin ne kadarı vuruşa (yumruk hızla ileri uzanır) gider (0-1); kalanı geri dönüştür.")]
+    [Range(0.05f, 0.8f)] public float punchStrikeFraction = 0.25f;
+    [Tooltip("Vuruşta yumruğun duruş yerinden ne kadar ileri uzandığı (birim).")]
+    [Min(0f)] public float punchReach = 0.5f;
+    [Tooltip("Kurmada yumruğun ne kadar geri çekildiği (birim).")]
+    [Min(0f)] public float punchPullback = 0.14f;
+    [Tooltip("Yürürken kolların öne-arkaya sallanma genişliği (birim).")]
+    [Min(0f)] public float armSwingAmount = 0.07f;
+    [Tooltip("Yumruğun gövde renginden ne kadar açık olduğu (0 = aynı, 1 = beyaz).")]
+    [Range(0f, 1f)] public float fistLighten = 0.35f;
+    [Tooltip("Vuruş anında yumruğun ucunda çıkan \"pat\" yıldızının boyu (0 = yok).")]
+    [Min(0f)] public float punchPatSize = 0.55f;
+    [Tooltip("Yumruğun önündeki itiş halkasının en büyük çapı (birim).")]
+    [Min(0.1f)] public float punchRingSize = 1.1f;
+    [Tooltip("Halkanın merkezi, itişin menzilinin bu oranı kadar önde (yön belli olsun).")]
+    [Range(0f, 1f)] public float punchRingForward = 0.5f;
+    [Tooltip("İtiş birine değince çalan yumruk sesi (yoksa güm sesi çalar).")]
+    public string punchSound = "sfx_punch";
+    [Tooltip("Elde tutulan silah resminin boyu (birim).")]
+    [Min(0.1f)] public float heldWeaponSize = 0.6f;
 
     [Tooltip("Ayarlarda ekran sarsıntısı kapalıyken ekran parlamaları bu kadar yumuşar (0-1).")]
     [Range(0f, 1f)] public float reducedScreenFlashFactor = 0.4f;

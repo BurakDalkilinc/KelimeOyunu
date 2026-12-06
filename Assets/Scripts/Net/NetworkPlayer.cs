@@ -50,6 +50,9 @@ public class NetworkPlayer : NetworkBehaviour
     /// <summary>Kamuflaj kılığının resmi ("" ise kılık yok); her istemci karakteri o resme (çalı) büründürür.</summary>
     readonly NetworkVariable<FixedString32Bytes> disguiseSprite = new NetworkVariable<FixedString32Bytes>(default);
 
+    /// <summary>Elde tutulan silahın resim adı (boş = silah yok); herkeste kolun eline çizilir.</summary>
+    readonly NetworkVariable<FixedString32Bytes> weaponSprite = new NetworkVariable<FixedString32Bytes>(default);
+
     /// <summary>Kılıç/sopa savuruşu: her vuruşta sayaç artar; silahın resmi ve savurma yönü istemcilerde görüntüyü çizer.</summary>
     readonly NetworkVariable<int> swingCount = new NetworkVariable<int>(0);
     readonly NetworkVariable<FixedString32Bytes> swingSprite = new NetworkVariable<FixedString32Bytes>(default);
@@ -320,6 +323,8 @@ public class NetworkPlayer : NetworkBehaviour
         VehicleVisual car = VehicleVisual.Attach(gameObject);
         car.SpriteName = IsGhost ? null : vehicleSprite.Value.ToString();
         car.WorldSize = vehicleSize.Value;
+        string held = weaponSprite.Value.ToString();
+        CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite = IsGhost || string.IsNullOrEmpty(held) ? null : held; // Silah elde
     }
 
     FallAnimation fall;
@@ -431,6 +436,8 @@ public class NetworkPlayer : NetworkBehaviour
             if (Mathf.Abs(charLevel.Value - state.Status.CharLevel) > 0.05f) charLevel.Value = state.Status.CharLevel;
             string carSprite = state.IsAlive && state.Status.IsDriving ? SpriteLibrary.NameFor(state.Status.Vehicle) : string.Empty;
             if (vehicleSprite.Value.ToString() != carSprite) vehicleSprite.Value = new FixedString32Bytes(carSprite);
+            string heldSprite = state.IsAlive && state.Status.HasWeapon ? SpriteLibrary.NameFor(state.Status.Weapon) ?? string.Empty : string.Empty;
+            if (weaponSprite.Value.ToString() != heldSprite) weaponSprite.Value = new FixedString32Bytes(heldSprite);
             if (state.Status.IsDriving) vehicleSize.Value = VehicleRules.BodyRadius(state.Status.Vehicle, config) * 2f;
             if (state.Falling == FallKind.Chasm) flags |= (int)StatusFlags.FallChasm;
             else if (state.Falling == FallKind.Lava) flags |= (int)StatusFlags.FallLava;

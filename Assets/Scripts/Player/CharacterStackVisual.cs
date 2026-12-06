@@ -4,7 +4,8 @@ using UnityEngine;
 /// Karakterin 3D piksel (sprite stacking) görüntüsü: düz resmin yerine katmanlı yuvarlak bir gövde çizer. Gövde yürüdüğü yöne
 /// döner (gözler öne bakar), yürürken hafifçe zıplar. Rengi (oyuncu rengi, kalkan, yanma, görünmezlik, hayalet) her kare düz
 /// resmin renginden alınır; düz resim gizlenir ama yerinde kalır (kan/parçalanma onu kullanır). Araç sürerken, ölü bot gizliyken
-/// ya da katmanlı çizim yoksa gövde çizilmez. Yalnızca görüntüdür; tek kişilik sahnede ve ağda aynı çalışır.
+/// ya da katmanlı çizim yoksa gövde çizilmez. Gövdenin iki kolu ve yumruğu <see cref="CharacterArmsVisual"/>'dadır; itişte
+/// <see cref="Punch"/> gövdeyi vuruş yönüne çevirip yumruk attırır. Yalnızca görüntüdür; tek kişilik sahnede ve ağda aynı çalışır.
 /// </summary>
 public class CharacterStackVisual : MonoBehaviour
 {
@@ -17,6 +18,7 @@ public class CharacterStackVisual : MonoBehaviour
     SpriteStack stack;
     VehicleVisual vehicle;
     DisguiseVisual disguise;
+    CharacterArmsVisual arms;
     Vector3 lastPosition;
     float angle = -90f; // Başta kameraya (aşağı) bakar
     float bobPhase;
@@ -32,6 +34,19 @@ public class CharacterStackVisual : MonoBehaviour
     /// <summary>Katmanlı gövde (vuruş tepkisi rengini ve ölçeğini buna uygular); yoksa null.</summary>
     public SpriteStack Stack => stack;
 
+    /// <summary>Gövdenin baktığı yön (birim vektör).</summary>
+    public Vector2 FacingDirection => new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+
+    /// <summary>
+    /// İtişin görüntüsü: gövde <paramref name="direction"/> yönüne döner (verilmezse baktığı yönde kalır) ve kollardan biri yumruk atar.
+    /// </summary>
+    public void Punch(Vector2? direction)
+    {
+        if (direction.HasValue && direction.Value.sqrMagnitude > 0.0001f)
+            angle = Mathf.Atan2(direction.Value.y, direction.Value.x) * Mathf.Rad2Deg;
+        if (arms != null && stack != null && stack.gameObject.activeInHierarchy) arms.Punch(); // Araçta/gizliyken yumruk yok
+    }
+
     /// <summary>Katmanlı çizim varsa düz resmi gizler (araç görüntüsü de bunu bilir).</summary>
     public bool Active => stack != null;
 
@@ -45,6 +60,8 @@ public class CharacterStackVisual : MonoBehaviour
         if (body == null || slices == null) return;
 
         stack = SpriteStack.Create(transform, "Gövde (katmanlı)", slices, body.sortingOrder, 1.1f, 1f, 0.7f);
+        arms = CharacterArmsVisual.Attach(gameObject);
+        arms.Build(stack); // Kollar gövdenin içinde: onunla döner, zıplar, gizlenir
     }
 
     void LateUpdate()
@@ -84,6 +101,7 @@ public class CharacterStackVisual : MonoBehaviour
         }
         float parentScale = Mathf.Max(0.01f, transform.lossyScale.y);
         stack.transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(bobPhase)) * BobHeight * moving / parentScale, 0f);
+        if (arms != null) arms.Pose(angle, bobPhase, moving, body.color);
     }
 
     void OnDisable()

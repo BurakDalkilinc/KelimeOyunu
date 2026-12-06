@@ -258,6 +258,17 @@ def sfx_hit(rng):
     return buf
 
 
+def sfx_punch(rng):
+    """Yumruk (itiş birine değdi): kısa 'fıs' (savuruş) + tok, boğuk darbe + düşük perdeli göğüs 'gümü'."""
+    buf = silence(0.2)
+    mix_into(buf, noise(0.035, rng, attack=0.012, release=0.02, cutoff=1800, gain=0.25), 0)          # savuruş
+    hit = seconds(0.03)
+    mix_into(buf, noise(0.05, rng, attack=0.001, release=0.045, cutoff=1400, hold=2, gain=0.9), hit)  # tok darbe
+    mix_into(buf, tone(150, 0.14, "sine", attack=0.001, release=0.12, slide_to=48, gain=1.0), hit)   # göğüs gümü
+    mix_into(buf, tone(320, 0.03, "square", duty=0.25, attack=0.001, release=0.025, slide_to=140, gain=0.18), hit)  # tık
+    return buf
+
+
 def sfx_shield(rng):
     buf = silence(0.75)
     for k, note in enumerate([67, 71, 74, 79]):
@@ -470,7 +481,7 @@ def sfx_backrooms(rng):
 EFFECTS = [
     ("sfx_dice_roll", sfx_dice_roll), ("sfx_dice_land", sfx_dice_land), ("sfx_key", sfx_key),
     ("sfx_word_ok", sfx_word_ok), ("sfx_word_bad", sfx_word_bad), ("sfx_spawn", sfx_spawn),
-    ("sfx_explosion", sfx_explosion), ("sfx_hit", sfx_hit), ("sfx_shield", sfx_shield), ("sfx_heal", sfx_heal),
+    ("sfx_explosion", sfx_explosion), ("sfx_hit", sfx_hit), ("sfx_punch", sfx_punch), ("sfx_shield", sfx_shield), ("sfx_heal", sfx_heal),
     ("sfx_seagull", sfx_seagull), ("sfx_bober", sfx_bober), ("sfx_ohio", sfx_ohio), ("sfx_backrooms", sfx_backrooms),
     ("sfx_fire", sfx_fire), ("sfx_water", sfx_water), ("sfx_fly", sfx_fly), ("sfx_siren", sfx_siren),
     ("sfx_eliminated", sfx_eliminated), ("sfx_victory", sfx_victory), ("sfx_defeat", sfx_defeat),

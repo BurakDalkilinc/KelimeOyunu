@@ -1,19 +1,19 @@
 using UnityEngine;
 
 /// <summary>
-/// İtişin görsel izi (oyun mantığı değil, yalnızca görüntü): karakterin çevresinde hızla büyüyüp sönen beyaz bir halka; ayrıca
-/// vuruş hissi: iten bir an donar, önündeki (menzildeki) karakterler beyaz parlayıp ezilir ve donar, ayaklarından toz kalkar,
-/// itilen varsa kısa bir "güm" duyulur; itişte yerel oyuncu varsa kamera itiş yönünde itilir. İtilenler görüntüden tahmin edilir
-/// (ağda istemci kimin itildiğini bilmez); kural <see cref="ShoveRules"/>'tadır.
+/// İtişin görsel izi (oyun mantığı değil, yalnızca görüntü): iten karakter itiş yönüne döner ve yumruk atar
+/// (<see cref="CharacterStackVisual.Punch"/>), yumruğun önünde hızla büyüyüp sönen küçük beyaz bir halka çıkar (yön belli olsun);
+/// ayrıca vuruş hissi: iten bir an donar, önündeki (menzildeki) karakterler beyaz parlayıp ezilir ve donar, ayaklarından toz kalkar,
+/// itilen varsa yumruk sesi duyulur; itişte yerel oyuncu varsa kamera itiş yönünde itilir. İtilenler görüntüden tahmin edilir
+/// (ağda istemci kimin itildiğini bilmez; yönü de bilmez, iten karakterin baktığı yön kullanılır); kural <see cref="ShoveRules"/>'tadır.
 /// </summary>
 public class ShoveEffect : MonoBehaviour
 {
-    const float Seconds = 0.22f;
-
     /// <summary>Bu yakınlıktaki karakter itenin kendisi sayılır (birim).</summary>
     const float SelfDistance = 0.05f;
 
     float age;
+    float seconds;
     float maxScale;
     SpriteRenderer sr;
 
@@ -23,17 +23,45 @@ public class ShoveEffect : MonoBehaviour
     /// </summary>
     public static void Spawn(Vector2 position, float radius, Vector2? facing = null)
     {
+        GameConfig config = GameConfigLoader.Get();
+
+        // İten karakter vuruş yönüne döner ve yumruk atar; yön bilinmiyorsa (ağ) baktığı yön.
+        CharacterStackVisual shoverBody = FindShoverBody(position);
+        Vector2? direction = facing;
+        if (shoverBody != null)
+        {
+            shoverBody.Punch(facing);
+            if (!direction.HasValue || direction.Value.sqrMagnitude < 0.0001f) direction = shoverBody.FacingDirection;
+        }
+
+        Vector2 center = position;
+        if (direction.HasValue && direction.Value.sqrMagnitude > 0.0001f)
+            center += direction.Value.normalized * (radius * config.punchRingForward); // Halka yumruğun önünde
+
         var go = new GameObject("İtiş izi");
-        go.transform.position = new Vector3(position.x, position.y, 0f);
+        go.transform.position = new Vector3(center.x, center.y, 0f);
 
         var effect = go.AddComponent<ShoveEffect>();
-        effect.maxScale = Mathf.Max(0.5f, radius * 2f);
+        effect.seconds = config.punchSeconds;
+        effect.maxScale = Mathf.Max(0.3f, config.punchRingSize);
         effect.sr = go.AddComponent<SpriteRenderer>();
         effect.sr.sprite = SpriteFactory.Circle();
         effect.sr.sortingOrder = 12;
         effect.Apply();
 
         Feel(position, radius, facing);
+    }
+
+    /// <summary>Verilen noktada duran (iten) karakterin katmanlı gövdesi; yoksa null.</summary>
+    static CharacterStackVisual FindShoverBody(Vector2 position)
+    {
+        foreach (HitFeedback each in HitFeedback.All)
+        {
+            if (each == null || !each.IsAlive) continue;
+            if (((Vector2)each.transform.position - position).sqrMagnitude > SelfDistance * SelfDistance) continue;
+            return each.TryGetComponent(out CharacterStackVisual body) ? body : null;
+        }
+        return null;
     }
 
     /// <summary>İtişin vuruş hissi: donma, parlama, toz, ses, kamera itmesi.</summary>
@@ -84,7 +112,7 @@ public class ShoveEffect : MonoBehaviour
     void Update()
     {
         age += Time.deltaTime;
-        if (age >= Seconds)
+        if (age >= seconds)
         {
             Destroy(gameObject);
             return;
@@ -94,8 +122,8 @@ public class ShoveEffect : MonoBehaviour
 
     void Apply()
     {
-        float t = Mathf.Clamp01(age / Seconds);
-        transform.localScale = Vector3.one * Mathf.Lerp(0.6f, maxScale, t);
+        float t = Mathf.Clamp01(age / Mathf.Max(0.01f, seconds));
+        transform.localScale = Vector3.one * Mathf.Lerp(maxScale * 0.3f, maxScale, t);
         sr.color = new Color(1f, 1f, 1f, 0.55f * (1f - t));
     }
 }

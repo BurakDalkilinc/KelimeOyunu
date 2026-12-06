@@ -171,6 +171,8 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         DisguiseVisual.Attach(gameObject).SpriteName = State.IsAlive ? State.Status.StealthDisguise : null; // Kamuflaj: çalı
         VehicleVisual vehicleVisual = VehicleVisual.Attach(gameObject);
         vehicleVisual.SpriteName = State.IsAlive && State.Status.IsDriving ? SpriteLibrary.NameFor(State.Status.Vehicle) : null;
+        CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite =
+            State.IsAlive && State.Status.HasWeapon ? SpriteLibrary.NameFor(State.Status.Weapon) : null; // Silah elde
         if (State.Status.IsDriving) vehicleVisual.WorldSize = VehicleRules.BodyRadius(State.Status.Vehicle, config) * 2f;
 
         // Araç sürerken hiç durmaz; WASD yalnızca yön verir (yazarken de araç gitmeye devam eder).
