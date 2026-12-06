@@ -420,4 +420,78 @@ public class AchievementTests
         Assert.Less(AchievementToast.SlideAmount(2.9f, 3f, 0.5f), 1f);
         Assert.AreEqual(0f, AchievementToast.SlideAmount(3f, 3f, 0.5f));
     }
+
+    // ---- Meme paketi başarımları: tehdide özel, yara almadan sağ çıkma ----
+
+    static WordEntry TaggedThreat(float warning, float duration, params string[] tags) =>
+        new WordEntry { id = "tehdit_" + string.Join("_", tags), display = "Tehdit", scope = WordEntry.ScopeGlobal, tags = tags,
+            stats = new WordStats { warningSeconds = warning, duration = duration } };
+
+    static AchievementDefinition Unharmed(string id, params string[] tags) =>
+        new AchievementDefinition { id = id, name = id, kind = AchievementKind.ThreatsSurvived, tags = tags, unharmed = true, target = 1 };
+
+    [Test]
+    public void ThreatSurvived_WithTags_CountsOnlyThatThreat()
+    {
+        AchievementBook book = Book(Unharmed("cikis", "maze"), Def("siginak", AchievementKind.ThreatsSurvived));
+        book.RecordThreatSurvived(1, TaggedThreat(5f, 15f, "map_wide"), true);
+        Assert.IsFalse(book.IsUnlocked("cikis"), "Başka tehdit sayılmaz");
+        Assert.IsTrue(book.IsUnlocked("siginak"), "Etiketsiz başarım her tehdidi sayar");
+
+        book.RecordThreatSurvived(2, TaggedThreat(5f, 15f, "maze"), false);
+        Assert.IsFalse(book.IsUnlocked("cikis"), "Can kaybedildiyse sayılmaz");
+        book.RecordThreatSurvived(3, TaggedThreat(5f, 15f, "maze"), true);
+        Assert.IsTrue(book.IsUnlocked("cikis"));
+    }
+
+    [Test]
+    public void Tracker_LosingALifeDuringThreat_BreaksUnharmed_ButStillSurvives()
+    {
+        AchievementBook book = Book(Unharmed("lav", "fire", "map_wide"), Def("siginak", AchievementKind.ThreatsSurvived));
+        var tracker = new AchievementMatchTracker(book, 1f);
+        tracker.BeginMatch();
+        tracker.WordPlayed(false, TaggedThreat(5f, 10f, "fire", "map_wide"), 0f, true);
+
+        tracker.Tick(1f, true, true, 3);
+        tracker.Tick(8f, true, true, 2); // Lavda yandı
+        tracker.Tick(17f, true, true, 2);
+        Assert.IsTrue(book.IsUnlocked("siginak"));
+        Assert.IsFalse(book.IsUnlocked("lav"));
+
+        tracker.WordPlayed(false, TaggedThreat(5f, 10f, "fire", "map_wide"), 20f, true);
+        tracker.Tick(21f, true, true, 2);
+        tracker.Tick(37f, true, true, 2); // Bu kez eşyanın üstünde kaldı
+        Assert.IsTrue(book.IsUnlocked("lav"));
+    }
+
+    [Test]
+    public void Tracker_ThreatsStillRunningAtMatchEnd_KeepTheirWord()
+    {
+        AchievementBook book = Book(Unharmed("cikis", "maze"));
+        var tracker = new AchievementMatchTracker(book, 1f);
+        tracker.BeginMatch();
+        tracker.WordPlayed(false, TaggedThreat(5f, 15f, "maze"), 0f, true);
+        tracker.Tick(1f, true, true, 3);
+        tracker.MatchEnded(true, true, 3, 4);
+        Assert.IsTrue(book.IsUnlocked("cikis"));
+    }
+
+    [Test]
+    public void MemePack_AchievementsExist_InRealFile()
+    {
+        AchievementCatalog catalog = AchievementCatalog.FromJson(Resources.Load<TextAsset>("Data/achievements").text);
+        var ids = new List<string>();
+        foreach (AchievementDefinition each in catalog.Achievements) ids.Add(each.id);
+        CollectionAssert.IsSubsetOf(new[] { "lav_ustasi", "ohiodan_selamlar", "cikisi_buldum" }, ids);
+
+        WordDatabase words = WordDatabase.LoadFromResources(50);
+        AchievementBook book = Book(catalog.Achievements.ToArray());
+        book.RecordWord(words.FindById("ohio"), 3f);
+        Assert.IsTrue(book.IsUnlocked("ohiodan_selamlar"));
+        book.RecordThreatSurvived(1, words.FindById("yer_lav"), true);
+        Assert.IsTrue(book.IsUnlocked("lav_ustasi"));
+        Assert.IsFalse(book.IsUnlocked("cikisi_buldum"));
+        book.RecordThreatSurvived(2, words.FindById("backrooms"), true);
+        Assert.IsTrue(book.IsUnlocked("cikisi_buldum"));
+    }
 }

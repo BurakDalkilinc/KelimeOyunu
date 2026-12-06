@@ -56,6 +56,6 @@ sonuçlar host'ta; her yeni etiket/çözüm için EditMode testi; botlar yeni du
 - Botlar en yakın kapıya yol bulmalı (basit ızgara arama).
 
 ## Ortak
-- Başarımlar (isteğe bağlı, `achievements.json`): "Lav Ustası" (yer lavdan sağ çık), "Ohio'dan Selamlar" (Ohio yaz), "Çıkışı Buldum" (Backrooms'tan sağ çık).
+- Başarımlar (`achievements.json`, UYGULANDI 2026-12-06): "Lav Ustası" (yer lavdan sağ çık), "Ohio'dan Selamlar" (Ohio yaz), "Çıkışı Buldum" (Backrooms'tan sağ çık).
 - `lang_*.json` (gen_lang.py): yeni uyarı metinleri. GDD + YOL_HARITASI güncellenir. Defter (koleksiyon) yeni kelimeleri otomatik gösterir.
 - Her partiden sonra: EditMode testleri, commit (Claude imzası YOK), push.

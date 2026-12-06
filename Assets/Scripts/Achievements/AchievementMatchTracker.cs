@@ -8,7 +8,15 @@ public class AchievementMatchTracker
 {
     readonly AchievementBook book;
     readonly float threatGraceSeconds;
-    readonly List<float> pendingThreatEnds = new List<float>();
+    /// <summary>Sürmekte olan, sağ çıkılırsa sayılacak bir küresel tehdit.</summary>
+    class PendingThreat
+    {
+        public float End;
+        public WordEntry Word;
+        public bool Harmed;
+    }
+
+    readonly List<PendingThreat> pendingThreats = new List<PendingThreat>();
 
     float turnStart = -1f;
     bool localWriter;
@@ -37,7 +45,7 @@ public class AchievementMatchTracker
     /// <summary>Yeni maç: maça özel sayaçlar sıfırlanır.</summary>
     public void BeginMatch()
     {
-        pendingThreatEnds.Clear();
+        pendingThreats.Clear();
         turnStart = -1f;
         localWriter = false;
         lastHealth = -1;
@@ -78,7 +86,7 @@ public class AchievementMatchTracker
         {
             float warning = word.stats != null ? word.stats.warningSeconds : 0f;
             float duration = word.stats != null ? word.stats.duration : 0f;
-            pendingThreatEnds.Add(time + warning + duration + threatGraceSeconds);
+            pendingThreats.Add(new PendingThreat { End = time + warning + duration + threatGraceSeconds, Word = word });
         }
     }
 
@@ -87,13 +95,17 @@ public class AchievementMatchTracker
     {
         if (ended || !hasLocal) return;
 
-        if (lastHealth >= 0 && health < lastHealth) lostLife = true;
+        if (lastHealth >= 0 && health < lastHealth)
+        {
+            lostLife = true;
+            foreach (PendingThreat pending in pendingThreats) pending.Harmed = true; // Tehdit sürerken can gitti
+        }
         lastHealth = health;
 
         if (!alive)
         {
             wasGhost = true;
-            pendingThreatEnds.Clear(); // Elenen tehditten sağ çıkmış sayılmaz.
+            pendingThreats.Clear(); // Elenen tehditten sağ çıkmış sayılmaz.
             return;
         }
 
@@ -103,11 +115,12 @@ public class AchievementMatchTracker
             book.RecordRevive();
         }
 
-        for (int i = pendingThreatEnds.Count - 1; i >= 0; i--)
+        for (int i = pendingThreats.Count - 1; i >= 0; i--)
         {
-            if (time < pendingThreatEnds[i]) continue;
-            pendingThreatEnds.RemoveAt(i);
-            Survive();
+            PendingThreat pending = pendingThreats[i];
+            if (time < pending.End) continue;
+            pendingThreats.RemoveAt(i);
+            Survive(pending);
         }
     }
 
@@ -117,16 +130,16 @@ public class AchievementMatchTracker
         if (ended) return;
 
         if (alive)
-            for (int i = pendingThreatEnds.Count; i > 0; i--) Survive();
-        pendingThreatEnds.Clear();
+            foreach (PendingThreat pending in pendingThreats) Survive(pending);
+        pendingThreats.Clear();
 
         ended = true;
         book.RecordMatchEnd(new MatchOutcome { Won = won, FinalHealth = finalHealth, LostLife = lostLife, PlayerCount = playerCount });
     }
 
-    void Survive()
+    void Survive(PendingThreat pending)
     {
         threatsSurvived++;
-        book.RecordThreatSurvived(threatsSurvived);
+        book.RecordThreatSurvived(threatsSurvived, pending.Word, !pending.Harmed);
     }
 }

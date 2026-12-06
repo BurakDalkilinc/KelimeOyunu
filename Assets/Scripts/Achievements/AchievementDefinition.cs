@@ -24,7 +24,10 @@ public class AchievementDefinition
     /// <summary>Açılması için gereken sayı (en az 1).</summary>
     public int target = 1;
 
-    /// <summary><see cref="AchievementKind.WordsWritten"/>: kelimede bu etiketlerin hepsi olmalı (boşsa her kelime).</summary>
+    /// <summary>
+    /// <see cref="AchievementKind.WordsWritten"/>: yazılan kelimede, <see cref="AchievementKind.ThreatsSurvived"/>: sağ çıkılan
+    /// tehdidin kelimesinde bu etiketlerin hepsi olmalı (boşsa her kelime).
+    /// </summary>
     public string[] tags;
 
     /// <summary><see cref="AchievementKind.WordsWritten"/>: 0'dan büyükse kelime en fazla bu kadar saniyede yazılmış olmalı.</summary>
@@ -41,6 +44,9 @@ public class AchievementDefinition
 
     /// <summary><see cref="AchievementKind.ThreatsSurvived"/>: toplam değil, tek maçtaki en yüksek sayı.</summary>
     public bool perMatch;
+
+    /// <summary><see cref="AchievementKind.ThreatsSurvived"/>: tehdit sürerken hiç can kaybedilmemiş olmalı (lavda yanmadan, kapıyı bularak).</summary>
+    public bool unharmed;
 
     /// <summary>Verilen dildeki ad: İngilizce'de <see cref="nameEn"/>, yoksa Türkçe ad, o da yoksa id.</summary>
     public string DisplayName(string language)

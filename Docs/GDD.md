@@ -222,9 +222,11 @@ Oyuncunun maçlarda karşılaştığı kelimeleri topladığı kişisel defter. 
 ## Başarımlar
 Oyun içinde tutulur (Steam'e şimdilik bağlı değil; `IAchievementSink` ile sonradan bağlanır). Tanımlar `Resources/Data/achievements.json`, kayıt `persistentDataPath/achievements.json`.
 
-**Türler** (`kind`): `words_written` (yazdığın kelime; isteğe bağlı `tags` hepsi olmalı, `maxSeconds` yazma süresi sınırı), `matches_played` (`minPlayers`), `wins` (`maxHealth` maç sonu can sınırı, `flawless` hiç can kaybetmeden), `threats_survived` (`perMatch` tek maçtaki en yüksek), `revived`, `collection_discovered` (defterdeki keşif sayısı). `target` gereken sayı, `hidden` açılana kadar "???".
+**Türler** (`kind`): `words_written` (yazdığın kelime; isteğe bağlı `tags` hepsi olmalı, `maxSeconds` yazma süresi sınırı), `matches_played` (`minPlayers`), `wins` (`maxHealth` maç sonu can sınırı, `flawless` hiç can kaybetmeden), `threats_survived` (`perMatch` tek maçtaki en yüksek, `tags` tehdidin kelimesinde olmalı, `unharmed` tehdit sürerken hiç can kaybedilmemeli), `revived`, `collection_discovered` (defterdeki keşif sayısı). `target` gereken sayı, `hidden` açılana kadar "???".
 
 **Sayma kuralları:** yalnızca bu bilgisayardaki oyuncunun yaptıkları sayılır. Yazma süresi zar animasyonundan sonra, yazma aşaması başlayınca başlar. Küresel tehditten sağ çıkmak: tehdidin uyarısı + süresi + 1 sn pay bittiğinde hayatta olmak (arada elenen, sonra canlansa da sayılmaz; maç tehdit sürerken biterse hayatta olan sayılır). Can kaybı iyileşmeyle silinmez.
+
+**Meme paketi başarımları:** "Lav Ustası" (yer lavdan hiç yanmadan sağ çık: `fire` + `map_wide`, `unharmed`), "Ohio'dan Selamlar" (Ohio yaz: `shuffle`), "Çıkışı Buldum" (Backrooms'tan hiç can kaybetmeden çık: `maze`, `unharmed`).
 
 ## Ağ mimarisi (Aşama 3 kararı)
 - **Kütüphane:** Netcode for GameObjects (Unity'nin resmi çözümü). Bağlantı katmanı (transport) önce Unity Transport ile yerel ağda denenir; Steam lobisi/daveti en sona kalır (Steamworks entegrasyonu, test için App ID 480).

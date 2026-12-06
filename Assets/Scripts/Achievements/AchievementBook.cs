@@ -125,13 +125,18 @@ public class AchievementBook
         return unlocked;
     }
 
-    /// <summary>Yerel oyuncu küresel bir tehditten sağ çıktı; <paramref name="survivedThisMatch"/> bu maçta bununla birlikte kaçıncı.</summary>
-    public List<AchievementDefinition> RecordThreatSurvived(int survivedThisMatch)
+    /// <summary>
+    /// Yerel oyuncu küresel bir tehditten sağ çıktı; <paramref name="survivedThisMatch"/> bu maçta bununla birlikte kaçıncı.
+    /// <paramref name="threat"/> tehdidin kelimesi (etiket şartı için), <paramref name="unharmed"/> tehdit sürerken can kaybedilmedi mi.
+    /// </summary>
+    public List<AchievementDefinition> RecordThreatSurvived(int survivedThisMatch, WordEntry threat = null, bool unharmed = false)
     {
         var unlocked = new List<AchievementDefinition>();
         foreach (AchievementDefinition each in definitions)
         {
             if (each.kind != AchievementKind.ThreatsSurvived) continue;
+            if (!each.MatchesTags(threat)) continue;         // "Lav Ustası" yalnızca yer lavda
+            if (each.unharmed && !unharmed) continue;        // Hiç yanmadan / kapıyı bularak
             if (each.perMatch) Raise(each, survivedThisMatch, unlocked);
             else Add(each, 1, unlocked);
         }
