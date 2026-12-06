@@ -1,3 +1,5 @@
+using UnityEngine;
+
 /// <summary>
 /// Bir global tehdidin etkilerine verilen bilgi: ayarlar, arena, oyuncular, çözüm alanları ve rastgelelik.
 /// Her tehdit kendi bağlamını ve kendi çözüm alanlarını taşır.
@@ -22,6 +24,12 @@ public class ThreatContext
 
     /// <summary>Kelime kimliğinden kelimeyi bulur (yere düşecek silahın kelimesi için). Yoksa null; silah düşmez.</summary>
     public System.Func<string, WordEntry> FindWord { get; }
+
+    /// <summary>Haritanın duvarları (labirent buraya duvar koyar). Yoksa null; duvarlar yalnızca etkide kalır.</summary>
+    public WallField Walls { get; set; }
+
+    /// <summary>Nokta engelli mi (ev, lav, uçurum)? Yoksa null.</summary>
+    public System.Func<Vector2, bool> IsBlockedPoint { get; set; }
 
     public ThreatContext(WordEntry word, PlayerState writer, GameConfig config, ArenaBounds arena,
                          IPlayerLocator world, System.Random random, SafeZoneField zones, ICreatureSink creatures = null,

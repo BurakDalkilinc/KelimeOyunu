@@ -20,6 +20,9 @@ public class ThreatAtmosphere : MonoBehaviour
     float spawnBudgetSecond;
     float intensity;       // 0..1 uyarının ilerleyişi (parçacık yoğunluğu)
     float lastReport = -1f;
+    float dim;             // Işık titremesinde anlık kararma (0..1)
+    const float FlickerDim = 0.55f;      // Kararma ne kadar koyu
+    const float FlickerRecover = 7f;     // Kararmanın sönme hızı (1/sn)
 
     /// <summary>Ana kameradaki atmosfer bileşeni (yoksa kurar).</summary>
     public static ThreatAtmosphere Instance
@@ -79,10 +82,16 @@ public class ThreatAtmosphere : MonoBehaviour
 
         flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 1.2f);
 
+        // Floresan titremesi (backrooms): rastgele anlarda ekran bir an kararır.
+        if (reported && preset != null && preset.FlickersPerSecond > 0f && Random.value < preset.FlickersPerSecond * Time.deltaTime)
+            dim = FlickerDim * Random.Range(0.6f, 1f);
+        dim = Mathf.MoveTowards(dim, 0f, FlickerRecover * Time.deltaTime);
+
         // Ton + parlama birlikte; parlama baskın.
         Color c = preset != null ? preset.Tint : Color.white;
         c = Color.Lerp(c, flashColor, flash);
-        c.a = Mathf.Clamp01(Mathf.Max(tint, flash));
+        c = Color.Lerp(c, Color.black, dim / Mathf.Max(0.01f, Mathf.Max(tint, flash) + dim));
+        c.a = Mathf.Clamp01(Mathf.Max(tint, flash) + dim);
         overlay.color = c;
         overlay.enabled = c.a > 0.003f;
 

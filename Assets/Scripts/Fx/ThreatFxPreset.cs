@@ -17,6 +17,7 @@ public sealed class ThreatFxPreset
     public ParticleKind SecondParticles = ParticleKind.None;
     public Color ParticleColor = Color.white;
     public float ParticlesPerSecond = 20f;   // Uyarının sonunda saniyedeki parçacık sayısı
+    public float FlickersPerSecond = 0f;     // Işık titremesi: saniyede kaç kez ekran bir anlık kararır (0 = yok)
 
     static readonly ThreatFxPreset Nuke = new ThreatFxPreset
     {
@@ -79,6 +80,13 @@ public sealed class ThreatFxPreset
         Particles = ParticleKind.Fog, ParticleColor = new Color(0.35f, 1f, 0.45f, 0.18f), ParticlesPerSecond = 4f,
     };
 
+    static readonly ThreatFxPreset Backrooms = new ThreatFxPreset
+    {
+        Name = "backrooms", Tint = new Color(0.95f, 0.85f, 0.35f), MaxTint = 0.3f, Flash = new Color(1f, 0.95f, 0.6f), AfterglowSeconds = 1.5f,
+        Particles = ParticleKind.Dust, ParticleColor = new Color(0.9f, 0.85f, 0.55f, 0.35f), ParticlesPerSecond = 6f,
+        FlickersPerSecond = 1.6f,
+    };
+
     public static ThreatFxPreset For(string name)
     {
         switch (name)
@@ -93,6 +101,7 @@ public sealed class ThreatFxPreset
             case "war": return War;
             case "dust": return Dust;
             case "ohio": return Ohio;
+            case "backrooms": return Backrooms;
             default: return null;
         }
     }

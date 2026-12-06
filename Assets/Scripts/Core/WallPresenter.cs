@@ -49,7 +49,7 @@ public class WallPresenter : MonoBehaviour
     /// <summary>Duvarın karo resmini koyar: kütük duvarda "wall_log", yoksa tuğla "wall"; resim yoksa düz kare.</summary>
     public static void ApplySprite(GameObject go, SpriteRenderer sr, string style, float length, float thickness)
     {
-        Sprite tile = style == BuilderRules.LogStyle ? SpriteLibrary.Get("wall_log") : null;
+        Sprite tile = string.IsNullOrEmpty(style) ? null : SpriteLibrary.Get("wall_" + style); // "wall_log", "wall_backrooms"
         if (tile == null) tile = SpriteLibrary.Get("wall");
         if (tile != null)
         {
@@ -67,7 +67,7 @@ public class WallPresenter : MonoBehaviour
     /// <summary>Kütük duvar kendi renginde (beyaz = resmin rengi), tuğla duvar sahnenin duvar renginde.</summary>
     public static Color ColorFor(string style, Color brickColor)
     {
-        return style == BuilderRules.LogStyle && SpriteLibrary.Get("wall_log") != null ? Color.white : brickColor;
+        return !string.IsNullOrEmpty(style) && SpriteLibrary.Get("wall_" + style) != null ? Color.white : brickColor;
     }
 
     /// <summary>Katmanlı (3D piksel) duvar yüksekliği (dilim = 1 piksel).</summary>

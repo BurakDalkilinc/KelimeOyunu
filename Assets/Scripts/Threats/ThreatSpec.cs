@@ -12,6 +12,15 @@ public static class ThreatSpec
     /// <summary>"weapons" (yere düşen silahlar) çözümü: haritaya sığınak yerine silah düşer, oyuncular kapıp sürüyü vurur.</summary>
     public const string WeaponsType = "weapons";
 
+    /// <summary>"exits" (labirentin çıkış kapıları) çözümü: kapılar uyarıda değil, labirent kurulunca çıkar.</summary>
+    public const string ExitsType = "exits";
+
+    /// <summary>Çözüm alanları tehdit başlarken değil, etkiyle (labirentle) birlikte mi çıkar?</summary>
+    public static bool ZonesComeWithEffect(WordEntry word)
+    {
+        return word != null && word.HasCounter && word.counter.type == ExitsType;
+    }
+
     /// <summary>Haritada çözüm alanı (içindekini koruyan daire) çıkaran bir counter mı?</summary>
     public static bool HasZones(WordEntry word)
     {

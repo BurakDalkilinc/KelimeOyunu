@@ -43,6 +43,12 @@ public class WallSegment
         return true;
     }
 
+    /// <summary>Duvarı hemen kaldırır (labirent bitti).</summary>
+    public void Collapse()
+    {
+        LifeLeft = 0f;
+    }
+
     /// <summary>Noktanın duvarın dikdörtgenine uzaklığı (içindeyse 0) ve dikdörtgenin ona en yakın noktası.</summary>
     public float DistanceTo(Vector2 point, out Vector2 closest)
     {

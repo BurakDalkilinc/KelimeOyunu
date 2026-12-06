@@ -22,6 +22,10 @@ public static class RefugeFinder
     /// </summary>
     public static bool TryGetRefuge(IReadOnlyList<GlobalThreat> threats, PlayerState player, Vector2 position, out Vector2 point)
     {
+        // Labirent sürerken düz koşulmaz: en az adımlı kapıya giden yoldaki sıradaki noktaya gidilir.
+        IPathHint hint = FindPathHint(threats);
+        if (hint != null && TryGetRouteToZone(threats, hint, player, position, out point)) return true;
+
         point = Vector2.zero;
         float bestDistance = float.MaxValue;
         bool found = false;
@@ -64,6 +68,47 @@ public static class RefugeFinder
                 found = true;
             }
         }
+        return found;
+    }
+
+    static IPathHint FindPathHint(IReadOnlyList<GlobalThreat> threats)
+    {
+        foreach (GlobalThreat threat in threats)
+        {
+            IPathHint hint = threat.PathHint;
+            if (hint != null) return hint;
+        }
+        return null;
+    }
+
+    /// <summary>Labirentte: içinde olduğu kapıda kalır; yoksa en az adımla ulaşılan boş kapının yolundaki sıradaki nokta.</summary>
+    static bool TryGetRouteToZone(IReadOnlyList<GlobalThreat> threats, IPathHint hint, PlayerState player, Vector2 position, out Vector2 point)
+    {
+        point = Vector2.zero;
+        int bestSteps = int.MaxValue;
+        float bestDistance = float.MaxValue;
+        bool found = false;
+
+        foreach (GlobalThreat threat in threats)
+            foreach (SafeZone zone in threat.Zones.Zones)
+            {
+                if (zone.IsOccupant(player.Id))
+                {
+                    point = zone.Position;
+                    return true;
+                }
+                if (zone.Free <= 0) continue;
+                if (!hint.TryGetWaypoint(position, zone.Position, out Vector2 waypoint, out int steps)) continue;
+
+                float distance = (zone.Position - position).magnitude;
+                if (steps < bestSteps || (steps == bestSteps && distance < bestDistance))
+                {
+                    bestSteps = steps;
+                    bestDistance = distance;
+                    point = waypoint;
+                    found = true;
+                }
+            }
         return found;
     }
 

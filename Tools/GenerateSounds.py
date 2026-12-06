@@ -448,11 +448,30 @@ def sfx_ohio(rng):
     return buf
 
 
+def sfx_backrooms(rng):
+    # Backrooms: floresan lamba ugultusu (120 Hz vizilti + harmonikleri), arada lambanin citirdayip sonup yanmasi
+    n = seconds(2.2)
+    buf = [0.0] * n
+    phase = 0.0
+    lp = Lowpass(1800)
+    for i in range(n):
+        phase += 120.0 / SAMPLE_RATE
+        v = 0.55 * osc("saw", phase) + 0.3 * osc("square", phase * 2, 0.5) + 0.15 * osc("sine", phase * 3)
+        buf[i] = lp(v) * envelope(i, n, seconds(0.25), seconds(0.5)) * 0.5
+    for start, length in ((0.7, 0.12), (0.86, 0.05), (1.5, 0.18)):   # lamba kesilir: ugultu duser, citirti
+        a, b = seconds(start), seconds(start + length)
+        for i in range(a, min(b, n)):
+            buf[i] *= 0.15
+        mix_into(buf, noise(0.03, rng, release=0.02, cutoff=4000), a, 0.35)
+        mix_into(buf, noise(0.03, rng, release=0.02, cutoff=4000), b, 0.3)
+    return buf
+
+
 EFFECTS = [
     ("sfx_dice_roll", sfx_dice_roll), ("sfx_dice_land", sfx_dice_land), ("sfx_key", sfx_key),
     ("sfx_word_ok", sfx_word_ok), ("sfx_word_bad", sfx_word_bad), ("sfx_spawn", sfx_spawn),
     ("sfx_explosion", sfx_explosion), ("sfx_hit", sfx_hit), ("sfx_shield", sfx_shield), ("sfx_heal", sfx_heal),
-    ("sfx_seagull", sfx_seagull), ("sfx_bober", sfx_bober), ("sfx_ohio", sfx_ohio),
+    ("sfx_seagull", sfx_seagull), ("sfx_bober", sfx_bober), ("sfx_ohio", sfx_ohio), ("sfx_backrooms", sfx_backrooms),
     ("sfx_fire", sfx_fire), ("sfx_water", sfx_water), ("sfx_fly", sfx_fly), ("sfx_siren", sfx_siren),
     ("sfx_eliminated", sfx_eliminated), ("sfx_victory", sfx_victory), ("sfx_defeat", sfx_defeat),
     ("sfx_ui_click", sfx_ui_click), ("sfx_book_page", sfx_book_page),

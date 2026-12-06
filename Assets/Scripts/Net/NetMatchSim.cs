@@ -155,7 +155,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     void BeginThreat(PlayerState writer, WordEntry word)
     {
         var threat = new GlobalThreat(word, writer, config, arena, this, new Random(random.Next()), this,
-                                      Terrain != null ? (Func<Vector2, bool>)Terrain.IsBlocked : null, FindWord);
+                                      Terrain != null ? (Func<Vector2, bool>)Terrain.IsBlocked : null, FindWord, Walls); // Labirent duvarları
         // Ekran parlaması yalnızca çözüm alanı olan (sığınılan) tehditlerde; meteor yağmuru yavaş yavaş başlar.
         if (ThreatSpec.HasZones(word) || ThreatSpec.HasWeaponDrops(word)) threat.Impacted += () => impactCount++;
         threats.Add(threat);

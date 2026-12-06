@@ -46,7 +46,7 @@ sonuçlar host'ta; her yeni etiket/çözüm için EditMode testi; botlar yeni du
   Havuz: `scope: "global"` olmayan, `category: "creature"` kelimeler (etiketlere göre seçilir, kelimeye özel kod yok).
 - Yaratık yoksa 4 rastgele yaratık doğar. Yeni etiket `shuffle`. Ekran hafif mor-yeşil titrer (`fx`).
 
-## Parti 3 — en büyük iş (üçüncü yeni sohbet)
+## Parti 3 — en büyük iş (üçüncü yeni sohbet) — UYGULANDI (2026-12-06)
 
 ### 7. Backrooms (`backrooms`) — küresel
 - Eş anlamlılar: "backrooms", "arka odalar", "sarı odalar", "level 0".

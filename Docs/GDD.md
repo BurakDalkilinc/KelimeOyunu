@@ -111,6 +111,7 @@
 | `reveal` | Açığa çıkaran yaratık (casus kuşlar): yaşadıkça herkesin görünmezliği/kamuflajı işlemez ve yeri ekranda işaretlenir |
 | `thief` | Hırsız (simitçi martı): zarar vermez; elinde araç, silah ya da kalkan olan en yakın oyuncuya dalar, değince eşyayı (bu sırayla) kapıp 2,5 sn'de kaçar. Vurulursa (`killable`) kaptığı yere düşer, üstüne basan alır (kalan mermi/süre korunur) |
 | `builder` | Kurucu (bober): zarar vermez; hedefine 3,5 birim yaklaşınca 3 sn'de bir hedefin önüne ona dik 2 birimlik kütük duvar diker. Duvar 15 sn kalır, iki itişle kırılır |
+| `maze` | Labirent (backrooms, küresel): uyarı bitince arena sarı duvarlı labirente döner (düzen sunucuda rastgele, duvarlar ağda senkron); labirentin içinde çıkış kapıları (`exits`) çıkar. Süre bitince kapıda olmayan can kaybeder, duvarlar kalkar |
 | `shuffle` | Karıştırıcı (ohio): ortada durur; ömrü boyunca 3 sn'de bir haritadaki bütün yaratıkları havuzdan rastgele başka yaratık kılığına sokar (görünüş + hız), bitince eski hâllerine döndürür. Havuz: global olmayan, kendi hızıyla koşan saldırı kelimeleri. Haritada yaratık yoksa 4 rastgele yaratık doğar. Ekran mor-yeşil titrer |
 
 ## Harita ve arazi
@@ -142,6 +143,8 @@ Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her ma�
 **Kapibara (`sanctuary`) ve Kuşlar gerçek değil (`reveal`):** kapibara 10 sn ortada oturur; yanındakinin hasarı (kalkan harcanmadan) engellenir, botlar ona koşar. Casus kuşlar (6, uçan, `killable`, zararsız) 10 sn herkesi açığa çıkarır; hepsi vurulursa etki biter. Sayılar `GameConfig` "Sığınak yaratığı" / "Açığa çıkarma"; kurallar host'ta.
 
 **Simitçi martı (`thief`), Bober (`builder`), Ohio (`shuffle`):** 5 martı eşyası olana dalar ve kapar; vurulan martının eşyası yere düşer ("bulan alır"), botlar yakındaki (8 birim) düşen eşyaya koşar. 3 bober 12 sn boyunca oyuncuların önüne kütük duvar diker (ağda duvar görünüşü `Style` ile gider); duvar Boşluk itişiyle iki darbede kırılır. Ohio 10 sn boyunca yaratıkları rastgele başka yaratıklara çevirir; davranış asıl kelimeden gelir, yalnızca görünüş ve hız değişir. Sayılar `GameConfig` "Hırsız" / "Kurucu" / "Karıştırıcı"; kurallar host'ta.
+
+**Backrooms (`maze`, `exits` çözümü):** 5 sn uyarıda ışıklar titrer (ekran sarı, floresan uğultusu). Sonra harita 15 sn boyunca ~3,4 birimlik hücrelerden kazılmış bir labirente döner (her hücreye yol var, iç duvarların %12'si ayrıca açık). Labirentte 3 çıkış kapısı belirir: oyunculardan uzak, tercihen çıkmaz hücrelerde, yan yana değil; kapasite oyuncuların %60'ı kadar (20 oyuncuda kapı başı 4, herkese yetmez). Kapılar uyarıda görünmez, labirentle birlikte çıkar. Süre bitince kapıda olmayan 1 can kaybeder. Botlar labirentte ızgara aramasıyla (genişlik öncelikli) en az adımlı boş kapıya yürür. Sayılar `GameConfig` "Labirent".
 
 ## Görsel
 - **Tarz:** 3D piksel. Karakterler ve araçlar katmanlı piksel dilimlerinden (sprite stacking) çizilir ve gittikleri yöne döner (gözler öne bakar, yürürken hafifçe zıplar). Yaratıklar voxel modeldir ve hep kameraya bakar (yalnızca sağa-sola aynalanır), üstten bakan kamerada çarpık görünmesinler diye.

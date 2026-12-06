@@ -126,6 +126,7 @@ ROWS = [
     ("threat.hint_shadows", "Gölgelere dikkat!", "Watch the shadows!"),
     ("threat.hint_weapons", "Silah kap, sürüyü vur!", "Grab a gun, shoot the swarm!"),
     ("threat.hint_furniture", "Eşyanın üstüne çık!", "Get on the furniture!"),
+    ("threat.hint_exits", "Çıkış kapısını bul!", "Find an exit door!"),
     ("threat.hint_default", "Kaç!", "Run!"),
     ("threat.alarm", "{0}! {1} ({2} sn)", "{0}! {1} ({2} s)"),
     ("threat.alarm_no_time", "{0}! {1}", "{0}! {1}"),
@@ -136,6 +137,7 @@ ROWS = [
     ("zone.weapons", "Silah", "Gun"),
     ("zone.furniture", "Eşya", "Furniture"),
     ("zone.shield", "Kalkan", "Shield"),
+    ("zone.exits", "Çıkış", "Exit"),
     ("zone.default", "Alan", "Zone"),
     ("zone.label", "{0} {1}/{2}", "{0} {1}/{2}"),
 

@@ -40,6 +40,17 @@ public class GlobalThreat
     /// <summary>Etkilerin hepsi işini bitirdi mi? (Toparlanma süresi ayrıdır.)</summary>
     public bool EffectsFinished => effectsFinished;
 
+    /// <summary>Botlara yol gösteren etki (labirent sürerken); yoksa null.</summary>
+    public IPathHint PathHint
+    {
+        get
+        {
+            foreach (IThreatEffect effect in effects)
+                if (effect is IPathHint hint && hint.IsGuiding) return hint;
+            return null;
+        }
+    }
+
     /// <summary>Tehdidin etkileri (ekranda çizilecek olanlar için).</summary>
     public IReadOnlyList<IThreatEffect> Effects => effects;
 
@@ -51,7 +62,8 @@ public class GlobalThreat
 
     public GlobalThreat(WordEntry word, PlayerState writer, GameConfig config, ArenaBounds arena,
                         IPlayerLocator world, System.Random random, ICreatureSink creatures = null,
-                        System.Func<Vector2, bool> isBlockedPoint = null, System.Func<string, WordEntry> findWord = null)
+                        System.Func<Vector2, bool> isBlockedPoint = null, System.Func<string, WordEntry> findWord = null,
+                        WallField walls = null)
     {
         this.isBlockedPoint = isBlockedPoint;
         if (word == null) throw new ArgumentNullException(nameof(word));
@@ -61,7 +73,11 @@ public class GlobalThreat
         if (random == null) throw new ArgumentNullException(nameof(random));
 
         var zones = new SafeZoneField();
-        context = new ThreatContext(word, writer, config, arena, world, random, zones, creatures, findWord);
+        context = new ThreatContext(word, writer, config, arena, world, random, zones, creatures, findWord)
+        {
+            Walls = walls,
+            IsBlockedPoint = isBlockedPoint,
+        };
         effects = TagRegistry.CreateThreatEffects(word);
 
         PlaceZones();
@@ -80,6 +96,7 @@ public class GlobalThreat
         GameConfig config = context.Config;
         int alive = context.World.Players.Count(p => p.IsAlive);
 
+        if (ThreatSpec.ZonesComeWithEffect(Word)) return; // Çıkış kapıları labirentle birlikte çıkar
         int count = ThreatSpec.GetZoneCount(Word, alive, config);
         if (count == 0) return;
 

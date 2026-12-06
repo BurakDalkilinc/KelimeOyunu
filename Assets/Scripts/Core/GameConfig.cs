@@ -688,6 +688,22 @@ public class GameConfig : ScriptableObject
     [Tooltip("Dönüşen yaratığın hızı kendi hızının en çok bu katı olur.")]
     [Range(1f, 3f)] public float shuffleSpeedScaleMax = 1.6f;
 
+    [Header("Labirent (\"maze\": backrooms)")]
+    [Tooltip("Labirent süresi (kelimede stats.duration yoksa); bitince kapıda olmayan hasar alır.")]
+    [Min(1f)] public float mazeDefaultSeconds = 15f;
+    [Tooltip("Labirent hücresinin yaklaşık boyu (birim); arena buna göre hücrelere bölünür.")]
+    [Min(2f)] public float mazeCellSize = 3.4f;
+    [Tooltip("Kazılan labirentte ayrıca açılan iç duvar oranı (0 = tek yol, 1 = duvar yok).")]
+    [Range(0f, 1f)] public float mazeExtraOpenings = 0.12f;
+    [Tooltip("Labirent duvarının kalınlığı.")]
+    [Min(0.1f)] public float mazeWallThickness = 0.4f;
+    [Tooltip("Duvarların ömrüne eklenen yedek süre (etki bitince zaten kaldırılır).")]
+    [Min(0f)] public float mazeWallSpareSeconds = 1f;
+    [Tooltip("Kapı yeri seçilirken çıkmaz hücreye eklenen puan (oyunculara uzaklık birimiyle).")]
+    [Min(0f)] public float mazeDeadEndBonus = 3f;
+    [Tooltip("Kapı yeri seçimindeki rastgelelik (birim).")]
+    [Min(0f)] public float mazeExitJitter = 4f;
+
     [Header("Çözüm alanları (sığınak, kule, mağara, ev)")]
     [Tooltip("Çözüm alanı sayısı (kule, mağara, ev) kelimedeki sayı bu oyuncu sayısı için ayarlıdır; hayattaki oyuncu sayısıyla orantılı büyür/küçülür.")]
     [Min(1)] public int zoneReferencePlayers = 8;

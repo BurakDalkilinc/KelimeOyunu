@@ -65,7 +65,8 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
         BindHouseProtection();
         var threat = new GlobalThreat(word, writer, config, arena, bootstrap, new System.Random(random.Next()), spawner,
                                        bootstrap.Terrain != null ? (System.Func<Vector2, bool>)bootstrap.Terrain.IsBlocked : null,
-                                       runner.Words != null ? (System.Func<string, WordEntry>)runner.Words.FindById : null);
+                                       runner.Words != null ? (System.Func<string, WordEntry>)runner.Words.FindById : null,
+                                       bootstrap.Walls); // Labirent duvarları
         threat.Zones.Added += CreateZoneView;
         threat.Zones.Removed += DestroyZoneView;
         threat.Weapons.Removed += DestroyDropView;

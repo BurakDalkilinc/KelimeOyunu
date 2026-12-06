@@ -729,6 +729,39 @@ def make_wall_log():
     return c
 
 
+def make_wall_backrooms():
+    """Backrooms duvarı (karo): soluk sarı, ince dikey çizgili duvar kağıdı; altta kirli süpürgelik, üstte nem lekesi."""
+    c = Canvas()
+    paper, stripe, stain = (226, 208, 128), (204, 186, 104), (190, 170, 96)
+    base, base_dk = (150, 128, 70), (112, 94, 50)
+    for yy in range(16):
+        for xx in range(16):
+            c.px[yy][xx] = stripe if xx % 4 == 1 else paper
+    for xx, yy in ((5, 3), (6, 3), (6, 4), (12, 7), (13, 7), (2, 9)):   # nem lekeleri
+        c.px[yy][xx] = stain
+    for xx in range(16):
+        c.px[13][xx] = base
+        c.px[14][xx] = base
+        c.px[15][xx] = base_dk
+    return c
+
+
+def make_exits():
+    """Çıkış kapısı (yukarıdan simge): koyu kapı aralığı, üstünde yeşil yanan "çıkış" levhası ve koşan adam işareti."""
+    c = Canvas()
+    frame, door, glow, glow_dk = (120, 104, 60), (44, 40, 34), (80, 230, 110), (40, 150, 70)
+    c.rect(3, 4, 12, 15, frame)          # kapı kasası
+    c.rect(4, 5, 11, 15, door)           # açık kapıdan karanlık
+    c.rect(2, 0, 13, 3, glow_dk)         # levha
+    c.rect(3, 1, 12, 2, glow)
+    c.set(5, 1, W); c.set(6, 2, W)       # koşan adam (basit)
+    c.set(7, 1, W); c.set(8, 2, W)
+    c.rect(10, 1, 11, 2, W)              # ok
+    c.set(9, 9, glow)                    # kapı kolu ışığı
+    c.outline()
+    return c
+
+
 def make_boga():
     c = Canvas()
     c.ellipse(7.5, 11, 5.0, 3.6, n)         # iri gövde
@@ -4553,7 +4586,7 @@ def main():
         "yildirim": make_yildirim, "mayin": make_mayin, "ag": make_ag,
         "shelter": make_shelter, "tower": make_tower, "cave": make_cave, "houses": make_houses, "weapons": make_weapons,
         "furniture": make_furniture, "furniture_1": make_furniture_1, "furniture_2": make_furniture_2,
-        "floor": make_floor, "wall": make_wall, "border": make_border, "wall_log": make_wall_log, "ohio": make_ohio,
+        "floor": make_floor, "wall": make_wall, "border": make_border, "wall_log": make_wall_log, "wall_backrooms": make_wall_backrooms, "exits": make_exits, "ohio": make_ohio,
         "t_grass": lambda: make_t_grass(0), "t_grass_alt": lambda: make_t_grass(1), "t_path": make_t_path,
         "t_wood": make_t_wood, "t_woodwall": make_t_woodwall,
         "t_lava": lambda: make_t_lava(0), "t_lava_b": lambda: make_t_lava(1),
