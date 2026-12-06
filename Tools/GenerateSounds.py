@@ -478,11 +478,42 @@ def sfx_backrooms(rng):
     return buf
 
 
+def sfx_redlight_tick(rng):
+    # Kirmizi isik, yesil yandi: saat gibi "tik-tak tik-tak" (tahta tiklama, tik tiz tak pes) ve kisa yesil ding
+    buf = silence(1.1)
+    for k, start in enumerate((0.0, 0.25, 0.5, 0.75)):
+        freq = 2400 if k % 2 == 0 else 1600
+        mix_into(buf, tone(freq, 0.04, "sine", attack=0.001, release=0.035, gain=0.6), seconds(start))
+        mix_into(buf, noise(0.02, rng, release=0.015, cutoff=5000, gain=0.35), seconds(start))
+    mix_into(buf, tone(1318.5, 0.18, "triangle", release=0.14, gain=0.4), seconds(0.92))
+    return buf
+
+
+def sfx_redlight_turn(rng):
+    # Robot donuyor: motorlu "viiinn" (testere dalga perdesi yukselir) ve disli tikirtisi
+    buf = tone(140, 0.45, "saw", attack=0.02, release=0.08, slide_to=420, gain=0.5)
+    lp = Lowpass(2200)
+    buf = [lp(v) for v in buf]
+    for start in (0.05, 0.15, 0.25, 0.35):
+        mix_into(buf, noise(0.015, rng, release=0.01, cutoff=3500, gain=0.25), seconds(start))
+    return buf
+
+
+def sfx_redlight_scan(rng):
+    # Kirmizi: goz tarar, iki keskin elektronik bip ve alcalan tarama vizlamasi
+    buf = silence(0.7)
+    mix_into(buf, tone(1760, 0.09, "square", duty=0.25, release=0.02, gain=0.45), 0)
+    mix_into(buf, tone(1760, 0.09, "square", duty=0.25, release=0.02, gain=0.45), seconds(0.14))
+    mix_into(buf, tone(900, 0.4, "sine", attack=0.01, release=0.15, slide_to=500, vibrato=0.03, vibrato_rate=18, gain=0.35), seconds(0.28))
+    return buf
+
+
 EFFECTS = [
     ("sfx_dice_roll", sfx_dice_roll), ("sfx_dice_land", sfx_dice_land), ("sfx_key", sfx_key),
     ("sfx_word_ok", sfx_word_ok), ("sfx_word_bad", sfx_word_bad), ("sfx_spawn", sfx_spawn),
     ("sfx_explosion", sfx_explosion), ("sfx_hit", sfx_hit), ("sfx_punch", sfx_punch), ("sfx_shield", sfx_shield), ("sfx_heal", sfx_heal),
     ("sfx_seagull", sfx_seagull), ("sfx_bober", sfx_bober), ("sfx_ohio", sfx_ohio), ("sfx_backrooms", sfx_backrooms),
+    ("sfx_redlight_tick", sfx_redlight_tick), ("sfx_redlight_turn", sfx_redlight_turn), ("sfx_redlight_scan", sfx_redlight_scan),
     ("sfx_fire", sfx_fire), ("sfx_water", sfx_water), ("sfx_fly", sfx_fly), ("sfx_siren", sfx_siren),
     ("sfx_eliminated", sfx_eliminated), ("sfx_victory", sfx_victory), ("sfx_defeat", sfx_defeat),
     ("sfx_ui_click", sfx_ui_click), ("sfx_book_page", sfx_book_page),

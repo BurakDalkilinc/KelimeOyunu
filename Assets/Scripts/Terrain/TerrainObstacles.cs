@@ -13,10 +13,13 @@ public class TerrainObstacles : IObstacleField
     readonly FireSim fire;
     readonly bool blockHazards;
     readonly float pricklyClearance;
+    readonly System.Func<bool> suspended;
 
     /// <param name="pricklyClearance">blockHazards açıkken kaktüsten fazladan uzak durulan mesafe (botlar kaktüse sürtünmesin).</param>
-    public TerrainObstacles(TerrainMap map, FireSim fire, bool blockHazards, float pricklyClearance = 0f)
+    /// <param name="suspended">Doğruysa arazi engel değildir (kırmızı ışık yarışı, bkz. <see cref="TerrainSim.Suspended"/>).</param>
+    public TerrainObstacles(TerrainMap map, FireSim fire, bool blockHazards, float pricklyClearance = 0f, System.Func<bool> suspended = null)
     {
+        this.suspended = suspended;
         this.map = map;
         this.fire = fire;
         this.blockHazards = blockHazards;
@@ -25,6 +28,7 @@ public class TerrainObstacles : IObstacleField
 
     public Vector2 Resolve(Vector2 position, float radius)
     {
+        if (suspended != null && suspended()) return position;
         // Su ya da kumun içindeki bot o karoları engel saymaz: yoksa her yönden itilip içinde çakılı kalırdı.
         bool insideDamaging = blockHazards && TerrainMap.IsDamaging(map.At(position));
 

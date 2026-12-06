@@ -20,6 +20,7 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
     readonly Dictionary<SafeZone, GameObject> zoneViews = new Dictionary<SafeZone, GameObject>();
     readonly Dictionary<WeaponDrop, GameObject> dropViews = new Dictionary<WeaponDrop, GameObject>();
     readonly HashSet<WaveEffect> waveViews = new HashSet<WaveEffect>();
+    RedLightView redLightView;
     TurnManager turns;
     ArenaBounds arena;
     System.Random random;
@@ -69,6 +70,8 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
                                        bootstrap.Terrain != null ? (System.Func<Vector2, bool>)bootstrap.Terrain.IsBlocked : null,
                                        runner.Words != null ? (System.Func<string, WordEntry>)runner.Words.FindById : null,
                                        bootstrap.Walls, cratePool); // Labirent duvarları, silah kutuları
+        threat.Teleport = bootstrap.Teleport; // Kırmızı ışık yarışı: herkes pistin başına
+        threat.SuspendTerrain = suspended => { if (bootstrap.Terrain != null) bootstrap.Terrain.Suspended = suspended; };
         threat.Zones.Added += CreateZoneView;
         threat.Zones.Removed += DestroyZoneView;
         threat.Weapons.Removed += DestroyDropView;
@@ -103,6 +106,7 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
         }
 
         CreateEffectViews();
+        UpdateRedLight();
         UpdateBanner();
 
         if (flashAlpha > 0f) SetFlash(Mathf.Max(0f, flashAlpha - Time.deltaTime * 1.5f));
@@ -123,6 +127,19 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
                 }
             }
         }
+    }
+
+    /// <summary>Süren kırmızı ışık yarışını (pist, lamba-robot, bitiş çizgisi) çizer; yoksa gizler.</summary>
+    void UpdateRedLight()
+    {
+        FreezeWatchEffect game = null;
+        foreach (GlobalThreat threat in threats)
+            foreach (IThreatEffect effect in threat.Effects)
+                if (effect is FreezeWatchEffect watch && watch.IsActive) game = watch;
+
+        if (game == null && redLightView == null) return;
+        if (redLightView == null) redLightView = RedLightView.Create(transform, arena, config);
+        redLightView.Show(game != null ? game.Light : LightPhase.None, game?.Track);
     }
 
     /// <summary>En acil uyarıyı (etkinleşmeye en az süresi kalan) ekranın üstüne yazar.</summary>
@@ -226,7 +243,11 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
         get
         {
             foreach (GlobalThreat threat in threats)
+            {
                 if (threat.Zones.Zones.Count > 0 || threat.Weapons.Drops.Count > 0) return true;
+                foreach (IThreatEffect effect in threat.Effects)
+                    if (effect is FreezeWatchEffect race && race.IsActive) return true; // Yarışta bütün pist görünsün
+            }
             return false;
         }
     }

@@ -762,6 +762,53 @@ def make_exits():
     return c
 
 
+def _redlight_robot(front):
+    """Kırmızı ışık lamba-robotu (16x24, önden): sarı lamba kafası, gri direk gövde, kısa kollar, ağır taban.
+    Önden tek büyük kırmızı göz bakar; arkadan gövdenin arkasında küçük yeşil lamba ve vida başları görünür."""
+    c = Canvas(16, 24)
+    housing, housing_dk, pole, pole_dk = (236, 186, 40), (178, 128, 24), (150, 156, 172), (96, 102, 120)
+    c.rect(2, 2, 13, 12, housing)              # lamba kafası
+    c.rect(2, 11, 13, 12, housing_dk)          # kafanın alt gölgesi
+    c.erase_rect(2, 2, 2, 2); c.erase_rect(13, 2, 13, 2)   # yuvarlak köşeler
+    c.rect(1, 1, 14, 2, INK)                   # güneşlik siperi
+    c.rect(6, 13, 9, 19, pole)                 # direk gövde
+    c.rect(6, 15, 9, 15, pole_dk); c.rect(6, 17, 9, 17, pole_dk)   # direk bilezikleri
+    c.rect(3, 14, 5, 14, pole); c.rect(10, 14, 12, 14, pole)       # kollar
+    c.rect(2, 13, 3, 15, pole_dk); c.rect(12, 13, 13, 15, pole_dk) # eller
+    c.rect(3, 20, 12, 22, G)                   # taban
+    c.rect(4, 20, 11, 20, g)
+    if front:
+        c.ellipse(7.5, 7, 4.2, 4.2, (110, 20, 30))   # göz yuvası
+        c.ellipse(7.5, 7, 3.3, 3.3, R)               # kırmızı göz
+        c.ellipse(7.5, 7.5, 1.4, 1.4, (255, 120, 110))
+        c.set(6, 5, W); c.set(5, 6, W)               # parıltı
+    else:
+        c.rect(4, 4, 11, 10, housing_dk)             # arka kapak
+        c.ellipse(7.5, 7, 2.2, 2.2, L)               # yeşil arka lamba
+        c.set(7, 6, W)
+        for x, y in ((4, 4), (11, 4), (4, 10), (11, 10)):
+            c.set(x, y, g)                           # vida başları
+    c.outline()
+    return c
+
+
+def make_kirmizi_isik():
+    return _redlight_robot(True)
+
+
+def make_kirmizi_isik_back():
+    return _redlight_robot(False)
+
+
+def make_finish_line():
+    """Bitiş çizgisi (karo): 4 piksellik siyah-beyaz dama."""
+    c = Canvas()
+    for yy in range(16):
+        for xx in range(16):
+            c.px[yy][xx] = W if ((xx // 4) + (yy // 4)) % 2 == 0 else INK
+    return c
+
+
 def make_boga():
     c = Canvas()
     c.ellipse(7.5, 11, 5.0, 3.6, n)         # iri gövde
@@ -4650,7 +4697,7 @@ def main():
         "shelter": make_shelter, "tower": make_tower, "cave": make_cave, "houses": make_houses, "weapons": make_weapons,
         "weapon_crate": make_weapon_crate, "parachute": make_parachute,
         "furniture": make_furniture, "furniture_1": make_furniture_1, "furniture_2": make_furniture_2,
-        "floor": make_floor, "wall": make_wall, "border": make_border, "wall_log": make_wall_log, "wall_backrooms": make_wall_backrooms, "exits": make_exits, "ohio": make_ohio,
+        "floor": make_floor, "wall": make_wall, "border": make_border, "wall_log": make_wall_log, "wall_backrooms": make_wall_backrooms, "exits": make_exits, "kirmizi_isik": make_kirmizi_isik, "kirmizi_isik_back": make_kirmizi_isik_back, "finish_line": make_finish_line, "ohio": make_ohio,
         "t_grass": lambda: make_t_grass(0), "t_grass_alt": lambda: make_t_grass(1), "t_path": make_t_path,
         "t_wood": make_t_wood, "t_woodwall": make_t_woodwall,
         "t_lava": lambda: make_t_lava(0), "t_lava_b": lambda: make_t_lava(1),

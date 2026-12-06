@@ -31,6 +31,15 @@ public class ThreatContext
     /// <summary>Nokta engelli mi (ev, lav, uçurum)? Yoksa null.</summary>
     public System.Func<Vector2, bool> IsBlockedPoint { get; set; }
 
+    /// <summary>Oyuncuyu bir noktaya ışınlar (kırmızı ışık yarışı: herkes pistin başına). Yoksa null; ışınlama olmaz.</summary>
+    public System.Action<int, Vector2> Teleport { get; set; }
+
+    /// <summary>Araziyi askıya alır/geri açar (yarış sürerken evler, lav, uçurum işlemez). Yoksa null.</summary>
+    public System.Action<bool> SuspendTerrain { get; set; }
+
+    /// <summary>Ödül olarak verilebilecek menzilli silahlar (silah kutusu havuzu). Yoksa null.</summary>
+    public System.Collections.Generic.IReadOnlyList<WordEntry> WeaponPool { get; set; }
+
     public ThreatContext(WordEntry word, PlayerState writer, GameConfig config, ArenaBounds arena,
                          IPlayerLocator world, System.Random random, SafeZoneField zones, ICreatureSink creatures = null,
                          System.Func<string, WordEntry> findWord = null)

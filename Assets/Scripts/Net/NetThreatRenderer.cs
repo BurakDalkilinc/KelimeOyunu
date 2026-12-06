@@ -28,6 +28,8 @@ public class NetThreatRenderer : MonoBehaviour
     readonly HashSet<int> seen = new HashSet<int>();
     readonly List<int> toRemove = new List<int>();
     Transform waveBand;
+    RedLightView redLight;
+    RaceTrack raceTrack;
     ArenaBounds arena;
     int appliedVersion = -1;
     int lastImpact;
@@ -71,6 +73,7 @@ public class NetThreatRenderer : MonoBehaviour
             ApplyZones(channel.LatestZones);
             ThreatStatus status = channel.LatestThreat;
             ApplyWave(status);
+            ApplyRedLight(status);
 
             if (status.ImpactCount > lastImpact)
             {
@@ -230,6 +233,15 @@ public class NetThreatRenderer : MonoBehaviour
         waveBand.localScale = horizontal
             ? new Vector3(WaveEffect.Thickness, length, 1f)
             : new Vector3(length, WaveEffect.Thickness, 1f);
+    }
+
+    /// <summary>Kırmızı ışık yarışı (pist, lamba-robot, bitiş çizgisi): tek kişilikteki görünümün aynısı.</summary>
+    void ApplyRedLight(ThreatStatus status)
+    {
+        if (status.Light == (int)LightPhase.None && redLight == null) return;
+        if (redLight == null) redLight = RedLightView.Create(transform, arena, config);
+        if (raceTrack == null && arena != null && config != null) raceTrack = RaceTrack.Build(arena, config); // Pist ayarlardan: host'unkiyle aynı
+        redLight.Show((LightPhase)status.Light, raceTrack);
     }
 
     void OnGUI()

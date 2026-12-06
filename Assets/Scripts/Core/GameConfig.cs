@@ -750,6 +750,40 @@ public class GameConfig : ScriptableObject
     [Tooltip("Kapı yeri seçimindeki rastgelelik (birim).")]
     [Min(0f)] public float mazeExitJitter = 4f;
 
+    [Header("Kırmızı ışık (\"freeze_watch\")")]
+    [Tooltip("Oyun süresi (kelimede stats.duration yoksa); bitince bitiş çizgisini geçemeyen hasar alır.")]
+    [Min(1f)] public float redLightDefaultSeconds = 15f;
+    [Tooltip("Yeşil ışığın en kısa süresi (sn).")]
+    [Min(0.2f)] public float redLightGreenMin = 2f;
+    [Tooltip("Yeşil ışığın en uzun süresi (sn).")]
+    [Min(0.2f)] public float redLightGreenMax = 4f;
+    [Tooltip("Kırmızıdan önce sarı uyarı süresi (sn): refleks payı.")]
+    [Min(0f)] public float redLightYellowSeconds = 0.4f;
+    [Tooltip("Kırmızı ışığın en kısa süresi (sn).")]
+    [Min(0.2f)] public float redLightRedMin = 2f;
+    [Tooltip("Kırmızı ışığın en uzun süresi (sn).")]
+    [Min(0.2f)] public float redLightRedMax = 3f;
+    [Tooltip("Kırmızı yandıktan sonra hareketin henüz sayılmadığı süre (ağ gecikmesi payı, sn).")]
+    [Min(0f)] public float redLightGraceSeconds = 0.25f;
+    [Tooltip("Kırmızıda bu hızın (birim/sn) üstünde kımıldayan yakalanır.")]
+    [Min(0.05f)] public float redLightMoveThreshold = 1f;
+    [Tooltip("Bitiş çizgisinin sağ kenardan uzaklığı (birim).")]
+    [Min(0.5f)] public float redLightFinishDepth = 3.5f;
+    [Tooltip("Koşu pistinin yüksekliği (birim); pist arenanın ortasında soldan sağa uzanır.")]
+    [Min(2f)] public float redLightTrackHeight = 7f;
+    [Tooltip("Başlangıç çizgisinin sol kenardan uzaklığı (birim); oyuncular çizginin gerisine dizilir.")]
+    [Min(1f)] public float redLightStartInset = 5f;
+    [Tooltip("Başlangıçta oyuncular arası aralık (birim).")]
+    [Min(0.5f)] public float redLightGridSpacing = 1.1f;
+    [Tooltip("Pistin kenar duvarlarının kalınlığı.")]
+    [Min(0.1f)] public float redLightTrackWallThickness = 0.4f;
+    [Tooltip("Bir botun bir kırmızıda geç durma ihtimali (0..1).")]
+    [Range(0f, 1f)] public float redLightBotLateChance = 0.15f;
+    [Tooltip("Geç duran bot kırmızı yandıktan sonra bu kadar daha koşar (sn).")]
+    [Min(0f)] public float redLightBotLateSeconds = 0.6f;
+    [Tooltip("Lamba-robotun ekrandaki boy çarpanı.")]
+    [Min(0.5f)] public float redLightRobotScale = 3f;
+
     [Header("Çözüm alanları (sığınak, kule, mağara, ev)")]
     [Tooltip("Çözüm alanı sayısı (kule, mağara, ev) kelimedeki sayı bu oyuncu sayısı için ayarlıdır; hayattaki oyuncu sayısıyla orantılı büyür/küçülür.")]
     [Min(1)] public int zoneReferencePlayers = 8;

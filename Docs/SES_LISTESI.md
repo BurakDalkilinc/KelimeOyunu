@@ -52,3 +52,6 @@ Kısa tut: 1-3 sn ideal.
 | 41 | Simitçi martı | seagull | `sfx_simitci_marti` | ✅ sfx_seagull |
 | 42 | Bober | beaver scream | `sfx_bober` | ✅ sfx_bober |
 | 43 | Ohio | weird glitch | `sfx_ohio` | ✅ sfx_ohio |
+| 44 | Kırmızı ışık: yeşil (tik-tak) | clock tick tock | `sfx_redlight_tick` | ✅ sfx_redlight_tick (üretilmiş) |
+| 45 | Kırmızı ışık: robot dönüyor (sarı) | servo motor whir | `sfx_redlight_turn` | ✅ sfx_redlight_turn (üretilmiş) |
+| 46 | Kırmızı ışık: göz tarıyor (kırmızı) | scanner beep | `sfx_redlight_scan` | ✅ sfx_redlight_scan (üretilmiş) |

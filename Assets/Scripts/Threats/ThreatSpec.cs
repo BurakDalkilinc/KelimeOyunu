@@ -30,10 +30,14 @@ public static class ThreatSpec
         return word != null && word.HasCounter && word.counter.type == ExitsType;
     }
 
+    /// <summary>"finish_line" (kırmızı ışığın bitiş çizgisi) çözümü: daire değil, karşı kenarda boydan boya bir çizgi.</summary>
+    public const string FinishLineType = "finish_line";
+
     /// <summary>Haritada çözüm alanı (içindekini koruyan daire) çıkaran bir counter mı?</summary>
     public static bool HasZones(WordEntry word)
     {
-        return word != null && word.HasCounter && word.counter.type != ShadowsType && word.counter.type != WeaponsType;
+        return word != null && word.HasCounter && word.counter.type != ShadowsType && word.counter.type != WeaponsType
+            && word.counter.type != FinishLineType;
     }
 
     /// <summary>Çözümü yere düşen silahlar mı?</summary>
@@ -100,7 +104,8 @@ public static class ThreatSpec
     public static float GetWarningSeconds(WordEntry word, GameConfig config)
     {
         if (word == null) return 0f;
-        if (!HasZones(word) && !HasWeaponDrops(word)) return 0f;
+        bool finishLine = word.HasCounter && word.counter.type == FinishLineType; // Kırmızı ışık: hazırlanma süresi
+        if (!HasZones(word) && !HasWeaponDrops(word) && !finishLine) return 0f;
 
         float written = word.stats != null ? word.stats.warningSeconds : 0f;
         return Mathf.Max(config.globalThreatWarningSeconds, written);

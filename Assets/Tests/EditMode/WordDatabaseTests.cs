@@ -167,10 +167,10 @@ public class WordDatabaseTests
     {
         "slow", "fast", "flying", "swarm", "undead", "predator", "instant", "knockback", "trap",
         "slowdown", "pull", "armored", "explosive", "area", "water", "fire", "sky", "map_wide",
-        "shield", "heal", "wall", "escape", "stealth", "revive", "ignite", "weapon", "melee", "vehicle", "boss", "killable", "sanctuary", "reveal", "thief", "builder", "shuffle", "maze", "shootable"
+        "shield", "heal", "wall", "escape", "stealth", "revive", "ignite", "weapon", "melee", "vehicle", "boss", "killable", "sanctuary", "reveal", "thief", "builder", "shuffle", "maze", "freeze_watch", "shootable"
     };
 
-    static readonly string[] AllowedCounters = { "shelter", "tower", "cave", "shadows", "houses", "weapons", "furniture", "exits" };
+    static readonly string[] AllowedCounters = { "shelter", "tower", "cave", "shadows", "houses", "weapons", "furniture", "exits", "finish_line" };
 
     [Test]
     public void RealWordsFile_LoadsWithoutErrors()

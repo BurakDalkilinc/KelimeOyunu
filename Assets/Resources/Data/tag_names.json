@@ -26,6 +26,7 @@
     { "id": "builder", "name": "Duvar diker", "nameEn": "Builder" },
     { "id": "shuffle", "name": "Karıştırır", "nameEn": "Shuffles" },
     { "id": "maze", "name": "Labirent", "nameEn": "Maze" },
+    { "id": "freeze_watch", "name": "Kımıldama!", "nameEn": "Don't move!" },
     { "id": "shield", "name": "Kalkan", "nameEn": "Shield" },
     { "id": "sky", "name": "Gökten", "nameEn": "From the sky" },
     { "id": "slow", "name": "Yavaş", "nameEn": "Slow" },

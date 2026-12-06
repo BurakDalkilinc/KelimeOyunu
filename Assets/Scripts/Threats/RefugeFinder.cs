@@ -22,6 +22,13 @@ public static class RefugeFinder
     /// </summary>
     public static bool TryGetRefuge(IReadOnlyList<GlobalThreat> threats, PlayerState player, Vector2 position, out Vector2 point)
     {
+        // Kırmızı ışık: yeşilde bitiş çizgisine koşar, kırmızıda durur (etki kendisi söyler).
+        foreach (GlobalThreat threat in threats)
+        {
+            IGoalHint goal = threat.GoalHint;
+            if (goal != null && goal.TryGetGoal(player, position, out point)) return true;
+        }
+
         // Labirent sürerken düz koşulmaz: en az adımlı kapıya giden yoldaki sıradaki noktaya gidilir.
         IPathHint hint = FindPathHint(threats);
         if (hint != null && TryGetRouteToZone(threats, hint, player, position, out point)) return true;

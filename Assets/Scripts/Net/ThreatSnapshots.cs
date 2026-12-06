@@ -36,6 +36,14 @@ public struct ThreatStatus
     public float WaveDirX;
     public float WaveDirY;
     public float WaveFront;
+
+    /// <summary>Kırmızı ışık lambası (<see cref="LightPhase"/> sayısı; 0 = oyun yok).</summary>
+    public int Light;
+
+    /// <summary>Bitiş çizgisinin yönü ve merkezden uzaklığı (bkz. <see cref="FinishLine"/>).</summary>
+    public float FinishDirX;
+    public float FinishDirY;
+    public float FinishOffset;
 }
 
 /// <summary>Çözüm alanı fotoğraflarını tek metne çevirir ve geri çözer. Düz hesap, test edilebilir.</summary>
@@ -95,7 +103,8 @@ public static class ZoneSnapshotCodec
 public static class ThreatStatusCodec
 {
     const char FieldSeparator = '|';
-    const int FieldCount = 8;
+    const int FieldCount = 12;
+    const string Version = "v2";
 
     public static string Encode(ThreatStatus s)
     {
@@ -106,7 +115,9 @@ public static class ThreatStatusCodec
             s.ImpactCount.ToString(CultureInfo.InvariantCulture),
             s.WaveActive ? "1" : "0",
             Num(s.WaveDirX), Num(s.WaveDirY), Num(s.WaveFront),
-            "v1",
+            s.Light.ToString(CultureInfo.InvariantCulture),
+            Num(s.FinishDirX), Num(s.FinishDirY), Num(s.FinishOffset),
+            Version,
         });
     }
 
@@ -117,16 +128,19 @@ public static class ThreatStatusCodec
         if (string.IsNullOrEmpty(text)) return false;
 
         string[] f = text.Split(FieldSeparator);
-        if (f.Length != FieldCount || f[7] != "v1"
+        if (f.Length != FieldCount || f[FieldCount - 1] != Version
             || !int.TryParse(f[1], out int seconds) || !int.TryParse(f[2], out int impact)
             || (f[3] != "0" && f[3] != "1")
-            || !TryNum(f[4], out float dx) || !TryNum(f[5], out float dy) || !TryNum(f[6], out float front))
+            || !TryNum(f[4], out float dx) || !TryNum(f[5], out float dy) || !TryNum(f[6], out float front)
+            || !int.TryParse(f[7], out int light) || light < (int)LightPhase.None || light > (int)LightPhase.Red
+            || !TryNum(f[8], out float fdx) || !TryNum(f[9], out float fdy) || !TryNum(f[10], out float foffset))
             return false;
 
         status = new ThreatStatus
         {
             AlarmWordId = f[0], AlarmSeconds = seconds, ImpactCount = impact,
             WaveActive = f[3] == "1", WaveDirX = dx, WaveDirY = dy, WaveFront = front,
+            Light = light, FinishDirX = fdx, FinishDirY = fdy, FinishOffset = foffset,
         };
         return true;
     }

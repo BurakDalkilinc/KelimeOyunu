@@ -51,6 +51,31 @@ public class GlobalThreat
         }
     }
 
+    /// <summary>Oyuncuyu ışınlayan bağlantı (kırmızı ışık yarışı). Etki başlamadan atanmalı.</summary>
+    public Action<int, Vector2> Teleport
+    {
+        get => context.Teleport;
+        set => context.Teleport = value;
+    }
+
+    /// <summary>Araziyi askıya alan bağlantı (kırmızı ışık yarışı). Etki başlamadan atanmalı.</summary>
+    public Action<bool> SuspendTerrain
+    {
+        get => context.SuspendTerrain;
+        set => context.SuspendTerrain = value;
+    }
+
+    /// <summary>Botlara nereye gideceğini kendisi söyleyen etki (kırmızı ışık sürerken); yoksa null.</summary>
+    public IGoalHint GoalHint
+    {
+        get
+        {
+            foreach (IThreatEffect effect in effects)
+                if (effect is IGoalHint hint && hint.IsGuiding) return hint;
+            return null;
+        }
+    }
+
     /// <summary>Tehdidin etkileri (ekranda çizilecek olanlar için).</summary>
     public IReadOnlyList<IThreatEffect> Effects => effects;
 
@@ -77,6 +102,7 @@ public class GlobalThreat
         {
             Walls = walls,
             IsBlockedPoint = isBlockedPoint,
+            WeaponPool = cratePool,
         };
         effects = TagRegistry.CreateThreatEffects(word);
 

@@ -268,7 +268,7 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
     void Walk(Vector2 direction)
     {
         TerrainSim terrain = Bootstrap != null ? Bootstrap.Terrain : null;
-        TileType ground = GroundRules.GroundUnder(State, terrain != null ? terrain.Map : null, transform.position);
+        TileType ground = GroundRules.GroundUnder(State, terrain != null && !terrain.Suspended ? terrain.Map : null, transform.position);
         float speed = config.botMoveSpeed * State.Status.SpeedMultiplier;
         Vector2 wanted = groundMotion.Step(direction, speed, ground, config, Time.deltaTime);
         if (wanted == Vector2.zero) return;

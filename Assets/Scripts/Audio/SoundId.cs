@@ -23,6 +23,9 @@ public static class SoundId
     public const string Defeat = "sfx_defeat";
     public const string UiClick = "sfx_ui_click";
     public const string BookPage = "sfx_book_page";
+    public const string RedLightTick = "sfx_redlight_tick";   // Kırmızı ışık: yeşil yandı (tik-tak)
+    public const string RedLightTurn = "sfx_redlight_turn";   // Robot dönüyor (sarı)
+    public const string RedLightScan = "sfx_redlight_scan";   // Kırmızı: göz tarıyor
 
     public const string MusicMenu = "music_menu";
     public const string MusicMatch = "music_match";
@@ -32,7 +35,7 @@ public static class SoundId
     public static readonly string[] AllEffects =
     {
         DiceRoll, DiceLand, Key, WordOk, WordBad, Spawn, Explosion, Hit, Shield, Heal, Fire, Water, Fly, Siren,
-        Eliminated, Victory, Defeat, UiClick, BookPage
+        Eliminated, Victory, Defeat, UiClick, BookPage, RedLightTick, RedLightTurn, RedLightScan
     };
 
     /// <summary>Bütün müzik adları.</summary>

@@ -69,10 +69,21 @@ public class TerrainView : MonoBehaviour
     /// <summary>Sahnedeki etkin harita görünümü (isim etiketleri "çatı altında mı?" sorusunu buna sorar). Yoksa null.</summary>
     public static TerrainView Active { get; private set; }
 
+    /// <summary>Harita gizli mi (kırmızı ışık yarışında pist çizilirken arazi görünmez)?</summary>
+    public bool Hidden { get; private set; }
+
+    /// <summary>Haritanın bütün çizimlerini gizler ya da geri gösterir (karolar, evler, çatılar, alevler).</summary>
+    public void SetHidden(bool hidden)
+    {
+        if (Hidden == hidden) return;
+        Hidden = hidden;
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true)) r.enabled = !hidden;
+    }
+
     /// <summary>Nokta şu an görünen bir çatının altında mı (bu bilgisayardaki oyuncunun gözünden)?</summary>
     public bool IsUnderVisibleRoof(Vector2 world)
     {
-        if (map == null) return false;
+        if (map == null || Hidden) return false;
         return RoofRules.IsUnderVisibleRoof(map, world, ViewerPosition?.Invoke(), isBurning);
     }
 

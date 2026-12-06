@@ -61,17 +61,23 @@ public class TerrainSim
         Map = map ?? throw new ArgumentNullException(nameof(map));
         Fire = new FireSim(map, config, random ?? throw new ArgumentNullException(nameof(random)));
         Hazards = new TerrainHazards(map, Fire, config);
-        SolidObstacles = new TerrainObstacles(map, Fire, blockHazards: false);
-        AvoidingObstacles = new TerrainObstacles(map, Fire, blockHazards: true, pricklyClearance: config.botCactusClearance);
+        SolidObstacles = new TerrainObstacles(map, Fire, blockHazards: false, suspended: () => Suspended);
+        AvoidingObstacles = new TerrainObstacles(map, Fire, blockHazards: true, pricklyClearance: config.botCactusClearance, suspended: () => Suspended);
 
         map.TileChanged += (_, __) => Dirty = true;
         map.HousesChanged += () => Dirty = true;
         Fire.BurnChanged += (_, __) => Dirty = true;
     }
 
+    /// <summary>
+    /// Arazi askıda mı? (Kırmızı ışık yarışı: herkes pistteyken evler, lav, uçurum, su, kum ve ateş işlemez; harita olduğu gibi kalır.)
+    /// </summary>
+    public bool Suspended { get; set; }
+
     /// <summary>Nokta lav, uçurum ya da yanan bir karoda mı? (Savrulan karakter burada durur.)</summary>
     public bool IsHazardousAt(Vector2 point)
     {
+        if (Suspended) return false;
         Vector2Int cell = Map.CellOf(point);
         return TerrainMap.IsHazard(Map.At(cell.x, cell.y)) || Fire.IsBurning(cell.x, cell.y);
     }
@@ -79,6 +85,7 @@ public class TerrainSim
     /// <summary>Nokta botun durmak istemeyeceği bir yerde mi: duvar, kaktüs, lav, uçurum, su, kum ya da alev.</summary>
     public bool IsDangerousAt(Vector2 point)
     {
+        if (Suspended) return false;
         Vector2Int cell = Map.CellOf(point);
         return TerrainMap.IsDangerous(Map.At(cell.x, cell.y)) || Fire.IsBurning(cell.x, cell.y);
     }
@@ -111,7 +118,7 @@ public class TerrainSim
     /// </summary>
     public bool TryStartFall(PlayerState victim, Vector2 landedAt)
     {
-        if (victim == null || !victim.IsAlive || victim.IsInvulnerable || victim.Status.IsFlying || victim.Falling != FallKind.None) return false;
+        if (Suspended || victim == null || !victim.IsAlive || victim.IsInvulnerable || victim.Status.IsFlying || victim.Falling != FallKind.None) return false;
 
         TileType type = Map.At(landedAt);
         FallKind kind = type == TileType.Chasm ? FallKind.Chasm : type == TileType.Lava ? FallKind.Lava : FallKind.None;
@@ -132,6 +139,7 @@ public class TerrainSim
     /// <summary>Yanan karoları botların kaçacağı tehlike alanları olarak listeye ekler (en çok 60).</summary>
     public void AppendFireDangers(IList<DangerZone> into)
     {
+        if (Suspended) return;
         int added = 0;
         foreach (int index in Fire.BurningCells)
         {
@@ -146,6 +154,7 @@ public class TerrainSim
     /// </summary>
     public bool IsBadWanderTarget(Vector2 point)
     {
+        if (Suspended) return false;
         Vector2Int cell = Map.CellOf(point);
         for (int dy = -1; dy <= 1; dy++)
         {
@@ -195,6 +204,7 @@ public class TerrainSim
     public void Tick(float deltaSeconds, IEnumerable<CreatureModel> creatures, IReadOnlyList<PlayerState> players,
                      Func<int, Vector2?> positionOf, Action<int, Vector2> teleport)
     {
+        if (Suspended) return; // Yarış sürerken arazi durur (yangın da yayılmaz)
         DemolishWithCreatures(creatures);
         IgniteFromCreatures(deltaSeconds, creatures);
         Fire.Tick(deltaSeconds);

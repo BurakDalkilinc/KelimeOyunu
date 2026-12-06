@@ -159,6 +159,8 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     {
         var threat = new GlobalThreat(word, writer, config, arena, this, new Random(random.Next()), this,
                                       Terrain != null ? (Func<Vector2, bool>)Terrain.IsBlocked : null, FindWord, Walls, CratePool); // Labirent duvarları, silah kutuları
+        threat.Teleport = (id, to) => avatars.TryTeleport(id, to); // Kırmızı ışık yarışı: herkes pistin başına
+        threat.SuspendTerrain = suspended => { if (Terrain != null) Terrain.Suspended = suspended; };
         // Ekran parlaması yalnızca çözüm alanı olan (sığınılan) tehditlerde; meteor yağmuru yavaş yavaş başlar.
         if (ThreatSpec.HasZones(word) || ThreatSpec.HasWeaponDrops(word)) threat.Impacted += () => impactCount++;
         threats.Add(threat);
@@ -555,6 +557,13 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
                     status.WaveDirX = wave.Direction.x;
                     status.WaveDirY = wave.Direction.y;
                     status.WaveFront = wave.Front;
+                }
+                if (effect is FreezeWatchEffect watch && watch.IsActive) // Kırmızı ışık: lamba ve bitiş çizgisi
+                {
+                    status.Light = (int)watch.Light;
+                    status.FinishDirX = watch.Finish.Direction.x;
+                    status.FinishDirY = watch.Finish.Direction.y;
+                    status.FinishOffset = watch.Finish.Offset;
                 }
             }
         }

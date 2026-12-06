@@ -108,6 +108,13 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
             if (player.Status.Swing.IsWindingUp) MeleeRules.TickSwing(player, dt, this, config, meleeVictims);
     }
 
+    /// <summary>Oyuncuyu bir noktaya ışınlar. Oyuncu yoksa bir şey yapmaz.</summary>
+    public void Teleport(int playerId, Vector2 to)
+    {
+        if (!avatars.TryGetValue(playerId, out Transform t) || t == null) return;
+        t.position = new Vector3(to.x, to.y, t.position.z);
+    }
+
     /// <summary>Yangını, yaratıkların tutuşturmasını ve lav/ateş/uçurum hasarını ilerletir.</summary>
     void TickTerrain(float dt)
     {

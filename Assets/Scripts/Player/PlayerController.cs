@@ -204,7 +204,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
     void Walk(Vector2 direction, float speed)
     {
         TerrainSim terrain = Bootstrap != null ? Bootstrap.Terrain : null;
-        TileType ground = GroundRules.GroundUnder(State, terrain != null ? terrain.Map : null, transform.position);
+        TileType ground = GroundRules.GroundUnder(State, terrain != null && !terrain.Suspended ? terrain.Map : null, transform.position);
         Vector2 wanted = groundMotion.Step(direction, speed, ground, config, Time.deltaTime);
         if (wanted == Vector2.zero) return;
 

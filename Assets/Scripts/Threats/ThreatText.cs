@@ -17,6 +17,7 @@ public static class ThreatText
             case "houses": return Loc.T("threat.hint_houses");
             case "furniture": return Loc.T("threat.hint_furniture");
             case ThreatSpec.ExitsType: return Loc.T("threat.hint_exits");
+            case ThreatSpec.FinishLineType: return Loc.T("threat.hint_finish_line");
             case ThreatSpec.ShadowsType: return Loc.T("threat.hint_shadows");
             case ThreatSpec.WeaponsType: return Loc.T("threat.hint_weapons");
             default: return Loc.T("threat.hint_default");

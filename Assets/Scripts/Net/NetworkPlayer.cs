@@ -403,7 +403,7 @@ public class NetworkPlayer : NetworkBehaviour
                 // Zemine göre yürüyüş: su ve kumda yavaş, buzda kayarak. Düşen ya da savrulan karakterin kayması durur.
                 if (falling || stunnedBot) groundMotion.Stop();
                 float speed = (isBot.Value ? config.botMoveSpeed : config.playerMoveSpeed) * speedMultiplier;
-                TileType ground = GroundRules.GroundUnder(state, sim != null && sim.Terrain != null ? sim.Terrain.Map : null, next);
+                TileType ground = GroundRules.GroundUnder(state, sim != null && sim.Terrain != null && !sim.Terrain.Suspended ? sim.Terrain.Map : null, next);
                 Vector2 wanted = groundMotion.Step(AvatarMover.SanitizeInput(input), speed, ground, config, dt);
                 Vector2 before = next;
                 next = AvatarMover.Displace(next, wanted, config.playerRadius, arena, voluntary);

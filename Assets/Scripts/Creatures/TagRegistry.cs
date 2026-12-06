@@ -43,7 +43,7 @@ public static class TagRegistry
         new RevealTag(),
         new ThiefTag(),
         new BuilderTag(),
-        new ShuffleTag(), new MazeTag());
+        new ShuffleTag(), new MazeTag(), new FreezeWatchTag());
 
     /// <summary>Hız zaten kelimenin değerinden geldiği için ek davranışı olmayan etiketler.</summary>
     public static readonly IReadOnlyCollection<string> LabelOnlyTags = new[] { "slow", "fast", "armored" };
