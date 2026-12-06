@@ -2066,6 +2066,26 @@ def make_weapon_crate():
     return c
 
 
+def make_ammo_box():
+    """Yerdeki mermi kutusu: haki metal cephane sandığı, sarı şerit, kapağın üstünde üç pirinç mermi."""
+    c = Canvas()
+    c.rect(2, 7, 13, 14, l)                 # gövde
+    c.rect(2, 7, 13, 7, L)                  # üst kenar (ışık)
+    c.rect(2, 14, 13, 14, D)                # alt kenar (gölge)
+    c.rect(2, 7, 2, 14, D)                  # yan çerçeve
+    c.rect(13, 7, 13, 14, D)
+    c.rect(3, 10, 12, 11, Y)                # sarı şerit
+    c.rect(3, 11, 12, 11, y)
+    c.rect(7, 12, 8, 13, G)                 # kilit
+    c.set(7, 12, g)
+    for bx in (4, 7, 10):                   # üç mermi
+        c.rect(bx, 3, bx + 1, 3, w)         # uç
+        c.rect(bx, 4, bx + 1, 6, y)         # kovan
+        c.set(bx, 4, Y)
+    c.outline()
+    return c
+
+
 def make_parachute():
     """Silah kutusunun paraşütü: kırmızı-beyaz dilimli kubbe ve aşağıda birleşen ipler."""
     c = Canvas()
@@ -4695,7 +4715,7 @@ def main():
         "ok": make_ok, "bumerang": make_bumerang, "lazer": make_lazer, "kartopu": make_kartopu, "tas": make_tas,
         "yildirim": make_yildirim, "mayin": make_mayin, "ag": make_ag,
         "shelter": make_shelter, "tower": make_tower, "cave": make_cave, "houses": make_houses, "weapons": make_weapons,
-        "weapon_crate": make_weapon_crate, "parachute": make_parachute,
+        "weapon_crate": make_weapon_crate, "parachute": make_parachute, "ammo_box": make_ammo_box,
         "furniture": make_furniture, "furniture_1": make_furniture_1, "furniture_2": make_furniture_2,
         "floor": make_floor, "wall": make_wall, "border": make_border, "wall_log": make_wall_log, "wall_backrooms": make_wall_backrooms, "exits": make_exits, "kirmizi_isik": make_kirmizi_isik, "kirmizi_isik_back": make_kirmizi_isik_back, "finish_line": make_finish_line, "ohio": make_ohio,
         "t_grass": lambda: make_t_grass(0), "t_grass_alt": lambda: make_t_grass(1), "t_path": make_t_path,

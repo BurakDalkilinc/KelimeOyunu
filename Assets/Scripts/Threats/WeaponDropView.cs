@@ -70,6 +70,7 @@ public class WeaponDropView : MonoBehaviour
     static Sprite ItemSprite(string type, WordEntry word)
     {
         if (WeaponDrop.ItemIdOf(type) == CarriedItem.ShieldId) return SpriteLibrary.Get("ui_status_shield");
+        if (WeaponDrop.ItemIdOf(type) == CarriedItem.AmmoId) return SpriteLibrary.Get("ammo_box");
         string name = HudStatusCollector.WeaponSprite(word);
         Sprite[] frames = string.IsNullOrEmpty(name) ? null : SpriteLibrary.GetFrames(name);
         if (frames != null && frames.Length > 0) return frames[0];
@@ -77,9 +78,10 @@ public class WeaponDropView : MonoBehaviour
         return single != null ? single : SpriteLibrary.Get(ThreatSpec.WeaponsType);
     }
 
-    /// <summary>Yerdeki eşyanın yazısı: kelimenin adı ya da "Kalkan".</summary>
+    /// <summary>Yerdeki eşyanın yazısı: kelimenin adı, "Mermi" ya da "Kalkan".</summary>
     static string ItemName(string type, WordEntry word)
     {
+        if (WeaponDrop.ItemIdOf(type) == CarriedItem.AmmoId) return Loc.T("zone.ammo");
         if (WeaponDrop.ItemIdOf(type) == CarriedItem.ShieldId || word == null) return Loc.T("zone.shield");
         return word.LocalizedDisplay;
     }

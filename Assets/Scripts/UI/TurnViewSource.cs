@@ -47,9 +47,10 @@ public abstract class TurnViewSource : MonoBehaviour
         hud.Armed = local.Status.HasWeapon;
         if (hud.Armed)
         {
-            hud.WeaponShots = local.Status.WeaponShots;
+            hud.WeaponShots = MeleeRules.IsMelee(local.Status.Weapon) ? -1 : local.Status.WeaponShots;
             hud.WeaponSprite = HudStatusCollector.WeaponSprite(local.Status.Weapon);
         }
+        if (local.Status.Inventory.Count > 0) hud.Inventory = WeaponInventoryView.From(local.Status.Inventory);
     }
 
     /// <summary>

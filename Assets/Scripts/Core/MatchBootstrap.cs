@@ -88,6 +88,9 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
     /// <summary>Atıcıların isabet durumu (nişan açılması, bot tepki süresi). Maç kurulunca oluşur.</summary>
     public ShotTracker Shots { get; private set; }
 
+    /// <summary>Yerdeki mermi kutularını düşüren sayaç. Maç kurulunca oluşur.</summary>
+    public AmmoBoxSpawner AmmoBoxes { get; private set; }
+
     readonly Dictionary<int, ShoveCooldown> shoveCooldowns = new Dictionary<int, ShoveCooldown>();
     readonly List<PlayerState> shoveStates = new List<PlayerState>();
     readonly List<Vector2> shovePositions = new List<Vector2>();
@@ -97,7 +100,13 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
     void Update()
     {
         Walls.Tick(Time.deltaTime);
-        if (Match != null) LooseItems.Update(this, config);
+        if (Match != null)
+        {
+            var arena = new ArenaBounds(config.arenaSize);
+            LostWeaponRules.DropAll(this, LooseItems, config, arena); // Elenenin silahları, yerini kaptıran silah yere düşer
+            AmmoBoxes?.Tick(Time.deltaTime, this, LooseItems, arena, Terrain != null ? (System.Func<Vector2, bool>)Terrain.IsBlocked : null);
+            LooseItems.Update(this, config);
+        }
         foreach (ShoveCooldown cooldown in shoveCooldowns.Values) cooldown.Tick(Time.deltaTime);
         Shots?.Tick(Time.deltaTime);
         TickSwings(Time.deltaTime);
@@ -359,6 +368,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
 
         Random = config.CreateRandom();
         Shots = new ShotTracker(config, config.CreateRandom()); // Ayrı kaynak: zar ve bot sırası değişmesin
+        AmmoBoxes = new AmmoBoxSpawner(config, config.CreateRandom());
         var arena = new ArenaBounds(config.arenaSize);
 
         // Arazi: haritayı üret, engelleri (oyuncu duvarları + haritadaki duvarlar) birleştir.

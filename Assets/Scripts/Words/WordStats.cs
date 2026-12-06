@@ -33,4 +33,10 @@ public class WordStats
     public float recoil;
     /// <summary>Silah: iki atış arası en kısa süre (sn; 0 ise GameConfig varsayılanı).</summary>
     public float fireInterval;
+    /// <summary>Menzilli silah: şarjör büyüklüğü (0 ise "count").</summary>
+    public int magazine;
+    /// <summary>Menzilli silah: ilk verilişteki yedek mermi; mermi kutusu yedeği en çok bunun <see cref="GameConfig.ammoReserveCapFactor"/> katına çıkarır.</summary>
+    public int reserve;
+    /// <summary>Menzilli silah: doldurma süresi (sn; 0 ise GameConfig varsayılanı).</summary>
+    public float reloadSeconds;
 }

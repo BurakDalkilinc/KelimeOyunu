@@ -158,7 +158,8 @@ public class KeyInvasionTests
         PlayerState player = world.Players[0];
         Assert.IsTrue(player.Status.HasWeapon);
         Assert.AreEqual("tabanca", player.Status.Weapon.id);
-        Assert.AreEqual(6, player.Status.WeaponShots, "Tabancanın mermisi kelimeden");
+        Assert.AreEqual(words.FindById("tabanca").stats.magazine, player.Status.WeaponShots, "Tabancanın şarjörü kelimeden");
+        Assert.AreEqual(words.FindById("tabanca").stats.reserve, player.Status.WeaponReserve, "Yedeği de kelimeden");
         Assert.AreEqual(before - 1, threat.Weapons.Drops.Count);
         Assert.IsTrue(drop.IsTaken);
         Assert.AreSame(player, drop.TakenBy);
@@ -183,21 +184,24 @@ public class KeyInvasionTests
     // ---- Kapma kuralı ----
 
     [Test]
-    public void Pickup_ArmedOrFlyingPlayers_CannotTake_NearestEligibleWins()
+    public void Pickup_FullInventoryOrFlyingPlayers_CannotTake_NearestEligibleWins()
     {
         var world = new FakeWorld();
         PlayerState armed = world.Add(1, Vector2.zero);
         PlayerState flier = world.Add(2, Vector2.zero);
         PlayerState far = world.Add(3, new Vector2(0.5f, 0f));
         PlayerState near = world.Add(4, new Vector2(0.2f, 0f));
-        armed.Status.ArmWeapon(words.FindById("tufek"), 1, 10f);
+        armed.Status.ArmWeapon(words.FindById("tufek"), 1, 10f); // Üç yuva da dolu
+        armed.Status.ArmWeapon(words.FindById("silah"), 1, 10f);
+        armed.Status.ArmWeapon(words.FindById("kilic"), 1, 10f);
         flier.Status.ApplyFlight(5f, 1f);
 
         var field = new WeaponDropField();
         field.Add(new WeaponDrop(words.FindById("tabanca"), Vector2.zero, 0.7f));
         Assert.AreEqual(1, field.Update(world, config));
 
-        Assert.AreEqual("tufek", armed.Status.Weapon.id, "Silahlı oyuncunun silahı değişmez");
+        Assert.AreEqual("kilic", armed.Status.Weapon.id, "Envanteri dolu oyuncunun silahı değişmez");
+        Assert.AreEqual(3, armed.Status.Inventory.Count);
         Assert.IsFalse(flier.Status.HasWeapon);
         Assert.IsFalse(far.Status.HasWeapon);
         Assert.IsTrue(near.Status.HasWeapon);

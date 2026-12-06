@@ -217,13 +217,15 @@ public class WeaponCrateTests
     }
 
     [Test]
-    public void Crate_ArmedPlayer_CannotOpenAnother()
+    public void Crate_FullInventory_CannotOpenAnother()
     {
         FakeWorld world = Players(9);
         GlobalThreat threat = Start("meteor_yagmuru", world, pool);
         WeaponDrop crate = Crates(threat)[0];
         PlayerState armed = world.Players[0];
-        armed.Status.ArmWeapon(words.FindById("tabanca"), 6, 15f);
+        armed.Status.ArmWeapon(words.FindById("tabanca"), 6, 15f); // Üç yuva da dolu
+        armed.Status.ArmWeapon(words.FindById("tufek"), 5, 15f);
+        armed.Status.ArmWeapon(words.FindById("kilic"), 1, 15f);
         world.Move(armed.Id, crate.Position);
 
         threat.Tick(config.weaponCrateFallSeconds + 0.1f);
@@ -450,6 +452,7 @@ public class WeaponCrateTests
 
         var player = new PlayerState(1, "a", 3);
         WeaponCrateRules.Arm(player, words.FindById("tabanca"), config, new object());
-        Assert.AreEqual(Loc.F("weapon.crate", words.FindById("tabanca").LocalizedDisplay, config.crateWeaponAmmo), WeaponText.Describe(player.Status));
+        Assert.AreEqual(Loc.F("weapon.crate", words.FindById("tabanca").LocalizedDisplay, config.crateWeaponAmmo, Loc.T("weapon.key_space")),
+            WeaponText.Describe(WeaponInventoryView.From(player.Status.Inventory), false));
     }
 }

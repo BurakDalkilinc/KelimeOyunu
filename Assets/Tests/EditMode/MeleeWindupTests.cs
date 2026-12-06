@@ -112,19 +112,18 @@ public class MeleeWindupTests
         MeleeRules.TickSwing(me, config.swordWindupSeconds + 0.01f, world, config, victims);
 
         Assert.IsFalse(front.IsAlive, "İki vuruşta elenir");
-        Assert.IsFalse(me.Status.HasWeapon, "2 vuruşluk kılıç bitti");
+        Assert.IsTrue(me.Status.HasWeapon, "Kılıç vurdukça bitmez");
     }
 
     [Test]
-    public void LastSwing_StillHits_AfterTheWeaponIsUsedUp()
+    public void Swing_DoesNotUseUpTheMeleeWeapon()
     {
         var world = new FakeWorld();
         PlayerState me = Armed(world);
         PlayerState front = world.Add(2, new Vector2(1f, 0f));
-        me.Status.ArmWeapon(sword, 1, 10f); // Tek atış kaldı
 
         Assert.IsTrue(MeleeRules.TryBeginSwing(me, Vector2.right, config));
-        Assert.IsFalse(me.Status.HasWeapon, "Atış harcandı");
+        Assert.IsTrue(me.Status.HasWeapon, "Yakın dövüş silahının mermisi yok, bitmez");
         Assert.IsTrue(MeleeRules.TickSwing(me, config.swordWindupSeconds + 0.01f, world, config, victims));
         Assert.AreEqual(1, front.Health.Current);
     }

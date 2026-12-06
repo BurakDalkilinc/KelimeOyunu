@@ -303,11 +303,11 @@ public class StatusEffects
 
     // ---- Silah ----
 
-    WordEntry weaponWord;
-    int weaponShots;
-    float weaponTimeLeft;
-    float weaponShotWait;
-    object crateSource;
+    /// <summary>
+    /// Silah envanteri (3 yuva, şarjör + yedek, doldurma). Silahlar süreyle yok olmaz; bkz. <see cref="WeaponInventory"/>.
+    /// Aşağıdaki özellikler eldeki silahı anlatır.
+    /// </summary>
+    public WeaponInventory Inventory { get; } = new WeaponInventory();
 
     /// <summary>
     /// Yakın dövüş silahının hazırlıktaki savuruşu (kılıç parlarken). Zamanını ve vuruşu maç simülasyonu yürütür
@@ -315,93 +315,100 @@ public class StatusEffects
     /// </summary>
     public MeleeWindup Swing { get; } = new MeleeWindup();
 
-    /// <summary>Elinde ateş edebileceği bir silah var mı?</summary>
-    public bool HasWeapon => weaponWord != null && weaponShots > 0 && weaponTimeLeft > 0f;
+    /// <summary>Elinde kullanabileceği bir silah var mı (yakın dövüş ya da mermisi olan menzilli silah)?</summary>
+    public bool HasWeapon => Inventory.ActiveUsable;
 
-    /// <summary>Elindeki silahın kelimesi (yoksa null).</summary>
-    public WordEntry Weapon => HasWeapon ? weaponWord : null;
+    /// <summary>Elindeki kullanılabilir silahın kelimesi (yoksa ya da mermisi bittiyse null).</summary>
+    public WordEntry Weapon => HasWeapon ? Inventory.Active.Word : null;
 
-    /// <summary>Kalan atış sayısı.</summary>
-    public int WeaponShots => HasWeapon ? weaponShots : 0;
+    /// <summary>Elinde tuttuğu silah (mermisi bitmiş olsa da); yoksa null. Görüntü için.</summary>
+    public WordEntry HeldWeapon => Inventory.Active?.Word;
 
-    /// <summary>Silahın elde kalacağı süre (sn).</summary>
-    public float WeaponTimeLeft => HasWeapon ? weaponTimeLeft : 0f;
+    /// <summary>Eldeki silahın şarjöründeki mermi (yakın dövüşte ve silahsızken 0).</summary>
+    public int WeaponShots => HasWeapon && !Inventory.Active.IsMelee ? Inventory.Active.Magazine : 0;
+
+    /// <summary>Eldeki silahın yedek mermisi.</summary>
+    public int WeaponReserve => Inventory.Active != null && !Inventory.Active.IsMelee ? Inventory.Active.Reserve : 0;
+
+    /// <summary>Kutu silahının elde kalacağı süre (sn); normal silah süreyle yok olmaz (0).</summary>
+    public float WeaponTimeLeft => HasWeapon && Inventory.Active.IsCrate ? Inventory.Active.CrateTimeLeft : 0f;
 
     /// <summary>
-    /// Kutudan çıkan silahın kaynağı (silahı veren tehdit); yazılmış ya da yerden kapılmış normal silahta null.
+    /// Eldeki silah kutudan çıktıysa onu veren tehdit; normal silahta null.
     /// Kutu silahının mermisi oyuncuya can götürmez, yalnızca iter; tehdit bitince silah kaybolur (bkz. <see cref="WeaponCrateRules"/>).
     /// </summary>
-    public object CrateSource => HasWeapon ? crateSource : null;
+    public object CrateSource => HasWeapon ? Inventory.Active.Crate : null;
 
     /// <summary>Elindeki silah kutudan mı çıktı?</summary>
     public bool IsCrateWeapon => CrateSource != null;
 
     /// <summary>
-    /// Silah verir (eskisinin yerine geçer). <paramref name="crate"/> verilirse silah o tehdidin kutusundan çıkmıştır.
+    /// Envantere silah koyar (bkz. <see cref="WeaponInventory.Add"/>). Yuvalar doluysa eldekinin yerine geçer.
+    /// </summary>
+    public bool ArmWeapon(WeaponSlot weapon, bool replaceIfFull = true)
+    {
+        return Inventory.Add(weapon, replaceIfFull);
+    }
+
+    /// <summary>
+    /// Kısa yol: <paramref name="shots"/> mermilik şarjörle (yedeksiz) silah verir. <paramref name="crate"/> verilirse silah o tehdidin
+    /// kutusundan çıkmıştır ve en çok <paramref name="seconds"/> elde kalır; normal silah süreyle yok olmaz.
     /// </summary>
     public void ArmWeapon(WordEntry word, int shots, float seconds, object crate = null)
     {
         if (word == null || shots <= 0 || seconds <= 0f) return;
-        weaponWord = word;
-        weaponShots = shots;
-        weaponTimeLeft = seconds;
-        weaponShotWait = 0f;
-        crateSource = crate;
+        WordStats stats = word.stats;
+        ArmWeapon(new WeaponSlot
+        {
+            Word = word,
+            Magazine = shots,
+            MagazineSize = Mathf.Max(shots, stats != null ? stats.magazine : 0),
+            Reserve = 0,
+            ReserveCap = crate != null ? 0 : Mathf.Max(0, stats != null ? stats.reserve : 0),
+            ReloadSeconds = stats != null ? stats.reloadSeconds : 0f,
+            Crate = crate,
+            CrateTimeLeft = seconds,
+        });
     }
 
-    /// <summary>Elindeki silah <paramref name="crate"/> tehdidinin kutusundan çıktıysa silahı elinden alır (tehdit bitti). Aldıysa true.</summary>
+    /// <summary><paramref name="crate"/> tehdidinin kutusundan çıkan silahları envanterden alır (tehdit bitti). Aldıysa true.</summary>
     public bool DropCrateWeapon(object crate)
     {
-        if (crate == null || !HasWeapon || crateSource != crate) return false;
-        DropWeapon();
-        Swing.Cancel();
+        bool active = HasWeapon && Inventory.Active.Crate == crate;
+        if (Inventory.RemoveCrate(crate) == 0) return false;
+        if (active) Swing.Cancel();
         return true;
     }
 
     /// <summary>
-    /// Bir atış harcar. Silah yoksa ya da iki atış arası süre dolmadıysa false. Son atışta silah biter.
+    /// Bir atış harcar (bkz. <see cref="WeaponInventory.TryUseShot"/>). Silah yoksa, atış arası dolmadıysa, dolduruyorsa ya da şarjör
+    /// boşsa false. Silah süreyle ya da mermisi bitince envanterden çıkmaz (kutu silahı hariç).
     /// </summary>
     public bool TryUseWeaponShot(float shotIntervalSeconds, out WordEntry weapon)
     {
         weapon = null;
-        if (!HasWeapon || weaponShotWait > 0f) return false;
-
-        weapon = weaponWord;
-        weaponShots--;
-        weaponShotWait = Mathf.Max(0f, shotIntervalSeconds);
-        if (weaponShots <= 0) DropWeapon();
-        return true;
+        if (!HasWeapon) return false;
+        return Inventory.TryUseShot(shotIntervalSeconds, out weapon);
     }
 
-    /// <summary>
-    /// Silahı elinden alır (martı kaptı): silahın kelimesi, kalan atışı ve süresi döner. Silah yoksa false.
-    /// </summary>
+    /// <summary>Eldeki silahı elinden alır (martı kaptı): silahın kelimesi, şarjörü ve yedeği döner. Silah yoksa false.</summary>
     public bool TakeWeapon(out WordEntry word, out int shots, out float seconds)
     {
-        return TakeWeapon(out word, out shots, out seconds, out _);
+        bool taken = TakeWeapon(out WeaponSlot slot);
+        word = slot?.Word;
+        shots = slot != null ? slot.Magazine : 0;
+        seconds = slot != null ? slot.CrateTimeLeft : 0f;
+        return taken;
     }
 
-    /// <summary>Silahı elinden alır; kutudan çıktıysa kaynağı da döner (yere düşen kutu silahı kutu silahı kalır).</summary>
-    public bool TakeWeapon(out WordEntry word, out int shots, out float seconds, out object crate)
+    /// <summary>Eldeki silahı envanterden çıkarır (mermisiyle birlikte); kutu silahı kutu silahı kalır.</summary>
+    public bool TakeWeapon(out WeaponSlot slot)
     {
-        word = Weapon;
-        shots = WeaponShots;
-        seconds = WeaponTimeLeft;
-        crate = CrateSource;
+        slot = null;
         if (!HasWeapon) return false;
-
-        DropWeapon();
+        slot = Inventory.TakeActive();
         Swing.Cancel();
-        return true;
-    }
-
-    void DropWeapon()
-    {
-        crateSource = null;
-        weaponWord = null;
-        weaponShots = 0;
-        weaponTimeLeft = 0f;
-        weaponShotWait = 0f;
+        return slot != null;
     }
 
     // ---- Zaman ----
@@ -453,12 +460,7 @@ public class StatusEffects
             if (vehicleTimeLeft <= 0f) Dismount();
         }
 
-        if (weaponShotWait > 0f) weaponShotWait = Mathf.Max(0f, weaponShotWait - dt);
-        if (weaponTimeLeft > 0f)
-        {
-            weaponTimeLeft -= dt;
-            if (weaponTimeLeft <= 0f) DropWeapon();
-        }
+        Inventory.Tick(dt);
 
         if (flightTimeLeft > 0f)
         {
@@ -486,7 +488,7 @@ public class StatusEffects
         sanctuaryTimeLeft = 0f;
         flightTimeLeft = 0f;
         flightSpeedMultiplier = 1f;
-        DropWeapon();
+        Inventory.LoseAll(); // Elendi: silahlar yere düşer (maç bırakır, bkz. WeaponInventory.TakeLost)
         Swing.Cancel();
         Dismount();
         burnTimeLeft = 0f;

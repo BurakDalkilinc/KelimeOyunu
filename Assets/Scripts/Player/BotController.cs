@@ -196,7 +196,7 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         // Araç süren bot en yakın rakibin üstüne sürer (ezmek için); kimse yoksa düz gider.
         VehicleVisual vehicleVisual = VehicleVisual.Attach(gameObject);
         vehicleVisual.SpriteName = State.Status.IsDriving ? SpriteLibrary.NameFor(State.Status.Vehicle) : null;
-        CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite = State.Status.HasWeapon ? SpriteLibrary.NameFor(State.Status.Weapon) : null; // Silah elde
+        CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite = State.IsAlive && State.Status.HeldWeapon != null ? SpriteLibrary.NameFor(State.Status.HeldWeapon) : null; // Silah elde (boş olsa da)
         AimLineVisual.Attach(gameObject).Visible = State.IsAlive && State.Status.IsCrateWeapon; // Kutu silahı: nişan çizgisi
         if (State.Status.IsDriving && Bootstrap != null)
         {

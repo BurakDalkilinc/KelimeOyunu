@@ -64,8 +64,8 @@ public class WeaponTests
 
         Assert.AreEqual(1, applied);
         Assert.IsTrue(writer.Status.HasWeapon);
-        Assert.AreEqual(2, writer.Status.WeaponShots);
-        Assert.AreEqual(15f, writer.Status.WeaponTimeLeft, 0.01f);
+        Assert.AreEqual(2, writer.Status.WeaponShots, "Şarjör yazmıyorsa sayısı kadar");
+        Assert.AreEqual(0f, writer.Status.WeaponTimeLeft, "Silah süreyle bitmez");
     }
 
     [Test]
@@ -84,12 +84,17 @@ public class WeaponTests
     }
 
     [Test]
-    public void Weapon_ExpiresAfterItsTime()
+    public void Weapon_DoesNotExpire_ButCrateWeaponDoes()
     {
         var status = new StatusEffects();
         status.ArmWeapon(Gun(), 1, 3f);
-        status.Tick(3.1f);
-        Assert.IsFalse(status.HasWeapon);
+        status.Tick(100f);
+        Assert.IsTrue(status.HasWeapon, "Normal silah süreyle yok olmaz");
+
+        var crate = new StatusEffects();
+        crate.ArmWeapon(Gun(), 1, 3f, new object());
+        crate.Tick(3.1f);
+        Assert.IsFalse(crate.HasWeapon, "Kutu silahının süresi var");
     }
 
     [Test]
@@ -184,7 +189,11 @@ public class WeaponTests
         Assert.AreEqual(string.Empty, WeaponText.Describe(status));
 
         status.ArmWeapon(Gun(), 1, 14.2f);
-        Assert.AreEqual("Silah (Boşluk ile ateş): 1 atış, 15 sn", WeaponText.Describe(status));
+        Assert.AreEqual("Silah: 1/0 mermi (Boşluk ile ateş) · R doldur", WeaponText.Describe(WeaponInventoryView.From(status.Inventory), false));
+        Assert.AreEqual("Silah: 1/0 mermi (sol tık ile ateş) · R doldur", WeaponText.Describe(WeaponInventoryView.From(status.Inventory), true));
+
+        Assert.IsTrue(status.TryUseWeaponShot(0f, out _));
+        Assert.AreEqual("Silah: mermi bitti, mermi kutusu bul!", WeaponText.Describe(WeaponInventoryView.From(status.Inventory), false));
     }
 
     [Test]

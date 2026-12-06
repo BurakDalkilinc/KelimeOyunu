@@ -182,6 +182,8 @@ public class PlayerHud : MonoBehaviour
             DrawStatuses(x, y, s, now);
         }
 
+        if (hud.Alive && hud.Inventory != null && !hud.Inventory.IsEmpty) DrawInventory(hud.Inventory, s);
+
         // Seçilme şansı: panelin hemen altında küçük yazı.
         if (hud.Alive && !string.IsNullOrEmpty(hud.ChanceText))
         {
@@ -191,6 +193,54 @@ public class PlayerHud : MonoBehaviour
     }
 
     static Rect ToScreen(float x, float y, float w, float h, int s) => new Rect(x * s, y * s, w * s, h * s);
+
+    // ---- Silah envanteri ----
+
+    /// <summary>
+    /// Ekranın alt ortasında 3 yuva: silahın resmi, sol üstte tuşu (1-2-3), altında "şarjör/yedek" (bitmişse kırmızı), eldeki yuva
+    /// sarı çerçeveli; dolduruluyorsa eldekinin altında dolan çubuk.
+    /// </summary>
+    void DrawInventory(WeaponInventoryView view, int s)
+    {
+        int size = config.hudInventorySlotSize;
+        int gap = config.hudInventorySlotGap;
+        int count = WeaponInventory.SlotCount;
+        int textHeight = Mathf.CeilToInt(smallStyle.fontSize / (float)s) + 1;
+        int totalWidth = count * size + (count - 1) * gap;
+        int screenW = Mathf.FloorToInt(Screen.width / (float)s), screenH = Mathf.FloorToInt(Screen.height / (float)s);
+        int x0 = (screenW - totalWidth) / 2;
+        int y0 = screenH - config.hudInventoryBottomMargin - textHeight - config.hudBarHeight - 1 - size;
+
+        for (int i = 0; i < count; i++)
+        {
+            WeaponSlot slot = view.Slots[i];
+            bool active = i == view.ActiveIndex && slot != null;
+            int x = x0 + i * (size + gap);
+            Rect box = ToScreen(x, y0, size, size, s);
+            UiDraw.Fill(box, config.hudBadgeColor);
+            UiDraw.Outline(box, active ? config.hudInventoryActiveColor : config.hudInventoryIdleColor, s);
+
+            if (slot != null && slot.Word != null)
+            {
+                Sprite sprite = Find(HudStatusCollector.WeaponSprite(slot.Word));
+                if (sprite != null) DrawCrisp(UiDraw.Shrink(box, 0.8f), sprite, slot.IsUsable ? 1f : 0.45f);
+
+                if (!slot.IsMelee)
+                {
+                    string ammo = slot.IsCrate ? slot.Magazine.ToString() : slot.Magazine + "/" + slot.Reserve;
+                    Color color = slot.IsUsable ? config.hudTextColor : config.hudInventoryEmptyColor;
+                    Rect line = ToScreen(x - gap, y0 + size + 1, size + 2 * gap, textHeight, s);
+                    Shadowed(line, ammo, centerSmallStyle, color, s);
+                }
+            }
+
+            Rect keyRect = ToScreen(x + 1, y0, 6, textHeight, s);
+            Shadowed(keyRect, (i + 1).ToString(), smallStyle, active ? config.hudInventoryActiveColor : config.hudDimTextColor, s);
+
+            if (active && view.IsReloading)
+                DrawBar(x, y0 + size + 1 + textHeight, size, view.ReloadProgress, config.hudBarFillColor, s);
+        }
+    }
 
     void DrawPanel(Rect panel, int s)
     {

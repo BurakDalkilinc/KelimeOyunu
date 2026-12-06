@@ -69,7 +69,8 @@ public class NetTurnViewSource : TurnViewSource
 
         NetworkPlayer mine = manager.LocalClient.PlayerObject.GetComponent<NetworkPlayer>();
         if (mine == null || mine.IsGhost || !channel.MatchActive) return string.Empty;
-        if ((mine.Status & StatusFlags.Weapon) != 0) return WeaponText.ArmedOnNetwork;
+        string weapon = WeaponText.Describe(mine.InventoryView(channel.FindWord), AimInput.Enabled);
+        if (!string.IsNullOrEmpty(weapon)) return weapon;
         return ShoveCooldown.Describe(mine.ShoveLeft);
     }
 
@@ -96,6 +97,13 @@ public class NetTurnViewSource : TurnViewSource
         StatusFlags flags = mine.Status;
         HudStatusCollector.Collect(flags, hud.Statuses);
         hud.Armed = (flags & StatusFlags.Weapon) != 0;
+        hud.Inventory = mine.InventoryView(channel.FindWord);
+        WeaponSlot held = hud.Inventory != null ? hud.Inventory.Active : null;
+        if (hud.Armed && held != null)
+        {
+            hud.WeaponShots = held.IsMelee ? -1 : held.Magazine;
+            hud.WeaponSprite = HudStatusCollector.WeaponSprite(held.Word);
+        }
         hud.ShowShove = true;
         hud.ShoveLeft = mine.ShoveLeft;
         hud.ChanceText = DescribeChance(mine.PlayerId);

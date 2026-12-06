@@ -536,8 +536,11 @@ public class GameConfig : ScriptableObject
     [Tooltip("Duvar yıkılma sesinin düzeyi (0-1).")]
     [Range(0f, 1f)] public float houseBreakVolume = 0.8f;
 
-    [Tooltip("Silah kelimesi süre yazmıyorsa silahın elde kalma süresi (sn).")]
-    [Min(1f)] public float weaponDefaultSeconds = 15f;
+    [Tooltip("Silah kelimesi doldurma süresi (\"stats.reloadSeconds\") yazmıyorsa şarjörü doldurma süresi (sn).")]
+    [Min(0.1f)] public float weaponDefaultReloadSeconds = 1.5f;
+
+    [Tooltip("Mermi kutusu yedeği en çok silahın ilk yedeğinin (\"stats.reserve\") bu katına çıkarır.")]
+    [Min(1f)] public float ammoReserveCapFactor = 2f;
 
     [Tooltip("Merminin gidebileceği en uzak mesafe (birim). Botlar da bu mesafenin içindekilere nişan alır.")]
     [Min(1f)] public float weaponRange = 12f;
@@ -765,7 +768,7 @@ public class GameConfig : ScriptableObject
     [Min(0.1f)] public float weaponCrateOpenRadius = 0.8f;
     [Tooltip("Kutular birbirinden en az bu kadar uzağa iner (birim).")]
     [Min(0f)] public float weaponCrateSeparation = 3f;
-    [Tooltip("Kutudan çıkan silahın atış sayısı (kelimenin sayısı yerine). Bitince silah elden düşer.")]
+    [Tooltip("Kutudan çıkan silahın şarjörü (yedeksiz, mermi kutusuyla dolmaz). Bitince silah envanterden kaybolur.")]
     [Min(1)] public int crateWeaponAmmo = 5;
     [Tooltip("Kutu silahı en fazla bu kadar saniye elde kalır; tehdit daha önce biterse silah da o an kaybolur.")]
     [Min(1f)] public float crateWeaponMaxSeconds = 60f;
@@ -773,6 +776,20 @@ public class GameConfig : ScriptableObject
     [Range(0f, 2f)] public float crateWeaponPushFactor = 0.5f;
     [Tooltip("Kutu silahını tutanın önündeki nişan çizgisinin uzunluğu (birim); hedef olan kaçabilsin diye görünür.")]
     [Min(0f)] public float crateAimLineLength = 6f;
+
+    [Header("Mermi kutusu (yerde, menzilli silahın yedeğini doldurur)")]
+    [Tooltip("Birinin envanterinde menzilli silah varken haritaya bu kadar saniyede bir mermi kutusu düşer.")]
+    [Min(1f)] public float ammoBoxIntervalSeconds = 20f;
+    [Tooltip("İlk mermi kutusu maç başladıktan (ya da ilk menzilli silah çıktıktan) bu kadar saniye sonra düşer.")]
+    [Min(0f)] public float ammoBoxFirstDelaySeconds = 12f;
+    [Tooltip("Yerde aynı anda en çok bu kadar mermi kutusu durur.")]
+    [Min(1)] public int ammoBoxMaxOnMap = 3;
+    [Tooltip("Bir mermi kutusu eldeki silahın yedeğine bu kadar şarjörlük mermi ekler.")]
+    [Min(1)] public int ammoBoxMagazines = 2;
+    [Tooltip("Mermi kutusunun üstüne yürüyen oyuncunun merkezi bu yarıçapa girince kutuyu alır (birim).")]
+    [Min(0.1f)] public float ammoBoxPickupRadius = 0.7f;
+    [Tooltip("Mermi kutusu arena kenarından ve oyunculardan en az bu kadar uzağa düşer (birim).")]
+    [Min(0f)] public float ammoBoxSpawnMargin = 1.5f;
 
     [Header("Yer lav (\"fire\" + \"map_wide\": eşyanın üstüne çık)")]
     [Tooltip("Lav süresince eşyanın (çözüm alanı) üstünde olmayan oyuncu bu kadar saniyede bir hasar alır (kelimenin \"stats.damage\" kadarı).")]
@@ -1413,6 +1430,19 @@ public class GameConfig : ScriptableObject
     };
     [Tooltip("Küçük yazıların (saniye, rozet, seçilme şansı) ölçek düşüşü: küçük yazı = piksel ölçeği eksi bu (en az 1).")]
     [Min(0)] public int hudSmallTextScaleDrop = 1;
+
+    [Tooltip("Silah envanteri (ekranın alt ortası): bir yuvanın boyu (resim pikseli).")]
+    [Min(8)] public int hudInventorySlotSize = 18;
+    [Tooltip("Envanter yuvaları arası boşluk (resim pikseli).")]
+    [Min(0)] public int hudInventorySlotGap = 3;
+    [Tooltip("Envanterin ekranın altından uzaklığı (resim pikseli).")]
+    [Min(0)] public int hudInventoryBottomMargin = 6;
+    [Tooltip("Envanterde eldeki yuvanın çerçeve rengi.")]
+    public Color hudInventoryActiveColor = new Color(1f, 0.85f, 0.35f, 1f);
+    [Tooltip("Envanterde diğer yuvaların çerçeve rengi.")]
+    public Color hudInventoryIdleColor = new Color(0.45f, 0.42f, 0.5f, 0.9f);
+    [Tooltip("Mermisi bitmiş silahın mermi yazısı rengi.")]
+    public Color hudInventoryEmptyColor = new Color(1f, 0.35f, 0.3f, 1f);
 
     [Header("Başarımlar")]
     [Tooltip("Başarım tanımları (Resources altındaki JSON, uzantısız).")]

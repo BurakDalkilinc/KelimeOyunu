@@ -108,6 +108,14 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         UpdateAim();
         UpdateShove();
         UpdateFire();
+        UpdateInventory();
+    }
+
+    /// <summary>Envanter: 1-2-3 yuva seçer, fare tekerleği değiştirir, R doldurur (yazarken ve elenince çalışmaz).</summary>
+    void UpdateInventory()
+    {
+        if (!CanMove || !State.IsAlive) return;
+        InventoryInput.Apply(State, InventoryInput.Read());
     }
 
     /// <summary>
@@ -214,7 +222,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         VehicleVisual vehicleVisual = VehicleVisual.Attach(gameObject);
         vehicleVisual.SpriteName = State.IsAlive && State.Status.IsDriving ? SpriteLibrary.NameFor(State.Status.Vehicle) : null;
         CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite =
-            State.IsAlive && State.Status.HasWeapon ? SpriteLibrary.NameFor(State.Status.Weapon) : null; // Silah elde
+            State.IsAlive && State.Status.HeldWeapon != null ? SpriteLibrary.NameFor(State.Status.HeldWeapon) : null; // Silah elde (boş olsa da)
         AimLineVisual.Attach(gameObject).Visible = State.IsAlive && State.Status.IsCrateWeapon; // Kutu silahı: nişan çizgisi
         if (State.Status.IsDriving) vehicleVisual.WorldSize = VehicleRules.BodyRadius(State.Status.Vehicle, config) * 2f;
 

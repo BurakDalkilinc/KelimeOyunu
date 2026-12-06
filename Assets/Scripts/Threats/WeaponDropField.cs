@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Bir tehdidin yere düşürdüğü silahlar. Her karede üstüne basan oyuncuya silahı verir ve silahı yerden kaldırır.
-/// Yalnızca hayattaki, uçmayan, araç sürmeyen ve elinde silah olmayan oyuncu kapar; aynı anda iki kişi basarsa
+/// Yalnızca hayattaki, uçmayan, araç sürmeyen ve envanterinde yer olan oyuncu kapar; aynı anda iki kişi basarsa
 /// merkeze en yakın olan alır. Sonuç host'ta hesaplanır. Düz C# sınıfı, test edilebilir.
 /// </summary>
 public class WeaponDropField
@@ -101,10 +101,21 @@ public class WeaponDropField
         return nearest != null;
     }
 
-    /// <summary>Bu oyuncu yerden silah kapabilir mi?</summary>
+    /// <summary>Bu oyuncu yerden silah istiyor mu? (Elinde kullanılabilir silah yok; botlar silaha bunu sorarak koşar.)</summary>
     public static bool CanPickUp(PlayerState player)
     {
-        return player != null && player.IsAlive && !player.Status.IsFlying && !player.Status.IsDriving && !player.Status.HasWeapon;
+        return CanReach(player) && !player.Status.HasWeapon && player.Status.Inventory.Count < WeaponInventory.SlotCount;
+    }
+
+    /// <summary>Bu oyuncu <paramref name="weapon"/> silahını yerden kapabilir mi? (Envanterde boş yuva ya da aynı silah var.)</summary>
+    public static bool CanPickUp(PlayerState player, WordEntry weapon, object crate)
+    {
+        return CanReach(player) && player.Status.Inventory.CanAccept(weapon, crate);
+    }
+
+    static bool CanReach(PlayerState player)
+    {
+        return player != null && player.IsAlive && !player.Status.IsFlying && !player.Status.IsDriving;
     }
 
     static PlayerState FindTaker(WeaponDrop drop, IPlayerLocator world)

@@ -53,7 +53,10 @@ public static class WeaponCrateRules
         return positions.Count;
     }
 
-    /// <summary>Kutudan çıkan silahı oyuncunun eline verir: <see cref="GameConfig.crateWeaponAmmo"/> atış, tehdit bitene dek.</summary>
+    /// <summary>
+    /// Kutudan çıkan silahı oyuncunun envanterine koyar: <see cref="GameConfig.crateWeaponAmmo"/> atış (yedeksiz), tehdit bitene dek.
+    /// Yuvalar doluysa kutu açılmaz (bkz. <see cref="WeaponDropField.CanPickUp(PlayerState, WordEntry, object)"/>).
+    /// </summary>
     public static void Arm(PlayerState player, WordEntry weapon, GameConfig config, object crate)
     {
         if (player == null || weapon == null || config == null) return;

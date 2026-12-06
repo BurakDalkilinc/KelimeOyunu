@@ -13,7 +13,8 @@ public static class HudStatusCollector
 
         if (status.HasShield) into.Add(new HudStatus(HudStatusKind.Shield, status.ShieldTimeLeft, status.ShieldCharges));
         if (status.HasWeapon)
-            into.Add(new HudStatus(HudStatusKind.Weapon, status.WeaponTimeLeft, status.WeaponShots, WeaponSprite(status.Weapon)));
+            into.Add(new HudStatus(HudStatusKind.Weapon, status.IsCrateWeapon ? status.WeaponTimeLeft : -1f, // Normal silah süreyle bitmez
+                MeleeRules.IsMelee(status.Weapon) ? -1 : status.WeaponShots, WeaponSprite(status.Weapon)));
         if (status.IsDriving)
             into.Add(new HudStatus(HudStatusKind.Vehicle, status.VehicleTimeLeft, -1, WeaponSprite(status.Vehicle)));
         if (status.IsFlying) into.Add(new HudStatus(HudStatusKind.Flight, status.FlightTimeLeft));

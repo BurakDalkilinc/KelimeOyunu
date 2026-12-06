@@ -73,6 +73,15 @@ public class NetworkPlayer : NetworkBehaviour
     readonly NetworkVariable<byte> aimAngle = new NetworkVariable<byte>(64, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> aiming = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+    /// <summary>
+    /// Silah envanteri (3 yuva, şarjör/yedek, doldurma; bkz. <see cref="InventoryCodec"/>). Host yazar, yalnızca sahibi okur
+    /// (göstergesinde çizer). Değişince gider.
+    /// </summary>
+    readonly NetworkVariable<FixedString128Bytes> inventory = new NetworkVariable<FixedString128Bytes>(default, NetworkVariableReadPermission.Owner);
+
+    /// <summary>Envanter isteği (yuva seç, değiştir, doldur) hız sınırı.</summary>
+    readonly RpcRateLimiter inventoryLimiter = new RpcRateLimiter(20f, 20f);
+
     readonly KnockbackMotion knockback = new KnockbackMotion();
     readonly GroundMotion groundMotion = new GroundMotion();
 
@@ -482,7 +491,10 @@ public class NetworkPlayer : NetworkBehaviour
             if (Mathf.Abs(charLevel.Value - state.Status.CharLevel) > 0.05f) charLevel.Value = state.Status.CharLevel;
             string carSprite = state.IsAlive && state.Status.IsDriving ? SpriteLibrary.NameFor(state.Status.Vehicle) : string.Empty;
             if (vehicleSprite.Value.ToString() != carSprite) vehicleSprite.Value = new FixedString32Bytes(carSprite);
-            string heldSprite = state.IsAlive && state.Status.HasWeapon ? SpriteLibrary.NameFor(state.Status.Weapon) ?? string.Empty : string.Empty;
+            string heldSprite = state.IsAlive && state.Status.HeldWeapon != null ? SpriteLibrary.NameFor(state.Status.HeldWeapon) ?? string.Empty : string.Empty;
+            string packed = state.IsAlive && !isBot.Value ? InventoryCodec.Encode(state.Status.Inventory) : string.Empty;
+            if (packed.Length > FixedString128Bytes.UTF8MaxLengthInBytes) packed = string.Empty; // Sığmazsa (çok uzun kelime kimlikleri) gösterge boş kalır
+            if (inventory.Value.ToString() != packed) inventory.Value = new FixedString128Bytes(packed);
             if (weaponSprite.Value.ToString() != heldSprite) weaponSprite.Value = new FixedString32Bytes(heldSprite);
             if (state.Status.IsDriving) vehicleSize.Value = VehicleRules.BodyRadius(state.Status.Vehicle, config) * 2f;
             if (state.Falling == FallKind.Chasm) flags |= (int)StatusFlags.FallChasm;
@@ -687,6 +699,14 @@ public class NetworkPlayer : NetworkBehaviour
 
         UpdateAimInput(typing, mouseAim, input != Vector2.zero);
 
+        // Envanter: 1-2-3 yuva, tekerlek değiştir, R doldur (yazarken ve elenince yok).
+        InventoryAction action = typing || IsGhost ? InventoryAction.None : InventoryInput.Read();
+        if (action != InventoryAction.None)
+        {
+            if (IsServer) ServerInventory(action);
+            else InventoryRpc((byte)action);
+        }
+
         if (IsServer)
         {
             serverInput = input; // Host kendi karakterini doğrudan sürer.
@@ -782,6 +802,32 @@ public class NetworkPlayer : NetworkBehaviour
         if (isBot.Value || fireLimiter == null) return;
         if (!fireLimiter.Allow(0, Time.unscaledTime)) return;
         ServerTryFire(aim, newPress);
+    }
+
+    /// <summary>Sahibi olan istemci envanter isteği yollar (yuva seç, değiştir, doldur); host uygular.</summary>
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    void InventoryRpc(byte action)
+    {
+        if (isBot.Value || action > (byte)InventoryAction.Reload) return;
+        if (!inventoryLimiter.Allow(0, Time.unscaledTime)) return;
+        ServerInventory((InventoryAction)action);
+    }
+
+    void ServerInventory(InventoryAction action)
+    {
+        NetMatchSim sim = channel != null ? channel.Sim : null;
+        InventoryInput.Apply(sim != null ? sim.FindPlayer(playerId.Value) : null, action);
+    }
+
+    /// <summary>
+    /// Sahibinin göstergesi için envanter (host'un yolladığı yazıdan; kelimeleri <paramref name="findWord"/> bulur). Silah yoksa null.
+    /// </summary>
+    public WeaponInventoryView InventoryView(System.Func<string, WordEntry> findWord)
+    {
+        string text = inventory.Value.ToString();
+        if (string.IsNullOrEmpty(text)) return null;
+        WeaponInventoryView view = InventoryCodec.Decode(text, findWord);
+        return view.IsEmpty ? null : view;
     }
 
     /// <summary>Host herkese "bu karakter şu yöne ateş etti" der: gövde döner, namlu alevi, kovan, ateş sesi (sahibinde kamera ve nişangâh sekmesi).</summary>

@@ -154,7 +154,7 @@ public class NetThreatRenderer : MonoBehaviour
     /// <summary>Yerdeki eşyanın kelimesi (kalkansa null).</summary>
     WordEntry FindItemWord(string id)
     {
-        return id == CarriedItem.ShieldId || channel == null ? null : channel.FindWord(id);
+        return id == CarriedItem.ShieldId || id == CarriedItem.AmmoId || channel == null ? null : channel.FindWord(id);
     }
 
     ZoneView BuildZone(ZoneSnapshot z)

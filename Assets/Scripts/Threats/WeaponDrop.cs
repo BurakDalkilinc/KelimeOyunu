@@ -95,7 +95,7 @@ public class WeaponDrop
     public bool CanBeTakenBy(PlayerState player)
     {
         if (!IsLanded) return false; // Paraşütle inen kutu yere inmeden açılmaz
-        return Item != null ? Item.CanGiveTo(player) : WeaponDropField.CanPickUp(player);
+        return Item != null ? Item.CanGiveTo(player) : WeaponDropField.CanPickUp(player, Weapon, Crate);
     }
 
     /// <summary>Kapanın eline verir.</summary>

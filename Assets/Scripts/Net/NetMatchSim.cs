@@ -299,6 +299,10 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     public ShotTracker Shots => shots ?? (shots = new ShotTracker(config, new Random(random.Next())));
     ShotTracker shots;
 
+    /// <summary>Yerdeki mermi kutularını düşüren sayaç (ilk menzilli silah çıkınca kurulur).</summary>
+    public AmmoBoxSpawner AmmoBoxes => ammoBoxes ?? (ammoBoxes = new AmmoBoxSpawner(config, new Random(random.Next())));
+    AmmoBoxSpawner ammoBoxes;
+
     public bool TryFireWeapon(PlayerState shooter, Vector2 facing, bool onlyIfVictims)
     {
         return TryFireWeapon(shooter, facing, onlyIfVictims, false, true, out _);
@@ -379,6 +383,9 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         }
 
         Walls.Tick(deltaSeconds);
+        LostWeaponRules.DropAll(this, LooseItems, config, arena); // Elenenin silahları, yerini kaptıran silah yere düşer
+        if (ammoBoxes != null || AmmoBoxSpawner.AnyoneNeedsAmmo(match.Players)) // Kaynağı ilk menzilli silahta kur: zar sırası değişmesin
+            AmmoBoxes.Tick(deltaSeconds, this, LooseItems, arena, Terrain != null ? (Func<Vector2, bool>)Terrain.IsBlocked : null);
         LooseItems.Update(this, config);
         TickSelection(deltaSeconds);
 

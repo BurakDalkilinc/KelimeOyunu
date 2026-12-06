@@ -27,8 +27,11 @@ public class HudSnapshot
     /// <summary>Silahın kendi resmi (bilinmiyorsa null).</summary>
     public string WeaponSprite;
 
-    /// <summary>Kalan atış/vuruş (ağda bilinmez: -1).</summary>
+    /// <summary>Eldeki silahın şarjörü (yakın dövüşte ve bilinmiyorsa -1).</summary>
     public int WeaponShots = -1;
+
+    /// <summary>Silah envanteri (3 yuva); hiç silah yoksa null. Ekranın alt ortasında çizilir.</summary>
+    public WeaponInventoryView Inventory;
 
     /// <summary>Aktif etkiler (sırasız; çizerken <see cref="HudRules.SortByPriority"/> ile dizilir).</summary>
     public readonly List<HudStatus> Statuses = new List<HudStatus>();
@@ -48,6 +51,7 @@ public class HudSnapshot
         Armed = false;
         WeaponSprite = null;
         WeaponShots = -1;
+        Inventory = null;
         Statuses.Clear();
         ChanceText = string.Empty;
     }
