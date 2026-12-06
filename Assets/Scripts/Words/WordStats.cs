@@ -27,4 +27,10 @@ public class WordStats
     public float length;
     /// <summary>Boss'un canı (kaç vuruşta ölür).</summary>
     public int hp;
+    /// <summary>Silah: her merminin nişan yönünden en çok kaç derece saptığı (0 ise GameConfig varsayılanı).</summary>
+    public float spread;
+    /// <summary>Silah: atanı atış yönünün tersine ne kadar ittiği (birim; 0 ise GameConfig varsayılanı).</summary>
+    public float recoil;
+    /// <summary>Silah: iki atış arası en kısa süre (sn; 0 ise GameConfig varsayılanı).</summary>
+    public float fireInterval;
 }

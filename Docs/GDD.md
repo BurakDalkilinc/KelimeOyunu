@@ -102,9 +102,11 @@
 | `stealth` | Hedef alınamaz |
 | `revive` | Elenenlerden biri yeniden doğar |
 | `ignite` | Haritadaki tahtaları tutuşturur (yangın yayılır) |
-| `weapon` | Yazana silah verir: Boşluk itiş yerine ateş eder, mermi değdiği ilk rakibe vurur (kalkan korur, duvar durdurur). Hiçbir silah tek vuruşta elemez: en güçlüler (Tüfek, Silah, Lazer, Arbalet) 2 hasar |
-| `melee` | `weapon` ile birlikte: silah ateş etmez, Boşluk ile önündeki yay içindekilere (menzil `stats.radius`) kelimenin hasarı kadar vurur (Kılıç: 2 hasar, menzil 1,3, 2 vuruş, 10 sn; Sopa). Savuruştan önce 0,2 sn hazırlık (silah parlar, vuracağı yay kırmızı noktalarla görünür, yön kilitlenir; yaydan çıkan kurtulur), vuruştan sonra 0,8 sn bekleme (`GameConfig.swordWindupSeconds`, `swordSwingCooldownSeconds`). Yakın silahlı bot en yakın rakibi kovalar |
+| `weapon` | Yazana silah verir: **sol tıkla fareye doğru ateş** eder (Boşluk itiş olarak kalır; Ayarlar'da "Fareyle nişan" kapalıysa Boşluk baktığın yöne ateş eder), mermi değdiği ilk rakibe vurur (kalkan korur, duvar durdurur). Bkz. "Nişan ve atış". Hiçbir silah tek vuruşta elemez: en güçlüler (Tüfek, Silah, Lazer, Arbalet) 2 hasar |
+| `melee` | `weapon` ile birlikte: silah ateş etmez, sol tıkla (fareye doğru; klavye modunda Boşluk ile) önündeki yay içindekilere (menzil `stats.radius`) kelimenin hasarı kadar vurur (Kılıç: 2 hasar, menzil 1,3, 2 vuruş, 10 sn; Sopa). Savuruştan önce 0,2 sn hazırlık (silah parlar, vuracağı yay kırmızı noktalarla görünür, yön kilitlenir; yaydan çıkan kurtulur), vuruştan sonra 0,8 sn bekleme (`GameConfig.swordWindupSeconds`, `swordSwingCooldownSeconds`). Yakın silahlı bot en yakın rakibi kovalar |
 | `vehicle` | Yazan araca biner (Motor, Araba): süresi bitene kadar hiç durmaz, WASD yön verir, arena kenarından seker, değdiğini kelimenin hasarı kadar ezer (kalkan korur; aynı kişi bir sürüşte bir kez ezilir; uçanlar ezilmez). `stats.count` araçta "kaç kişiyi ezince durur" demektir (ör. araba 1): sınır dolunca araç durur, sürücü sağ salim iner; 0 = sınırsız. `explosive` ile birlikte binaya/duvara çarpınca patlar: sürücü ölür (kalkan kurtarmaz), 2 birim içindekiler 2 ateş hasarı alıp (tutuşur) savrulur, tahtalar tutuşur. `explosive` etiketi olmayan araç eve/duvara çarpınca yalnızca durur, sürücü iner. Botlar en yakın rakibin üstüne sürer |
+| `automatic` | Silahta: sol tık basılı tutulunca silahın atış hızında seri atar (Makineli, Su tabancası); diğer silahlar her tıkta bir atış |
+| `arrow` | Silahta: ok menzil sonunda yere saplanır, birkaç sn görünür (Yay, Arbalet; yalnızca görüntü) |
 | `boss` | Can barlı dev (Godzilla): en yakına saldırır; herkes Boşluk ile vurup canını eritir, son vuran +1 can (canı tamsa kalkan) alır. Canı kalabalığa göre ölçeklenir: kelimenin canı + (canlı oyuncu − 1) × 3. Canı en az 2 olan botlar da yakındaki (14 birim) boss'a gidip vurur (silahlı ya da canı az bot kaçar); botlar 1,5 sn'de bir, oyuncular 0,5 sn'de bir vurur, böylece son vuruşu oyuncunun yapma şansı kalır |
 | `killable` | Tek vuruşta ölen sürü üyesi (anahtar istilası): değen mermi ya da itiş onu öldürür, ödül yok |
 | `shootable` | Mermiyle vurulabilen tek yaratıklı büyük tehdit (Ejderha 12, Anka kuşu 8, Ateş devi 15 can, `stats.hp`): her mermi silahın hasarı kadar can götürür, bitiren boss ödülü alır (+1 can, canı tamsa kalkan). Davranışı değişmez (boss gibi kovalamaz, ev yıkmaz, itişle vurulmaz). Üstünde "Ejderha 9/12" yazar |
@@ -115,6 +117,19 @@
 | `maze` | Labirent (backrooms, küresel): uyarı bitince arena sarı duvarlı labirente döner (düzen sunucuda rastgele, duvarlar ağda senkron); labirentin içinde çıkış kapıları (`exits`) çıkar. Süre bitince kapıda olmayan can kaybeder, duvarlar kalkar |
 | `freeze_watch` | Kırmızı ışık yarışı (küresel): harita askıya alınır, herkes yatay koşu pistinin başına ışınlanır; lamba yeşil/sarı/kırmızı döner, kırmızıda kımıldayan (itilen de) hasar alıp en başa döner. Bitiş çizgisini (`finish_line`) ilk geçen silah alır, sonuncu elenir; sonra herkes eski yerine döner |
 | `shuffle` | Karıştırıcı (ohio): ortada durur; ömrü boyunca 3 sn'de bir haritadaki bütün yaratıkları havuzdan rastgele başka yaratık kılığına sokar (görünüş + hız), bitince eski hâllerine döndürür. Havuz: global olmayan, kendi hızıyla koşan saldırı kelimeleri. Haritada yaratık yoksa 4 rastgele yaratık doğar. Ekran mor-yeşil titrer |
+
+## Nişan ve atış
+
+- **Kontroller:** elinde menzilli silah varken fare imleci piksel bir nişangâha döner; karakter, kolu ve silahı yürüme yönünden bağımsız fareye döner (geri geri yürüyüp ateş edebilirsin). **Sol tık ateş**, **Boşluk her zaman itiş** (silahlı biri de yakın dövüşe girebilir). Kılıç/sopa da fareye doğru savrulur. Hedef seçerken sol tık ateş etmez. Ayarlar "Fareyle nişan: kapalı" → eskisi gibi Boşluk baktığın yöne ateş eder.
+- **Sapma:** her mermi nişan yönünden ± `stats.spread` derece rastgele sapar (tüfek/lazer az, kartopu/domates çok; yazmayan `weaponDefaultSpread` 3°). **Açılma (bloom):** her atış +3° (en çok 12°), ateş kesilince ~0,4 sn'de toparlanır; **koşarken ateş** +6°. Nişangâhın kolları bu açıyla açılıp kapanır.
+- **Atış hızı:** `stats.fireInterval` (makineli 0,1 sn, tüfek 0,6 sn; yazmayan `weaponShotIntervalSeconds`). `automatic` etiketli silah basılı tutulunca seri atar.
+- **Geri tepme:** atan, atış yönünün tersine `stats.recoil` kadar itilir (tüfek 0,45, silah 0,25; fırlatmalar neredeyse hiç); yerel oyuncuda kamera kısa itilir, nişangâh yukarı seker.
+- **Mermi:** gerçek hızla düz uçar, duvarlara (Bober kütüğü, Backrooms duvarı, ev/sığınak duvarları, oyuncu duvarı) ve arena kenarına çarpıp kaybolur; menzil sonunda düşer, ok yere saplanır.
+- **Vuruş hissi:** ateşli silahta (kendi `shotSound`'u olmayan) namlu alevi ve kovan; ateş sesi türe göre (`sfx_shot`, yay `sfx_shot_bow`, fırlatma `sfx_shot_throw`, lazer/değnek `sfx_shot_zap`). Vurulan atış yönünde 0,5 birim itilir ve beyaz parlar; atanın nişangâhında kısa kırmızı X ve "tık" (`sfx_hitmarker`). Hasarlar değişmedi; kutu silahı yine yalnızca iter.
+- **Patlayıcı silah:** şu an `explosive` etiketli silah kelimesi yok (bazuka/el bombası eklenirse "imlecin olduğu yerde patlar" kuralı o zaman yazılacak).
+- **Ağ:** istemci ateşte yalnızca birim nişan yönünü yollar (saniyede en çok 15 istek); host yönü doğrular, atış hızını, sapmayı (kendi rastgelesiyle), mermiyi, çarpışmayı ve geri tepmeyi hesaplar, atışı herkese bildirir (alev/ses). Nişan yönü diğerlerine 1 bayt açı olarak saniyede en çok 10 kez gider (karakter fareye dönsün diye). İsabeti host atanın istemcisine bildirir.
+- **Botlar:** kusursuz değil: hedefi gördükten sonra 0,2-0,5 sn tepki süresi, silahın sapması + açılma + zorluğa göre nişan hatası (kolay 14°, normal 8°, zor 3°), hareketli hedefin önüne nişan almaz. Zorluk `GameConfig.botAimDifficulty` (şimdilik normal).
+- Sayılar `GameConfig` "Nişan ve atış", "Nişangâh ve vuruş hissi", "Bot nişanı"; mantık `ShotSpread`, `Recoil`, `BotAim`, `ShotTracker` (testler `AimAndShotTests`).
 
 ## Harita ve arazi
 Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her maçta tohumdan üretilir (`terrainSeed` 0 ise rastgele); ağ maçında host üretir, herkese durum gider.
@@ -167,6 +182,7 @@ Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her ma�
 - **Ses:** ana ses, müzik, efektler (0–%100). Kaydırıcı değişince hemen uygulanır, tık sesi yeni düzeyde duyulur.
 - **Görüntü:** tam ekran, çözünürlük (ekranın desteklediği boyutlar arasında önceki/sonraki), dikey eşitleme (VSync). "Uygula" ile değişir.
 - **İsim etiketleri:** karakterlerin üstündeki adları gizler/gösterir (yalnızca bu bilgisayarda).
+- **Fareyle nişan:** açık (varsayılan) → silahla sol tık ateş, Boşluk itiş; kapalı → yalnızca klavye, Boşluk baktığın yöne ateş eder.
 - **Dil:** Türkçe ↔ English düğmesi; değişince yazılar hemen değişir ve kaydedilir (bkz. "Dil").
 - Ayarlar açıkken oyun durmaz (çok oyunculu); yalnızca yazma, hareket, itiş ve hedef seçme girdisi oyuna gitmez.
 - Kayıt kişisel ve yerel: `persistentDataPath/settings.json`; bozuk ya da yoksa varsayılanlarla başlanır.

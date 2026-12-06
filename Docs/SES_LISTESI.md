@@ -55,3 +55,8 @@ Kısa tut: 1-3 sn ideal.
 | 44 | Kırmızı ışık: yeşil (tik-tak) | clock tick tock | `sfx_redlight_tick` | ✅ sfx_redlight_tick (üretilmiş) |
 | 45 | Kırmızı ışık: robot dönüyor (sarı) | servo motor whir | `sfx_redlight_turn` | ✅ sfx_redlight_turn (üretilmiş) |
 | 46 | Kırmızı ışık: göz tarıyor (kırmızı) | scanner beep | `sfx_redlight_scan` | ✅ sfx_redlight_scan (üretilmiş) |
+| 47 | Ateşli silah (tabanca, tüfek, makineli) | gunshot retro | `sfx_shot` | ✅ sfx_shot (üretilmiş) |
+| 48 | Yay / arbalet | bow release | `sfx_shot_bow` | ✅ sfx_shot_bow (üretilmiş) |
+| 49 | Fırlatma (kartopu, taş, terlik...) | throw whoosh | `sfx_shot_throw` | ✅ sfx_shot_throw (üretilmiş) |
+| 50 | Lazer / değnek / su tabancası | laser zap | `sfx_shot_zap` | ✅ sfx_shot_zap (üretilmiş) |
+| 51 | İsabet "tık" (hitmarker) | hitmarker click | `sfx_hitmarker` | ✅ sfx_hitmarker (üretilmiş) |

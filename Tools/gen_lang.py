@@ -238,6 +238,7 @@ ROWS = [
     ("match.main_menu", "Ana menü", "Main menu"),
     ("settings.screen_shake", "Ekran sarsıntısı", "Screen shake"),
     ("settings.screen_shake_strength", "Sarsıntı şiddeti", "Shake strength"),
+    ("settings.mouse_aim", "Fareyle nişan", "Mouse aim"),
     ("hit.block", "BLOK", "BLOCK"),
     ("nametag.bot_badge", "[BOT]", "[BOT]"),
     ("hud.ghost", "HAYALET", "GHOST"),

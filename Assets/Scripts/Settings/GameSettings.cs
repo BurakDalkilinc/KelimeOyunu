@@ -36,6 +36,12 @@ public class GameSettings
     /// <summary>Ekran sarsıntısının şiddeti (0..1).</summary>
     [Range(0f, 1f)] public float screenShakeStrength = 1f;
 
+    /// <summary>
+    /// Fareyle nişan: açıkken silahı olan karakter fareye döner, sol tık ateş eder, Boşluk her zaman itiştir. Kapalıyken (yalnızca
+    /// klavye) Boşluk baktığın yöne ateş eder.
+    /// </summary>
+    public bool mouseAim = true;
+
     /// <summary>Dil kodu: "tr" ya da "en" (bkz. <see cref="Language"/>). İlk açılışta sistem dilinden seçilir.</summary>
     public string language = DefaultLanguage;
 

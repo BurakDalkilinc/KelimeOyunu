@@ -1,6 +1,6 @@
 /// <summary>
-/// "weapon": yazana bir silah verir. Silahı tutan oyuncunun Boşluk tuşu itiş yerine ateş eder; mermi baktığı yöne
-/// düz uçar ve değdiği ilk rakibe kelimenin "stats.damage" kadar hasar verir (kalkan engeller, tahta duvar durdurur).
+/// "weapon": yazana bir silah verir. Silahı tutan oyuncu sol tıkla fareye doğru ateş eder (Boşluk itiş olarak kalır; "Fareyle nişan"
+/// kapalıysa Boşluk baktığı yöne ateş eder). Mermi nişan yönünden silahın sapması ("stats.spread") kadar sapıp düz uçar ve değdiği ilk rakibe kelimenin "stats.damage" kadar hasar verir (kalkan engeller, tahta duvar durdurur).
 /// Atış sayısı "stats.count" (yazmıyorsa 1), silahın elde kalma süresi "stats.duration" (yazmıyorsa GameConfig'teki varsayılan).
 /// Mermi hızı "stats.speed", mermi büyüklüğü "stats.radius" (bkz. <see cref="WeaponFire"/>).
 /// </summary>

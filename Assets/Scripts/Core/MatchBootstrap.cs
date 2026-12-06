@@ -85,6 +85,9 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         return false;
     }
 
+    /// <summary>Atıcıların isabet durumu (nişan açılması, bot tepki süresi). Maç kurulunca oluşur.</summary>
+    public ShotTracker Shots { get; private set; }
+
     readonly Dictionary<int, ShoveCooldown> shoveCooldowns = new Dictionary<int, ShoveCooldown>();
     readonly List<PlayerState> shoveStates = new List<PlayerState>();
     readonly List<Vector2> shovePositions = new List<Vector2>();
@@ -96,6 +99,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         Walls.Tick(Time.deltaTime);
         if (Match != null) LooseItems.Update(this, config);
         foreach (ShoveCooldown cooldown in shoveCooldowns.Values) cooldown.Tick(Time.deltaTime);
+        Shots?.Tick(Time.deltaTime);
         TickSwings(Time.deltaTime);
         TickTerrain(Time.deltaTime);
     }
@@ -154,15 +158,17 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
     /// İtiş: bakılan yönde yakındakileri güçlü savurur (<see cref="ShoveRules"/>, savurma mevcut fırlatma sisteminde).
     /// Bekleme süresi dolmadıysa, oyuncu elenmiş ya da uçuyorsa yapılmaz. <paramref name="onlyIfVictims"/> true ise
     /// (botlar) önünde kimse yoksa hak harcanmaz; insan boşa da atabilir (bekleme süresi başlar).
+    /// <paramref name="fireIfArmed"/> true ise silahı olan itmez, baktığı yöne ateş eder (botlar ve "Fareyle nişan" kapalı oyuncu);
+    /// fareyle nişan alan oyuncu için false: Boşluk her zaman itiştir, ateş sol tıktır (<see cref="TryFire"/>).
     /// </summary>
-    public bool TryShove(int playerId, bool onlyIfVictims)
+    public bool TryShove(int playerId, bool onlyIfVictims, bool fireIfArmed = true)
     {
         if (Match == null || config == null) return false;
 
-        // Silahı olan Boşluk'la itmez, ateş eder.
         PlayerState armed = FindPlayer(playerId);
         if (armed != null && armed.Status.IsDriving) return false; // Araç sürerken Boşluk bir şey yapmaz
-        if (armed != null && armed.IsAlive && armed.Status.HasWeapon) return TryFireWeapon(armed, onlyIfVictims);
+        if (fireIfArmed && armed != null && armed.IsAlive && armed.Status.HasWeapon)
+            return TryFireWeapon(armed, null, onlyIfVictims, false, true);
 
         ShoveCooldown cooldown = ShoveCooldownOf(playerId);
         if (!cooldown.IsReady) return false;
@@ -216,16 +222,32 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
     }
 
     /// <summary>
-    /// Silahla ateş: insan baktığı yöne, bot menzildeki en yakın rakibe nişan alır (kimse yoksa atış harcamaz).
+    /// Sol tık: fareyle nişan alan oyuncu <paramref name="aim"/> yönüne ateş eder (kılıç/sopa o yöne savrulur).
+    /// <paramref name="newPress"/> false ise (tuş basılı tutuluyor) yalnızca otomatik silah seri atar. <paramref name="moving"/>: koşarken
+    /// ateş isabeti düşürür. Yazarken, elenince, araç sürerken ya da silah yokken bir şey yapmaz.
     /// </summary>
-    bool TryFireWeapon(PlayerState shooter, bool onlyIfVictims)
+    public bool TryFire(int playerId, Vector2 aim, bool newPress, bool moving)
+    {
+        if (Match == null || config == null) return false;
+        PlayerState shooter = FindPlayer(playerId);
+        if (shooter == null || !shooter.IsAlive || !shooter.Status.HasWeapon || shooter.Status.IsDriving) return false;
+        if (!AimAngleCodec.TrySanitize(aim, out Vector2 direction)) return false;
+        return TryFireWeapon(shooter, direction, false, moving, newPress);
+    }
+
+    /// <summary>
+    /// Silahla ateş: insan nişan yönüne (verilmediyse baktığı yöne), bot menzildeki en yakın hedefe tepki süresinden sonra ve
+    /// hatalı nişanla ateş eder (kimse yoksa atış harcamaz). Sapma, açılma ve geri tepme <see cref="ShotTracker"/>'da.
+    /// </summary>
+    bool TryFireWeapon(PlayerState shooter, Vector2? aim, bool onlyIfVictims, bool moving, bool newPress)
     {
         if (!TryGetPosition(shooter.Id, out Vector2 from)) return false;
+        if (!ShotTracker.TriggerAllows(shooter.Status.Weapon, newPress)) return false;
 
         // Kılıç/sopa: ateş etmez, önündekini biçer.
         if (MeleeRules.IsMelee(shooter.Status.Weapon))
         {
-            Vector2 facing = TryGetFacing(shooter.Id, out Vector2 face) ? face : Vector2.up;
+            Vector2 facing = aim ?? (TryGetFacing(shooter.Id, out Vector2 face) ? face : Vector2.up);
             WordEntry melee = shooter.Status.Weapon;
             if (onlyIfVictims && MeleeRules.Strike(shooter, from, facing, melee, this, config, false, meleeVictims) == 0) return false;
             if (!MeleeRules.TryBeginSwing(shooter, facing, config)) return false;
@@ -238,20 +260,27 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
             return true;
         }
 
-        if (SpawnCreature == null) return false;
+        if (SpawnCreature == null || Shots == null) return false;
 
         Vector2 direction;
         if (onlyIfVictims)
         {
+            // Bot: hedefi tepki süresi kadar görmeden ateş etmez; hareketli hedefin önüne nişan almaz.
             IEnumerable<CreatureModel> creatures = CreatureSource != null ? CreatureSource() : null;
-            if (!WeaponFire.TryAimForBot(shooter, from, this, creatures, config.weaponRange * 0.8f, out direction)) return false;
+            bool found = WeaponFire.TryAimForBot(shooter, from, this, creatures, config.weaponRange * 0.8f, out direction, out object target);
+            if (!Shots.BotReady(shooter.Id, found ? target : null)) return false;
         }
-        else direction = TryGetFacing(shooter.Id, out Vector2 f) ? f : Vector2.up;
+        else direction = aim ?? (TryGetFacing(shooter.Id, out Vector2 f) ? f : Vector2.up);
 
-        bool fromCrate = shooter.Status.IsCrateWeapon; // Son atışta silah düşer: önce sor
-        if (!shooter.Status.TryUseWeaponShot(config.weaponShotIntervalSeconds, out WordEntry weapon)) return false;
+        if (!Shots.TryShoot(shooter, from, direction, moving, onlyIfVictims, new ArenaBounds(config.arenaSize), out ShotResult shot)) return false;
 
-        SpawnCreature(WeaponFire.Build(shooter, weapon, from, direction, config, new ArenaBounds(config.arenaSize), fromCrate));
+        SpawnCreature(shot.Projectile);
+        if (shot.Recoil != Vector2.zero) TryApplyKnockback(shooter.Id, shot.Recoil); // Geri tepme: atan hafifçe geri itilir
+
+        // Görüntü ve ses: gövde atış yönüne döner, namlu alevi, kovan, ateş sesi.
+        bool local = avatars.TryGetValue(shooter.Id, out Transform shooterBody) && shooterBody != null && shooterBody.GetComponent<PlayerController>() != null;
+        if (shooterBody != null) CharacterStackVisual.Attach(shooterBody.gameObject).Face(shot.Direction);
+        WeaponShotFx.Play(from, shot.Direction, shot.Weapon, local);
         return true;
     }
 
@@ -329,6 +358,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         }
 
         Random = config.CreateRandom();
+        Shots = new ShotTracker(config, config.CreateRandom()); // Ayrı kaynak: zar ve bot sırası değişmesin
         var arena = new ArenaBounds(config.arenaSize);
 
         // Arazi: haritayı üret, engelleri (oyuncu duvarları + haritadaki duvarlar) birleştir.

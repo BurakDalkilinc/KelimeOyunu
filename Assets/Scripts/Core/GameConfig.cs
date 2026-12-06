@@ -548,6 +548,94 @@ public class GameConfig : ScriptableObject
     [Tooltip("İki atış arası en kısa süre (sn).")]
     [Min(0f)] public float weaponShotIntervalSeconds = 0.35f;
 
+    [Header("Nişan ve atış (fareyle nişan, sapma, geri tepme)")]
+    [Tooltip("Silah kelimesi 'spread' yazmıyorsa her merminin nişan yönünden en çok sapması (derece, ±).")]
+    [Range(0f, 45f)] public float weaponDefaultSpread = 3f;
+
+    [Tooltip("Her atış nişanı bu kadar derece açar (bloom); art arda atış isabeti düşürür.")]
+    [Range(0f, 30f)] public float weaponBloomPerShot = 3f;
+
+    [Tooltip("Atışlarla biriken nişan açılmasının en fazlası (derece).")]
+    [Range(0f, 60f)] public float weaponBloomMax = 12f;
+
+    [Tooltip("Ateş kesilince en büyük açılmanın tamamen toparlanma süresi (sn).")]
+    [Min(0.05f)] public float weaponBloomRecoverSeconds = 0.4f;
+
+    [Tooltip("Koşarken ateş edince sapmaya eklenen derece.")]
+    [Range(0f, 45f)] public float weaponMovingSpread = 6f;
+
+    [Tooltip("Silah kelimesi 'recoil' yazmıyorsa atanı geri iten mesafe (birim).")]
+    [Min(0f)] public float weaponDefaultRecoil = 0.05f;
+
+    [Tooltip("Geri tepme kameranın atış yönünün tersine itilme payı (geri tepme mesafesinin katı).")]
+    [Min(0f)] public float weaponRecoilCameraKick = 0.4f;
+
+    [Tooltip("Mermi değen oyuncuyu atış yönünde bu kadar iter (birim; can kaybına ek, kutu silahında değil).")]
+    [Min(0f)] public float bulletHitPush = 0.5f;
+
+    [Tooltip("Ağ: nişan yönü (1 bayt açı) diğer oyunculara saniyede en çok bu kadar kez gider.")]
+    [Min(1f)] public float aimNetSendRate = 10f;
+
+    [Tooltip("Ağ: bir istemcinin saniyede gönderebileceği en fazla ateş isteği (silahın atış hızı zaten host'ta sayılır).")]
+    [Min(1f)] public float fireRequestsPerSecond = 15f;
+
+    [Tooltip("Ok (\"arrow\" etiketli silah) menzil sonunda yere saplanıp bu kadar sn görünür.")]
+    [Min(0f)] public float stuckArrowSeconds = 3f;
+
+    [Header("Nişangâh ve vuruş hissi")]
+    [Tooltip("Nişangâh kollarının uzunluğu ve kalınlığı (ekran pikseli, 1080p referans).")]
+    [Min(1f)] public float crosshairArmLength = 9f;
+    [Min(1f)] public float crosshairThickness = 3f;
+
+    [Tooltip("Sapma 0 iken kolların merkezden boşluğu (piksel) ve bir derece sapmanın ekranda açtığı boşluk (piksel).")]
+    [Min(0f)] public float crosshairBaseGap = 5f;
+    [Min(0f)] public float crosshairGapPerDegree = 1.6f;
+
+    public Color crosshairColor = new Color(1f, 1f, 1f, 0.95f);
+    public Color crosshairOutlineColor = new Color(0f, 0f, 0f, 0.75f);
+
+    [Tooltip("Atışta nişangâhın yukarı sekmesi (piksel; geri tepme mesafesinin bu katı) ve geri dönme süresi (sn).")]
+    [Min(0f)] public float crosshairKickPixels = 40f;
+    [Min(0.01f)] public float crosshairKickSeconds = 0.12f;
+
+    [Tooltip("İsabette nişangâhta kırmızı X (hitmarker) kalma süresi (sn) ve boyu (piksel).")]
+    [Min(0f)] public float hitmarkerSeconds = 0.25f;
+    [Min(1f)] public float hitmarkerSize = 10f;
+    public Color hitmarkerColor = new Color(1f, 0.2f, 0.2f, 1f);
+
+    [Tooltip("İsabet 'tık' sesi ve düzeyi.")]
+    public string hitmarkerSound = "sfx_hitmarker";
+    [Range(0f, 1f)] public float hitmarkerVolume = 0.6f;
+
+    [Tooltip("Silah kelimesi 'shotSound' yazmıyorsa her atışta çalan ses; düzeyi (başkasının atışı daha kısık).")]
+    public string weaponShotSound = "sfx_shot";
+    [Range(0f, 1f)] public float weaponShotVolume = 0.55f;
+    [Range(0f, 1f)] public float weaponOtherShotVolume = 0.3f;
+    [Min(0f)] public float weaponShotSoundCooldown = 0.05f;
+
+    [Tooltip("Namlu alevi boyu (birim) ve kovan fırlaması (yalnızca 'shotSound' yazmayan, yani ateşli silahlarda).")]
+    [Min(0f)] public float muzzleFlashSize = 0.45f;
+    public Color muzzleFlashColor = new Color(1f, 0.85f, 0.35f, 0.95f);
+    [Min(0f)] public float casingSize = 0.09f;
+
+    [Header("Bot nişanı")]
+    [Tooltip("Botların nişan zorluğu (kolay: yavaş ve dağınık, zor: hızlı ve isabetli).")]
+    public BotAimDifficulty botAimDifficulty = BotAimDifficulty.Normal;
+
+    [Tooltip("Bot hedefi görünce ateş etmeden önce bekler (sn, en az-en çok; zorluğa göre çarpılır).")]
+    [Min(0f)] public float botReactionMinSeconds = 0.2f;
+    [Min(0f)] public float botReactionMaxSeconds = 0.5f;
+
+    [Tooltip("Botun nişan hatası (derece, ±): kolay / normal / zor. Silahın sapması ve bloom üstüne eklenir.")]
+    [Range(0f, 45f)] public float botAimErrorEasy = 14f;
+    [Range(0f, 45f)] public float botAimErrorNormal = 8f;
+    [Range(0f, 45f)] public float botAimErrorHard = 3f;
+
+    [Tooltip("Bot tepki süresinin zorluğa göre katı: kolay / normal / zor.")]
+    [Min(0f)] public float botReactionScaleEasy = 1.6f;
+    [Min(0f)] public float botReactionScaleNormal = 1f;
+    [Min(0f)] public float botReactionScaleHard = 0.6f;
+
     [Tooltip("Yakın dövüş silahı (melee: kılıç, sopa) savurmadan önceki hazırlık (sn). Bu sürede silah parlar ve önündeki yay görünür; hedef kaçabilir.")]
     [Min(0f)] public float swordWindupSeconds = 0.2f;
 

@@ -45,8 +45,11 @@ public static class TagRegistry
         new BuilderTag(),
         new ShuffleTag(), new MazeTag(), new FreezeWatchTag());
 
-    /// <summary>Hız zaten kelimenin değerinden geldiği için ek davranışı olmayan etiketler.</summary>
-    public static readonly IReadOnlyCollection<string> LabelOnlyTags = new[] { "slow", "fast", "armored" };
+    /// <summary>
+    /// Yaratık davranışı olmayan, yalnızca türü söyleyen etiketler: hız kelimenin değerinden gelir ("slow", "fast"), "armored" etiket;
+    /// silahta "automatic" basılı tutunca seri atar, "arrow" oku menzil sonunda yere saplanır (bkz. <see cref="WeaponFire"/>).
+    /// </summary>
+    public static readonly IReadOnlyCollection<string> LabelOnlyTags = new[] { "slow", "fast", "armored", WeaponFire.AutomaticTag, WeaponFire.ArrowTag };
 
     /// <summary>Henüz uygulanmamış etiketler. Sıradaki gruplarda tek tek uygulanacak.</summary>
     public static readonly IReadOnlyCollection<string> PendingTags = new string[0];

@@ -46,6 +46,7 @@ public class NetTargetPicker : MonoBehaviour
             return;
         }
 
+        AimInput.MarkTargetPicking(); // Seçerken sol tık ateş etmesin
         NetworkPlayer hovered = FindAt(MouseWorldPosition());
         ring.gameObject.SetActive(hovered != null);
         if (hovered == null) return;

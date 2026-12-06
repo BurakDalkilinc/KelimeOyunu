@@ -109,7 +109,7 @@ public class SettingsScreen : MonoBehaviour
 
         UiDraw.Fill(new Rect(0, 0, width, height), config.collectionBackdropColor);
 
-        const int rowCount = 10;
+        const int rowCount = 11;
         float p = config.collectionPadding;
         float gap = config.collectionCardSpacing;
         float row = config.settingsRowHeight;
@@ -132,6 +132,7 @@ public class SettingsScreen : MonoBehaviour
         settings.showNameTags = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.NameTags, settings.showNameTags); y += row;
         settings.screenShake = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.ScreenShake, settings.screenShake); y += row;
         PercentRow(new Rect(inner.x, y, inner.width, row), SettingsText.ScreenShakeStrength, ref settings.screenShakeStrength, settings.screenShake); y += row;
+        settings.mouseAim = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.MouseAim, settings.mouseAim); y += row;
         LanguageRow(new Rect(inner.x, y, inner.width, row)); y += row;
 
         y += gap;

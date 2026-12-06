@@ -41,6 +41,12 @@ public class WordEntry
     public string sound;
 
     /// <summary>
+    /// İsteğe bağlı, yalnızca menzilli silahlarda: her atışta çalan ses (ör. "sfx_shot_bow"). Boşsa GameConfig'teki varsayılan
+    /// ateş sesi çalar (bkz. <see cref="WeaponFire.ShotSound"/>).
+    /// </summary>
+    public string shotSound;
+
+    /// <summary>
     /// İsteğe bağlı görsel tema (büyük tehditlerde): "nuke", "solar", "ice", "toxic", "lava". Uyarı süresince ekranın rengi ve
     /// parçacıklar, etki anındaki parlamanın rengi buna göre seçilir (bkz. <see cref="ThreatFxPreset"/>). Kural değiştirmez.
     /// </summary>

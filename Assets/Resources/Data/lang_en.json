@@ -209,6 +209,7 @@
     {"key": "match.main_menu", "value": "Main menu"},
     {"key": "settings.screen_shake", "value": "Screen shake"},
     {"key": "settings.screen_shake_strength", "value": "Shake strength"},
+    {"key": "settings.mouse_aim", "value": "Mouse aim"},
     {"key": "hit.block", "value": "BLOCK"},
     {"key": "nametag.bot_badge", "value": "[BOT]"},
     {"key": "hud.ghost", "value": "GHOST"},

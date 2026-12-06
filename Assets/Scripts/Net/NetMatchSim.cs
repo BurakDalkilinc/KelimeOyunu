@@ -295,10 +295,26 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         return next;
     }
 
+    /// <summary>Atıcıların isabet durumu (nişan açılması, bot tepki süresi).</summary>
+    public ShotTracker Shots => shots ?? (shots = new ShotTracker(config, new Random(random.Next())));
+    ShotTracker shots;
+
     public bool TryFireWeapon(PlayerState shooter, Vector2 facing, bool onlyIfVictims)
     {
+        return TryFireWeapon(shooter, facing, onlyIfVictims, false, true, out _);
+    }
+
+    /// <summary>
+    /// Silahla ateş (host'ta): insan <paramref name="facing"/> (nişan) yönüne, bot menzildeki en yakın hedefe tepki süresinden sonra
+    /// hatalı nişanla. <paramref name="newPress"/> false ise (tetik basılı tutuluyor) yalnızca otomatik silah seri atar. Menzilli atış
+    /// olduysa <paramref name="shot"/> doludur (görüntü için yön ve silah); yakın dövüşte <see cref="ShotResult.Weapon"/> boştur.
+    /// </summary>
+    public bool TryFireWeapon(PlayerState shooter, Vector2 facing, bool onlyIfVictims, bool moving, bool newPress, out ShotResult shot)
+    {
+        shot = default;
         if (shooter == null || !shooter.IsAlive || !shooter.Status.HasWeapon) return false;
         if (!avatars.TryGetPosition(shooter.Id, out Vector2 from)) return false;
+        if (!ShotTracker.TriggerAllows(shooter.Status.Weapon, newPress)) return false;
 
         // Kılıç/sopa: ateş etmez, önündekini biçer.
         if (MeleeRules.IsMelee(shooter.Status.Weapon))
@@ -310,12 +326,17 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         }
 
         Vector2 direction = facing;
-        if (onlyIfVictims && !WeaponFire.TryAimForBot(shooter, from, this, Models(), config.weaponRange * 0.8f, out direction)) return false;
+        if (onlyIfVictims)
+        {
+            // Bot: hedefi tepki süresi kadar görmeden ateş etmez; hareketli hedefin önüne nişan almaz.
+            bool found = WeaponFire.TryAimForBot(shooter, from, this, Models(), config.weaponRange * 0.8f, out direction, out object target);
+            if (!Shots.BotReady(shooter.Id, found ? target : null)) return false;
+        }
 
-        bool fromCrate = shooter.Status.IsCrateWeapon; // Son atışta silah düşer: önce sor
-        if (!shooter.Status.TryUseWeaponShot(config.weaponShotIntervalSeconds, out WordEntry weapon)) return false;
+        if (!Shots.TryShoot(shooter, from, direction, moving, onlyIfVictims, arena, out shot)) return false;
 
-        Add(WeaponFire.Build(shooter, weapon, from, direction, config, arena, fromCrate), string.Empty, false);
+        Add(shot.Projectile, string.Empty, false);
+        if (shot.Recoil != Vector2.zero) avatars.TryApplyKnockback(shooter.Id, shot.Recoil); // Geri tepme host'ta
         return true;
     }
 
@@ -349,6 +370,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     /// <summary>Tüm yaratıkları ve oyuncu etkilerini (kalkan, yavaşlama...) <paramref name="deltaSeconds"/> kadar ilerletir.</summary>
     public void Tick(float deltaSeconds)
     {
+        shots?.Tick(deltaSeconds);
         foreach (PlayerState player in match.Players)
         {
             if (player.IsGhost) player.Status.Clear(); // Elenenin üstünde etki kalmaz

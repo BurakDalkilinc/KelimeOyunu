@@ -59,6 +59,8 @@ public class CreatureView : MonoBehaviour
             // Öldürülen boss ve öldürülebilir sürü üyesi (anahtar) parçalara ayrılır (süresi bitip giden değil).
             if ((Model.HasHealthBar && Model.BossHealth <= 0 || Model.WasKilled) && bodyRenderer != null)
                 Gore.Explode(bodyRenderer.sprite, Model.Position, bodyRenderer.bounds.size.x, bodyRenderer.color);
+            else if (Model.ProjectileSpent && Model.Word != null && Model.Word.HasTag(WeaponFire.ArrowTag) && bodyRenderer != null)
+                StuckArrowEffect.Spawn(Model.Position, Model.Velocity, bodyRenderer.sprite, bodyRenderer.bounds.size.x); // Ok yere saplanır
             else CreatureFx.Vanished(Model.Position, Model.Radius, Model.IsProjectile, Model.IsStrike); // Süresi bitince puf
             Destroy(gameObject);
         }

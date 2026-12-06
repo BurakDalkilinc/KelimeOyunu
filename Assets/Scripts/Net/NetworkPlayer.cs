@@ -65,6 +65,14 @@ public class NetworkPlayer : NetworkBehaviour
     /// <summary>Kömürleşme (0..1); her istemci karakteri o kadar karartır.</summary>
     readonly NetworkVariable<float> charLevel = new NetworkVariable<float>(0f);
 
+    /// <summary>
+    /// Fareyle nişan: yön (1 bayt açı, bkz. <see cref="AimAngleCodec"/>) ve nişan alıyor mu. Sahibi yazar (saniyede en çok
+    /// <see cref="GameConfig.aimNetSendRate"/>); herkes karakteri ve kolunu fareye döndürür. Yalnızca görüntü ve itiş yönü:
+    /// ateşin yönü <see cref="FireRpc"/> ile ayrıca gider ve host doğrular.
+    /// </summary>
+    readonly NetworkVariable<byte> aimAngle = new NetworkVariable<byte>(64, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    readonly NetworkVariable<bool> aiming = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
     readonly KnockbackMotion knockback = new KnockbackMotion();
     readonly GroundMotion groundMotion = new GroundMotion();
 
@@ -84,6 +92,18 @@ public class NetworkPlayer : NetworkBehaviour
     float shoveSyncTimer;
     float shoveLeftChangedAt;
     PressEdge shoveEdge;
+
+    // Ateş (sol tık): istemci yalnızca nişan yönünü yollar; atış hızını, sapmayı, mermiyi host hesaplar.
+    RpcRateLimiter fireLimiter;
+    PressEdge fireEdge;
+    float fireSendWait;
+    float aimSendWait;
+    bool localAiming;
+    Vector2 localAim = Vector2.up;
+    bool serverMoving;
+    readonly ShotSpread localSpread = new ShotSpread(); // Yalnızca nişangâhın açılması için tahmin (asıl sapma host'ta)
+    WordEntry localWeapon;
+    CharacterStackVisual stackVisual;
 
     SpriteRenderer spriteRenderer;
     ArenaBounds arena;
@@ -141,6 +161,7 @@ public class NetworkPlayer : NetworkBehaviour
 
         isBot.Value = true;
         serverInput = Vector2.zero;
+        if (IsOwner) aiming.Value = false; // Sahibi koptu: artık fareyle nişan yok
         botBrain = new BotBrain(config, arena ?? new ArenaBounds(config.arenaSize), new System.Random(playerId.Value * 7919 + 1));
     }
 
@@ -226,6 +247,7 @@ public class NetworkPlayer : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         Everyone.Remove(this);
+        ShotEvents.Hit -= OnServerShotHit;
         if (registeredId >= 0 && ServerAvatars.TryGetValue(registeredId, out NetworkPlayer current) && current == this)
             ServerAvatars.Remove(registeredId);
         registeredId = -1;
@@ -258,6 +280,8 @@ public class NetworkPlayer : NetworkBehaviour
 
         registeredId = playerId.Value;
         ServerAvatars[registeredId] = this;
+        fireLimiter = new RpcRateLimiter(config.fireRequestsPerSecond, config.fireRequestsPerSecond);
+        ShotEvents.Hit += OnServerShotHit;
     }
 
     /// <summary>İnsan oyuncunun başlangıç yeri: bağlantı numarasına göre iç halkada bir nokta.</summary>
@@ -326,6 +350,24 @@ public class NetworkPlayer : NetworkBehaviour
         string held = weaponSprite.Value.ToString();
         CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite = IsGhost || string.IsNullOrEmpty(held) ? null : held; // Silah elde
         AimLineVisual.Attach(gameObject).Visible = !IsGhost && (Status & StatusFlags.CrateWeapon) != 0; // Kutu silahı: nişan çizgisi
+        UpdateAimLook();
+    }
+
+    /// <summary>
+    /// Silahı olan karakter nişan yönüne döner: kendi karakterin doğrudan farene, başkasınınki ağdan gelen açıya. Silahsızken yürüdüğü yöne.
+    /// </summary>
+    void UpdateAimLook()
+    {
+        if (stackVisual == null) stackVisual = GetComponent<CharacterStackVisual>();
+        if (stackVisual == null) return;
+
+        bool armed = !IsGhost && (Status & StatusFlags.Weapon) != 0 && (Status & StatusFlags.Vehicle) == 0;
+        Vector2? aim = null;
+        if (armed && IsOwner && !isBot.Value) aim = localAiming ? localAim : (Vector2?)null;
+        else if (armed && aiming.Value) aim = AimAngleCodec.Decode(aimAngle.Value);
+        stackVisual.AimDirection = aim;
+
+        if (config != null) localSpread.Tick(Time.deltaTime, config);
     }
 
     FallAnimation fall;
@@ -380,6 +422,7 @@ public class NetworkPlayer : NetworkBehaviour
             // Savrulan bot kendi yürümez; yürüseydi "lav/uçuruma girme" engeli onu kenara geri iterdi.
             bool stunnedBot = isBot.Value && knockback.IsActive;
             Vector2 input = falling || stunnedBot ? Vector2.zero : isBot.Value ? BotDirection(dt, next, sim, state) : serverInput;
+            serverMoving = input != Vector2.zero; // Koşarken ateş isabeti düşürür
             if (input != Vector2.zero) facing = input.normalized;
             if (isBot.Value && botBossFacing.HasValue) facing = botBossFacing.Value; // Saldırdığı boss'a bakar
 
@@ -430,6 +473,7 @@ public class NetworkPlayer : NetworkBehaviour
 
             int flags = (int)StatusFlagsUtil.Of(state.Status);
             if (state.Status.HasWeapon) flags |= (int)StatusFlags.Weapon;
+            if (state.Status.HasWeapon && MeleeRules.IsMelee(state.Status.Weapon)) flags |= (int)StatusFlags.MeleeWeapon; // Nişangâh yok
             if (state.IsAlive && state.Status.IsCrateWeapon) flags |= (int)StatusFlags.CrateWeapon; // Herkes nişan çizgisini görsün
             if (state.Status.IsDriving) flags |= (int)StatusFlags.Vehicle;
             if (state.Status.IsBurning) flags |= (int)StatusFlags.Burning;
@@ -480,31 +524,21 @@ public class NetworkPlayer : NetworkBehaviour
     }
 
     /// <summary>
-    /// İtiş (host'ta): bekleme süresi doluysa, karakter yaşıyor ve uçmuyorsa bakılan yönde yakındakileri güçlü savurur.
-    /// <paramref name="onlyIfVictims"/> true ise (botlar) önünde kimse yoksa hak harcanmaz.
+    /// İtiş (host'ta): bekleme süresi doluysa, karakter yaşıyor ve uçmuyorsa bakılan yönde (fareyle nişan alıyorsa fareye doğru)
+    /// yakındakileri güçlü savurur. <paramref name="onlyIfVictims"/> true ise (botlar) önünde kimse yoksa hak harcanmaz.
+    /// <paramref name="fireIfArmed"/> true ise (botlar, "Fareyle nişan" kapalı oyuncu) silahı olan itmez, baktığı yöne ateş eder.
     /// </summary>
-    bool ServerTryShove(bool onlyIfVictims)
+    bool ServerTryShove(bool onlyIfVictims, bool fireIfArmed = true)
     {
         NetMatchSim sim = channel != null ? channel.Sim : null;
         PlayerState me = sim != null ? sim.FindPlayer(playerId.Value) : null;
 
         if (me != null && me.Status.IsDriving) return false; // Araç sürerken Boşluk bir şey yapmaz
 
-        // Silahı olan Boşluk'la itmez, ateş eder.
-        if (me != null && me.IsAlive && me.Status.HasWeapon)
-        {
-            WordEntry weapon = me.Status.Weapon;
-            bool used = sim.TryFireWeapon(me, facing, onlyIfVictims);
-            if (used && MeleeRules.IsMelee(weapon))
-            {
-                // Kılıç/sopa savuruşunu herkes görsün.
-                swingSprite.Value = new FixedString32Bytes(SpriteLibrary.NameFor(weapon));
-                swingDirection.Value = facing;
-                swingReach.Value = MeleeRules.Reach(weapon, config);
-                swingCount.Value++;
-            }
-            return used;
-        }
+        if (fireIfArmed && me != null && me.IsAlive && me.Status.HasWeapon)
+            return ServerFire(sim, me, facing, onlyIfVictims, true);
+
+        Vector2 shoveFacing = ShoveFacing(me);
 
         if (me == null || !me.IsAlive || me.Status.IsFlying || shoveCooldown == null || !shoveCooldown.IsReady) return false;
 
@@ -523,24 +557,69 @@ public class NetworkPlayer : NetworkBehaviour
         }
         if (myIndex < 0) return false;
 
-        ShoveRules.Find(myIndex, facing, shovePositions, shoveSolid, config.shoveRange, config.shoveHalfAngleDegrees, config.shoveDistance, shoveHits);
+        ShoveRules.Find(myIndex, shoveFacing, shovePositions, shoveSolid, config.shoveRange, config.shoveHalfAngleDegrees, config.shoveDistance, shoveHits);
 
         // Önündeki boss'a da vurur (boss dövmek için bekleme kısa).
-        int bosses = BossRules.HitBosses(sim.CreatureModels, me, shovePositions[myIndex], facing, config, apply: false);
-        int logs = WallBreakRules.HitWalls(sim.Walls, shovePositions[myIndex], facing, config, apply: false); // Bober kütükleri
+        int bosses = BossRules.HitBosses(sim.CreatureModels, me, shovePositions[myIndex], shoveFacing, config, apply: false);
+        int logs = WallBreakRules.HitWalls(sim.Walls, shovePositions[myIndex], shoveFacing, config, apply: false); // Bober kütükleri
         if (onlyIfVictims && shoveHits.Count == 0 && bosses == 0 && logs == 0) return false;
-        if (logs > 0) WallBreakRules.HitWalls(sim.Walls, shovePositions[myIndex], facing, config, apply: true);
+        if (logs > 0) WallBreakRules.HitWalls(sim.Walls, shovePositions[myIndex], shoveFacing, config, apply: true);
 
         if (bosses > 0)
         {
             shoveCooldown.TryUse(BossRules.HitCooldown(me, config));
-            BossRules.HitBosses(sim.CreatureModels, me, shovePositions[myIndex], facing, config, apply: true);
+            BossRules.HitBosses(sim.CreatureModels, me, shovePositions[myIndex], shoveFacing, config, apply: true);
         }
         else shoveCooldown.TryUse();
         shoveLeft.Value = shoveCooldown.Remaining;
         shoveCount.Value++;
         foreach (ShoveHit hit in shoveHits) shoveAvatars[hit.Index].ApplyKnockback(hit.Push);
         return true;
+    }
+
+    /// <summary>İtiş yönü: silahı olan insan fareyle nişan alıyorsa nişan yönü, değilse son yürüdüğü yön.</summary>
+    Vector2 ShoveFacing(PlayerState me)
+    {
+        bool aimingArmed = !isBot.Value && aiming.Value && me != null && me.Status.HasWeapon;
+        return aimingArmed ? AimAngleCodec.Decode(aimAngle.Value) : facing;
+    }
+
+    /// <summary>
+    /// Ateş (host'ta): <see cref="NetMatchSim.TryFireWeapon(PlayerState, Vector2, bool, bool, bool, out ShotResult)"/> ile atar;
+    /// kılıç/sopa savuruşunu, menzilli atışın namlu alevini ve sesini herkese bildirir.
+    /// </summary>
+    bool ServerFire(NetMatchSim sim, PlayerState me, Vector2 direction, bool onlyIfVictims, bool newPress)
+    {
+        WordEntry weapon = me.Status.Weapon;
+        if (!sim.TryFireWeapon(me, direction, onlyIfVictims, serverMoving, newPress, out ShotResult shot)) return false;
+
+        if (MeleeRules.IsMelee(weapon))
+        {
+            // Kılıç/sopa savuruşunu herkes görsün.
+            swingSprite.Value = new FixedString32Bytes(SpriteLibrary.NameFor(weapon));
+            swingDirection.Value = direction;
+            swingReach.Value = MeleeRules.Reach(weapon, config);
+            swingCount.Value++;
+        }
+        else if (shot.Weapon != null) ShotRpc(shot.Direction, new FixedString32Bytes(shot.Weapon.id ?? string.Empty));
+        return true;
+    }
+
+    /// <summary>Sol tık (host'ta): nişan yönünü doğrular ve ateş eder. Elenmiş, silahsız ya da araç süren için bir şey yapmaz.</summary>
+    void ServerTryFire(Vector2 aim, bool newPress)
+    {
+        NetMatchSim sim = channel != null ? channel.Sim : null;
+        PlayerState me = sim != null ? sim.FindPlayer(playerId.Value) : null;
+        if (me == null || !me.IsAlive || !me.Status.HasWeapon || me.Status.IsDriving) return;
+        if (!AimAngleCodec.TrySanitize(aim, out Vector2 direction)) return;
+        ServerFire(sim, me, direction, false, newPress);
+    }
+
+    /// <summary>Host'ta: bu karakterin mermisi birine değdi; sahibinin nişangâhında X çıksın.</summary>
+    void OnServerShotHit(int shooterId)
+    {
+        if (!IsSpawned || isBot.Value || shooterId != playerId.Value) return;
+        HitmarkerRpc();
     }
 
     Vector2 BotDirection(float dt, Vector2 at, NetMatchSim sim, PlayerState state)
@@ -596,13 +675,17 @@ public class NetworkPlayer : NetworkBehaviour
         bool typing = IsTypingTurn();
         Vector2 input = typing ? Vector2.zero : ReadMoveInput();
 
-        // Boşluk: itiş. Yazma sırasında ve elenince çalışmaz.
+        // Boşluk: itiş (fareyle nişanda silah elindeyken de). "Fareyle nişan" kapalıysa silahı olan Boşluk'la ateş eder.
+        // Yazma sırasında ve elenince çalışmaz.
+        bool mouseAim = AimInput.Enabled;
         var keyboard = Keyboard.current;
         if (shoveEdge.Update(keyboard != null && keyboard.spaceKey.isPressed) && !typing && !IsGhost && !UiInputBlock.IsBlocked)
         {
-            if (IsServer) ServerTryShove(false);
-            else ShoveRpc();
+            if (IsServer) ServerTryShove(false, !mouseAim);
+            else ShoveRpc(!mouseAim);
         }
+
+        UpdateAimInput(typing, mouseAim, input != Vector2.zero);
 
         if (IsServer)
         {
@@ -613,6 +696,43 @@ public class NetworkPlayer : NetworkBehaviour
         if (input == lastSentInput) return;
         lastSentInput = input;
         MoveInputRpc(input);
+    }
+
+    /// <summary>
+    /// Fareyle nişan (sahibinde): silahı varken yön fareden okunur, seyrek olarak herkese yayılır, nişangâh çizilir; sol tık host'a
+    /// ateş isteği yollar (basılı tutunca saniyede en çok <see cref="GameConfig.fireRequestsPerSecond"/>; seri atışa host karar verir).
+    /// </summary>
+    void UpdateAimInput(bool typing, bool mouseAim, bool moving)
+    {
+        bool armed = !IsGhost && !typing && !UiInputBlock.IsBlocked
+                     && (Status & StatusFlags.Weapon) != 0 && (Status & StatusFlags.Vehicle) == 0;
+        localAiming = armed && mouseAim && AimInput.TryGetDirection(transform.position, out localAim);
+
+        // Yön herkese: değiştiyse, saniyede en çok aimNetSendRate kez.
+        aimSendWait -= Time.unscaledDeltaTime;
+        if (aimSendWait <= 0f && config != null)
+        {
+            byte angle = AimAngleCodec.Encode(localAim);
+            bool changed = aiming.Value != localAiming || (localAiming && aimAngle.Value != angle);
+            if (changed)
+            {
+                if (aiming.Value != localAiming) aiming.Value = localAiming;
+                if (localAiming && aimAngle.Value != angle) aimAngle.Value = angle;
+                aimSendWait = 1f / config.aimNetSendRate;
+            }
+        }
+
+        if (localAiming && (Status & StatusFlags.MeleeWeapon) == 0 && config != null)
+            CrosshairView.Show(localSpread.Current(localWeapon, moving, config), -1); // İsabeti host bildirir
+
+        // Sol tık: ateş isteği.
+        bool held = localAiming && AimInput.FireHeld;
+        bool newPress = fireEdge.Update(held);
+        fireSendWait -= Time.unscaledDeltaTime;
+        if (!held || config == null || (!newPress && fireSendWait > 0f)) return;
+        fireSendWait = 1f / config.fireRequestsPerSecond;
+        if (IsServer) ServerTryFire(localAim, newPress);
+        else FireRpc(localAim, newPress);
     }
 
     /// <summary>Sıra bu oyuncudaysa (zar atıldığından yazma bitene kadar) karakter durur; WASD kutuya harf olarak girmesin.</summary>
@@ -640,13 +760,50 @@ public class NetworkPlayer : NetworkBehaviour
         return new Vector2(x, y).normalized;
     }
 
-    /// <summary>Sahibi olan istemci "itiş attım" der; bekleme süresini ve etkiyi host hesaplar.</summary>
+    /// <summary>
+    /// Sahibi olan istemci "itiş attım" der; bekleme süresini ve etkiyi host hesaplar. <paramref name="fireIfArmed"/>: istemcide
+    /// "Fareyle nişan" kapalı, Boşluk silahla ateş eder.
+    /// </summary>
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-    void ShoveRpc()
+    void ShoveRpc(bool fireIfArmed)
     {
         if (isBot.Value) return;
         if (!shoveLimiter.Allow(0, Time.unscaledTime)) return;
-        ServerTryShove(false);
+        ServerTryShove(false, fireIfArmed);
+    }
+
+    /// <summary>
+    /// Sahibi olan istemci "şu yöne ateş ettim" der (yalnızca birim nişan yönü). Host yönü doğrular, istek selini sınırlar; atış hızını,
+    /// sapmayı (kendi rastgelesiyle), mermiyi, çarpışmayı ve geri tepmeyi kendisi hesaplar.
+    /// </summary>
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    void FireRpc(Vector2 aim, bool newPress)
+    {
+        if (isBot.Value || fireLimiter == null) return;
+        if (!fireLimiter.Allow(0, Time.unscaledTime)) return;
+        ServerTryFire(aim, newPress);
+    }
+
+    /// <summary>Host herkese "bu karakter şu yöne ateş etti" der: gövde döner, namlu alevi, kovan, ateş sesi (sahibinde kamera ve nişangâh sekmesi).</summary>
+    [Rpc(SendTo.ClientsAndHost)]
+    void ShotRpc(Vector2 direction, FixedString32Bytes weaponId)
+    {
+        WordEntry weapon = channel != null ? channel.FindWord(weaponId.ToString()) : null;
+        bool mine = IsOwner && !isBot.Value;
+        CharacterStackVisual.Attach(gameObject).Face(direction);
+        WeaponShotFx.Play(transform.position, direction, weapon, mine);
+        if (mine && config != null)
+        {
+            localWeapon = weapon;
+            localSpread.OnShot(config); // Nişangâh açılır (tahmin)
+        }
+    }
+
+    /// <summary>Host sahibine "mermin isabet etti" der: nişangâhta kırmızı X ve "tık".</summary>
+    [Rpc(SendTo.Owner)]
+    void HitmarkerRpc()
+    {
+        if (!isBot.Value) CrosshairView.Hitmarker();
     }
 
     /// <summary>Sahibi olan istemci host'a yönünü söyler. Host değeri her seferinde temizler (<see cref="AvatarMover.SanitizeInput"/>).</summary>

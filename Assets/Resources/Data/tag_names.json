@@ -2,7 +2,9 @@
   "version": 1,
   "tags": [
     { "id": "area", "name": "Alan etkisi", "nameEn": "Area effect" },
+    { "id": "arrow", "name": "Ok", "nameEn": "Arrow" },
     { "id": "armored", "name": "Zırhlı", "nameEn": "Armored" },
+    { "id": "automatic", "name": "Otomatik", "nameEn": "Automatic" },
     { "id": "boss", "name": "Dev düşman", "nameEn": "Giant enemy" },
     { "id": "escape", "name": "Kaçış", "nameEn": "Escape" },
     { "id": "explosive", "name": "Patlayıcı", "nameEn": "Explosive" },

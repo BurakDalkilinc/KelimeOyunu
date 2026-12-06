@@ -452,6 +452,12 @@ public class CreatureModel
     /// <summary>Merminin öldürdüğü yaratık (öldürmediyse null).</summary>
     public CreatureModel KilledCreature { get; private set; }
 
+    /// <summary>Mermi bir yaratığa (anahtar, ejderha) değdi mi (öldürmese de)? İsabet işareti için.</summary>
+    public bool StruckCreature { get; private set; }
+
+    /// <summary>Mermi hiçbir şeye değmeden menzilinin sonuna vardı mı? (Ok yere saplanır.)</summary>
+    public bool ProjectileSpent { get; private set; }
+
     /// <summary>
     /// Kutu silahının mermisi: oyuncuya can götürmez, onu bu kadar birim geri iter (0 ise normal mermi, hasar verir).
     /// Tehdide (vurulabilen yaratık) yine tam hasar verir. Bkz. <see cref="WeaponCrateRules"/>.
@@ -499,6 +505,7 @@ public class CreatureModel
                 // Vurulabilen tehdit (ejderha) merminin hasarı kadar can kaybeder; öldürülebilir sürü üyesi tek mermide ölür.
                 bool killed = prey.IsShootable ? prey.TakeBossHit(Owner, Mathf.Max(1, Damage)) : prey.Kill(Owner);
                 if (killed) KilledCreature = prey;
+                StruckCreature = true;
                 IsFinished = true;
                 return null;
             }
@@ -513,7 +520,7 @@ public class CreatureModel
             }
         }
 
-        if (LifeLeft <= 0f) IsFinished = true;
+        if (LifeLeft <= 0f) { IsFinished = true; ProjectileSpent = true; }
         return null;
     }
 

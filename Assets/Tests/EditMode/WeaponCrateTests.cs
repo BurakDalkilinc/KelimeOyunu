@@ -323,7 +323,8 @@ public class WeaponCrateTests
         for (int i = 0; i < 120 && !bullet.IsFinished; i++) CreatureDriver.Advance(bullet, 1f / 60f, world, config, hits, null);
 
         Assert.AreEqual(1, target.Health.Current, "Tüfek 2 hasar verir");
-        Assert.AreEqual(0, world.Pushes.Count);
+        Assert.AreEqual(1, world.Pushes.Count, "Normal mermi de vurduğunu hafifçe iter");
+        Assert.AreEqual(config.bulletHitPush, world.Pushes[0].magnitude, 0.001f, "Kutu silahının itişi değil, yalnızca isabet itişi");
     }
 
     // ---- Vurulabilen tehdit ----

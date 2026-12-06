@@ -11,6 +11,7 @@ public class CharacterStackVisual : MonoBehaviour
 {
     const string StackName = "char";
     const float TurnDegreesPerSecond = 720f;
+    const float AimTurnDegreesPerSecond = 2160f; // Nişanda gövde fareyi neredeyse anında izler
     const float BobHeight = 0.06f;
     const float BobSpeed = 14f;
 
@@ -45,6 +46,18 @@ public class CharacterStackVisual : MonoBehaviour
         if (direction.HasValue && direction.Value.sqrMagnitude > 0.0001f)
             angle = Mathf.Atan2(direction.Value.y, direction.Value.x) * Mathf.Rad2Deg;
         if (arms != null && stack != null && stack.gameObject.activeInHierarchy) arms.Punch(); // Araçta/gizliyken yumruk yok
+    }
+
+    /// <summary>
+    /// Nişan yönü (elinde menzilli silah varken fare): verilirse gövde, kolu ve silahı yürüme yönünden bağımsız buna döner;
+    /// null ise yürüdüğü yöne. Sahibi (oyuncu, ağ karakteri) her kare söyler.
+    /// </summary>
+    public Vector2? AimDirection { get; set; }
+
+    /// <summary>Gövdeyi anında bu yöne çevirir (atış anı); sonra yine yürüme ya da nişan yönüne döner.</summary>
+    public void Face(Vector2 direction)
+    {
+        if (direction.sqrMagnitude > 0.0001f) angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
     }
 
     /// <summary>Katmanlı çizim varsa düz resmi gizler (araç görüntüsü de bunu bilir).</summary>
@@ -86,7 +99,13 @@ public class CharacterStackVisual : MonoBehaviour
         lastPosition = transform.position;
         bool isMoving = moved.sqrMagnitude > 0.000004f && Time.deltaTime > 0f;
         bool frozen = HitStop.IsFrozen(gameObject); // Vuruş donması: dönüş ve zıplama bir an durur
-        if (isMoving && !frozen)
+        Vector2? aim = AimDirection;
+        if (aim.HasValue && aim.Value.sqrMagnitude > 0.0001f && !frozen)
+        {
+            float target = Mathf.Atan2(aim.Value.y, aim.Value.x) * Mathf.Rad2Deg; // Fareye döner; geri geri yürüyüp ateş edilebilir
+            angle = Mathf.MoveTowardsAngle(angle, target, AimTurnDegreesPerSecond * Time.deltaTime);
+        }
+        else if (isMoving && !frozen)
         {
             float target = Mathf.Atan2(moved.y, moved.x) * Mathf.Rad2Deg;
             angle = Mathf.MoveTowardsAngle(angle, target, TurnDegreesPerSecond * Time.deltaTime);

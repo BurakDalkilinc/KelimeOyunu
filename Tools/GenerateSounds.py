@@ -508,6 +508,47 @@ def sfx_redlight_scan(rng):
     return buf
 
 
+def sfx_shot(rng):
+    """Atesli silah (tabanca, tufek, makineli): sert patlama + kisa dusen 'pew' + kuyruk."""
+    buf = silence(0.22)
+    mix_into(buf, noise(0.07, rng, attack=0.0005, release=0.06, cutoff=5000, gain=0.85), 0)
+    mix_into(buf, tone(900, 0.07, "square", duty=0.25, attack=0.0005, release=0.05, slide_to=160, gain=0.35), 0)
+    mix_into(buf, noise(0.15, rng, attack=0.005, release=0.13, cutoff=900, hold=2, gain=0.35), seconds(0.02))
+    return buf
+
+
+def sfx_shot_bow(rng):
+    """Yay/arbalet: ip 'tung'u + havada 'vuuu'."""
+    buf = silence(0.3)
+    mix_into(buf, tone(220, 0.12, "triangle", attack=0.001, release=0.1, slide_to=150, gain=0.6), 0)
+    mix_into(buf, noise(0.22, rng, attack=0.03, release=0.15, cutoff=2400, gain=0.25), seconds(0.02))
+    return buf
+
+
+def sfx_shot_throw(rng):
+    """Firlatma (kartopu, tas, terlik): kisa savurus 'fist'i."""
+    buf = silence(0.16)
+    mix_into(buf, noise(0.12, rng, attack=0.03, release=0.08, cutoff=1600, gain=0.5), 0)
+    mix_into(buf, tone(500, 0.06, "sine", attack=0.01, release=0.04, slide_to=300, gain=0.15), seconds(0.03))
+    return buf
+
+
+def sfx_shot_zap(rng):
+    """Lazer/degnek/su tabancasi: yukselip dusen 'piyuv'."""
+    buf = silence(0.2)
+    mix_into(buf, tone(1800, 0.16, "square", duty=0.125, attack=0.001, release=0.12, slide_to=400, gain=0.35), 0)
+    mix_into(buf, tone(2400, 0.08, "sine", attack=0.001, release=0.06, slide_to=900, gain=0.2), 0)
+    return buf
+
+
+def sfx_hitmarker(rng):
+    """Isabet: kisa, tiz 'tik' (yalnizca atan duyar)."""
+    buf = silence(0.07)
+    mix_into(buf, tone(2600, 0.035, "square", duty=0.5, attack=0.0005, release=0.03, gain=0.35), 0)
+    mix_into(buf, noise(0.012, rng, attack=0.0005, release=0.01, cutoff=8000, gain=0.3), 0)
+    return buf
+
+
 EFFECTS = [
     ("sfx_dice_roll", sfx_dice_roll), ("sfx_dice_land", sfx_dice_land), ("sfx_key", sfx_key),
     ("sfx_word_ok", sfx_word_ok), ("sfx_word_bad", sfx_word_bad), ("sfx_spawn", sfx_spawn),
@@ -517,6 +558,8 @@ EFFECTS = [
     ("sfx_fire", sfx_fire), ("sfx_water", sfx_water), ("sfx_fly", sfx_fly), ("sfx_siren", sfx_siren),
     ("sfx_eliminated", sfx_eliminated), ("sfx_victory", sfx_victory), ("sfx_defeat", sfx_defeat),
     ("sfx_ui_click", sfx_ui_click), ("sfx_book_page", sfx_book_page),
+    ("sfx_shot", sfx_shot), ("sfx_shot_bow", sfx_shot_bow), ("sfx_shot_throw", sfx_shot_throw), ("sfx_shot_zap", sfx_shot_zap),
+    ("sfx_hitmarker", sfx_hitmarker),
 ]
 
 

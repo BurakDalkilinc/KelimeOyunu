@@ -19,6 +19,10 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
     public MatchBootstrap Bootstrap { get; set; }
 
     PressEdge shoveEdge;
+    PressEdge fireEdge;
+    Vector2 walkFacing = Vector2.up;
+    Vector2 aimDirection = Vector2.up;
+    CharacterStackVisual stackVisual;
 
     /// <summary>Oyuncunun maçtaki durumu. <see cref="Bind"/> çağrılana kadar null.</summary>
     public PlayerState State { get; private set; }
@@ -29,8 +33,14 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
     /// <summary>İçinden geçilemeyen engeller (duvarlar). Uçarken (kanat) engeller yok sayılır.</summary>
     public IObstacleField Obstacles { get; set; }
 
-    /// <summary>Son yürüdüğü yön (duvar önünde belirsin diye). Henüz yürümediyse yukarı.</summary>
-    public Vector2 FacingDirection { get; private set; } = Vector2.up;
+    /// <summary>
+    /// Baktığı yön: fareyle nişan alırken (elinde silah) fareye doğru, değilse son yürüdüğü yön (duvar önünde belirsin, itiş bu yöne).
+    /// Henüz yürümediyse yukarı.
+    /// </summary>
+    public Vector2 FacingDirection => IsAiming ? aimDirection : walkFacing;
+
+    /// <summary>Şu an fareyle nişan alıyor mu? (Hayatta, elinde silah, araçta değil, yazmıyor, "Fareyle nişan" açık.)</summary>
+    public bool IsAiming { get; private set; }
 
     /// <summary>Yazı kutusu açıkken ya da oyuncu elenince false yapılır.</summary>
     public bool CanMove { get; set; } = true;
@@ -95,16 +105,48 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
 
         Step();
         ResolveObstacles();
+        UpdateAim();
         UpdateShove();
+        UpdateFire();
     }
 
-    /// <summary>Boşluk: itiş. Yazı kutusu açıkken (CanMove kapalı) ya da elenince çalışmaz.</summary>
+    /// <summary>
+    /// Boşluk: itiş (fareyle nişan alırken silah elindeyken de). "Fareyle nişan" kapalıysa silahı olan Boşluk'la baktığı yöne ateş eder.
+    /// Yazı kutusu açıkken (CanMove kapalı) ya da elenince çalışmaz.
+    /// </summary>
     void UpdateShove()
     {
         var keyboard = Keyboard.current;
         bool pressed = shoveEdge.Update(keyboard != null && keyboard.spaceKey.isPressed);
 
-        if (pressed && !UiInputBlock.IsBlocked && CanMove && State.IsAlive && Bootstrap != null) Bootstrap.TryShove(State.Id, false);
+        if (pressed && !UiInputBlock.IsBlocked && CanMove && State.IsAlive && Bootstrap != null)
+            Bootstrap.TryShove(State.Id, false, fireIfArmed: !AimInput.Enabled);
+    }
+
+    /// <summary>Fareyle nişan: gövde (kol, silah) fareye döner, nişangâh görünür ve o anki sapmayı gösterir.</summary>
+    void UpdateAim()
+    {
+        IsAiming = State.IsAlive && State.Status.HasWeapon && !State.Status.IsDriving && CanMove && AimInput.Enabled
+                   && AimInput.TryGetDirection(transform.position, out aimDirection);
+
+        if (stackVisual == null) stackVisual = GetComponent<CharacterStackVisual>();
+        if (stackVisual != null) stackVisual.AimDirection = IsAiming ? aimDirection : (Vector2?)null;
+        if (!IsAiming) return;
+
+        WordEntry weapon = State.Status.Weapon;
+        bool melee = MeleeRules.IsMelee(weapon);
+        if (melee || Bootstrap == null || Bootstrap.Shots == null) return; // Yakın dövüşte nişangâh yok: normal imleç
+        ShotSpread spread = Bootstrap.Shots.SpreadOf(State.Id);
+        CrosshairView.Show(spread.Current(weapon, ReadMoveInput() != Vector2.zero, config), State.Id);
+    }
+
+    /// <summary>Sol tık: fareye doğru ateş (basılı tutunca yalnızca otomatik silah seri atar). Kılıç/sopa fareye doğru savrulur.</summary>
+    void UpdateFire()
+    {
+        bool held = IsAiming && AimInput.FireHeld;
+        bool newPress = fireEdge.Update(held);
+        if (!held || Bootstrap == null) return;
+        Bootstrap.TryFire(State.Id, aimDirection, newPress, ReadMoveInput() != Vector2.zero);
     }
 
     /// <summary>
@@ -179,11 +221,11 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         // Araç sürerken hiç durmaz; WASD yalnızca yön verir (yazarken de araç gitmeye devam eder).
         if (State.IsAlive && State.Status.IsDriving && State.Falling == FallKind.None && Bootstrap != null)
         {
-            Vector2 heading = FacingDirection;
+            Vector2 heading = walkFacing;
             Vector2 before = transform.position;
             Vector2 moved = Bootstrap.DriveVehicle(State, before, ref heading, CanMove ? ReadMoveInput() : Vector2.zero,
                                                    Time.deltaTime, MovementRules.EffectiveObstacles(State, Obstacles));
-            FacingDirection = heading;
+            walkFacing = heading;
             transform.position = new Vector3(moved.x, moved.y, transform.position.z);
             LandOnHazard(before);
             groundMotion.Stop();
@@ -194,7 +236,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
 
         // Yazarken (CanMove kapalı) yürünmez; ama buzdaysa karakter kaymaya devam eder.
         Vector2 input = CanMove ? ReadMoveInput() : Vector2.zero;
-        if (input != Vector2.zero) FacingDirection = input;
+        if (input != Vector2.zero) walkFacing = input;
 
         float speed = config.playerMoveSpeed * State.Status.SpeedMultiplier; // Yavaşlatılmışsa daha yavaş
         Walk(input, speed);

@@ -69,6 +69,7 @@ public class TargetSelector : MonoBehaviour
         // Fare tuşunun "yeni basıldı" anı, basılı durumundaki değişimden bulunur (bkz. PressEdge).
         bool clicked = clickEdge.Update(Mouse.current != null && Mouse.current.leftButton.isPressed) && !UiInputBlock.IsBlocked;
 
+        if (IsSelecting) AimInput.MarkTargetPicking(); // Seçerken sol tık ateş etmesin
         if (selection == null) return;
 
         // Yazan elendiyse ya da maç bittiyse seçim anlamını yitirir.

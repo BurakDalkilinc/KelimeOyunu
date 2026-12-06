@@ -19,6 +19,8 @@ public enum StatusFlags
     Revealed = 1024,
     Sanctuary = 2048,
     CrateWeapon = 4096,
+    /// <summary>Eldeki silah yakın dövüş silahı (kılıç, sopa): nişangâh çizilmez.</summary>
+    MeleeWeapon = 8192,
 }
 
 /// <summary>Etkiler ile bayraklar arasında çeviri ve bayraklara göre renk. Düz hesap, test edilebilir.</summary>

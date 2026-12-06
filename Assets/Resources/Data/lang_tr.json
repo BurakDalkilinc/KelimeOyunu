@@ -209,6 +209,7 @@
     {"key": "match.main_menu", "value": "Ana menü"},
     {"key": "settings.screen_shake", "value": "Ekran sarsıntısı"},
     {"key": "settings.screen_shake_strength", "value": "Sarsıntı şiddeti"},
+    {"key": "settings.mouse_aim", "value": "Fareyle nişan"},
     {"key": "hit.block", "value": "BLOK"},
     {"key": "nametag.bot_badge", "value": "[BOT]"},
     {"key": "hud.ghost", "value": "HAYALET"},
