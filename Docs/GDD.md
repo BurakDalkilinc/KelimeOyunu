@@ -120,7 +120,7 @@
 
 ## Nişan ve atış
 
-- **Kontroller:** elinde menzilli silah varken fare imleci piksel bir nişangâha döner; karakter, kolu ve silahı yürüme yönünden bağımsız fareye döner (geri geri yürüyüp ateş edebilirsin). **Sol tık ateş**, **Boşluk her zaman itiş** (silahlı biri de yakın dövüşe girebilir). Kılıç/sopa da fareye doğru savrulur. Hedef seçerken sol tık ateş etmez. Ayarlar "Fareyle nişan: kapalı" → eskisi gibi Boşluk baktığın yöne ateş eder.
+- **Kontroller:** karakter (silahlı da silahsız da) yürüme yönünden bağımsız fareye döner; yumruk ve Boşluk itişi de o yöne. Elinde menzilli silah varken fare imleci piksel bir nişangâha döner; karakter, kolu ve silahı fareye döner (geri geri yürüyüp ateş edebilirsin). **Sol tık ateş**, **Boşluk her zaman itiş** (silahlı biri de yakın dövüşe girebilir). Kılıç/sopa da fareye doğru savrulur. Hedef seçerken sol tık ateş etmez. Ayarlar "Fareyle nişan: kapalı" → eskisi gibi Boşluk baktığın yöne ateş eder.
 - **Sapma:** her mermi nişan yönünden ± `stats.spread` derece rastgele sapar (tüfek/lazer az, kartopu/domates çok; yazmayan `weaponDefaultSpread` 3°). **Açılma (bloom):** her atış +3° (en çok 12°), ateş kesilince ~0,4 sn'de toparlanır; **koşarken ateş** +6°. Nişangâhın kolları bu açıyla açılıp kapanır.
 - **Atış hızı:** `stats.fireInterval` (makineli 0,1 sn, tüfek 0,6 sn; yazmayan `weaponShotIntervalSeconds`). `automatic` etiketli silah basılı tutulunca seri atar.
 - **Geri tepme:** atan, atış yönünün tersine `stats.recoil` kadar itilir (tüfek 0,45, silah 0,25; fırlatmalar neredeyse hiç); yerel oyuncuda kamera kısa itilir, nişangâh yukarı seker.

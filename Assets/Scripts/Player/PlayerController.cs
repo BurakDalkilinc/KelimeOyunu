@@ -131,15 +131,18 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
             Bootstrap.TryShove(State.Id, false, fireIfArmed: !AimInput.Enabled);
     }
 
-    /// <summary>Fareyle nişan: gövde (kol, silah) fareye döner, nişangâh görünür ve o anki sapmayı gösterir.</summary>
+    /// <summary>
+    /// Fareyle nişan: gövde (kol, silah) silahlı da silahsız da fareye döner (yumruk ve itiş de o yöne). Elde menzilli silah varsa
+    /// nişangâh görünür ve o anki sapmayı gösterir.
+    /// </summary>
     void UpdateAim()
     {
-        IsAiming = State.IsAlive && State.Status.HasWeapon && !State.Status.IsDriving && CanMove && AimInput.Enabled
+        IsAiming = State.IsAlive && !State.Status.IsDriving && CanMove && AimInput.Enabled
                    && AimInput.TryGetDirection(transform.position, out aimDirection);
 
         if (stackVisual == null) stackVisual = GetComponent<CharacterStackVisual>();
         if (stackVisual != null) stackVisual.AimDirection = IsAiming ? aimDirection : (Vector2?)null;
-        if (!IsAiming) return;
+        if (!IsAiming || !State.Status.HasWeapon) return; // Yumrukta nişangâh yok: normal imleç
 
         WordEntry weapon = State.Status.Weapon;
         bool melee = MeleeRules.IsMelee(weapon);
@@ -158,7 +161,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         bool newPress = fireEdge.Update(down);
         if (!down || Bootstrap == null) return;
 
-        if (IsAiming)
+        if (IsAiming && State.Status.HasWeapon)
         {
             Bootstrap.TryFire(State.Id, aimDirection, newPress, ReadMoveInput() != Vector2.zero);
             return;

@@ -366,17 +366,18 @@ public class NetworkPlayer : NetworkBehaviour
     }
 
     /// <summary>
-    /// Silahı olan karakter nişan yönüne döner: kendi karakterin doğrudan farene, başkasınınki ağdan gelen açıya. Silahsızken yürüdüğü yöne.
+    /// Fareyle nişan alan karakter (silahlı da silahsız da) nişan yönüne döner: kendi karakterin doğrudan farene, başkasınınki ağdan
+    /// gelen açıya. Nişan almıyorsa (bot, araçta, yazarken, "Fareyle nişan" kapalı) yürüdüğü yöne.
     /// </summary>
     void UpdateAimLook()
     {
         if (stackVisual == null) stackVisual = GetComponent<CharacterStackVisual>();
         if (stackVisual == null) return;
 
-        bool armed = !IsGhost && (Status & StatusFlags.Weapon) != 0 && (Status & StatusFlags.Vehicle) == 0;
+        bool canAim = !IsGhost && (Status & StatusFlags.Vehicle) == 0;
         Vector2? aim = null;
-        if (armed && IsOwner && !isBot.Value) aim = localAiming ? localAim : (Vector2?)null;
-        else if (armed && aiming.Value) aim = AimAngleCodec.Decode(aimAngle.Value);
+        if (canAim && IsOwner && !isBot.Value) aim = localAiming ? localAim : (Vector2?)null;
+        else if (canAim && aiming.Value) aim = AimAngleCodec.Decode(aimAngle.Value);
         stackVisual.AimDirection = aim;
 
         if (config != null) localSpread.Tick(Time.deltaTime, config);
@@ -593,11 +594,11 @@ public class NetworkPlayer : NetworkBehaviour
         return true;
     }
 
-    /// <summary>İtiş yönü: silahı olan insan fareyle nişan alıyorsa nişan yönü, değilse son yürüdüğü yön.</summary>
+    /// <summary>İtiş yönü: insan fareyle nişan alıyorsa (silahlı ya da silahsız) nişan yönü, değilse son yürüdüğü yön.</summary>
     Vector2 ShoveFacing(PlayerState me)
     {
-        bool aimingArmed = !isBot.Value && aiming.Value && me != null && me.Status.HasWeapon;
-        return aimingArmed ? AimAngleCodec.Decode(aimAngle.Value) : facing;
+        bool aimingHuman = !isBot.Value && aiming.Value && me != null;
+        return aimingHuman ? AimAngleCodec.Decode(aimAngle.Value) : facing;
     }
 
     /// <summary>
@@ -723,14 +724,14 @@ public class NetworkPlayer : NetworkBehaviour
     }
 
     /// <summary>
-    /// Fareyle nişan (sahibinde): silahı varken yön fareden okunur, seyrek olarak herkese yayılır, nişangâh çizilir; sol tık host'a
-    /// ateş isteği yollar (basılı tutunca saniyede en çok <see cref="GameConfig.fireRequestsPerSecond"/>; seri atışa host karar verir).
+    /// Fareyle nişan (sahibinde): yön (silahlı da silahsız da) fareden okunur, seyrek olarak herkese yayılır; menzilli silahta nişangâh
+    /// çizilir. Sol tık silahsızken fareye doğru yumruk, silahlıyken host'a ateş isteği yollar (basılı tutunca saniyede en çok <see cref="GameConfig.fireRequestsPerSecond"/>; seri atışa host karar verir).
     /// </summary>
     void UpdateAimInput(bool typing, bool mouseAim, bool moving)
     {
-        bool armed = !IsGhost && !typing && !UiInputBlock.IsBlocked
-                     && (Status & StatusFlags.Weapon) != 0 && (Status & StatusFlags.Vehicle) == 0;
-        localAiming = armed && mouseAim && AimInput.TryGetDirection(transform.position, out localAim);
+        bool canAim = !IsGhost && !typing && !UiInputBlock.IsBlocked && (Status & StatusFlags.Vehicle) == 0;
+        localAiming = canAim && mouseAim && AimInput.TryGetDirection(transform.position, out localAim);
+        bool armed = (Status & StatusFlags.Weapon) != 0;
 
         // Yön herkese: değiştiyse, saniyede en çok aimNetSendRate kez.
         aimSendWait -= Time.unscaledDeltaTime;
@@ -746,12 +747,12 @@ public class NetworkPlayer : NetworkBehaviour
             }
         }
 
-        if (localAiming && (Status & StatusFlags.MeleeWeapon) == 0 && config != null)
+        if (localAiming && armed && (Status & StatusFlags.MeleeWeapon) == 0 && config != null)
             CrosshairView.Show(localSpread.Current(localWeapon, moving, config), -1); // İsabeti host bildirir
 
         // Sol tık: elde kullanılabilir silah yoksa fareye doğru yumruk (itiş), varsa ateş isteği.
         bool down = mouseAim && AimInput.FireHeld && !IsGhost && !typing && (Status & StatusFlags.Vehicle) == 0;
-        if (!localAiming)
+        if (!localAiming || !armed)
         {
             bool punchPress = fireEdge.Update(down);
             if (punchPress && AimInput.TryGetDirection(transform.position, out Vector2 punch))
