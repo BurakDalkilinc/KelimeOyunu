@@ -173,6 +173,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         vehicleVisual.SpriteName = State.IsAlive && State.Status.IsDriving ? SpriteLibrary.NameFor(State.Status.Vehicle) : null;
         CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite =
             State.IsAlive && State.Status.HasWeapon ? SpriteLibrary.NameFor(State.Status.Weapon) : null; // Silah elde
+        AimLineVisual.Attach(gameObject).Visible = State.IsAlive && State.Status.IsCrateWeapon; // Kutu silahı: nişan çizgisi
         if (State.Status.IsDriving) vehicleVisual.WorldSize = VehicleRules.BodyRadius(State.Status.Vehicle, config) * 2f;
 
         // Araç sürerken hiç durmaz; WASD yalnızca yön verir (yazarken de araç gitmeye devam eder).

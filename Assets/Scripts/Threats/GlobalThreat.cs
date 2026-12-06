@@ -63,7 +63,7 @@ public class GlobalThreat
     public GlobalThreat(WordEntry word, PlayerState writer, GameConfig config, ArenaBounds arena,
                         IPlayerLocator world, System.Random random, ICreatureSink creatures = null,
                         System.Func<Vector2, bool> isBlockedPoint = null, System.Func<string, WordEntry> findWord = null,
-                        WallField walls = null)
+                        WallField walls = null, IReadOnlyList<WordEntry> cratePool = null)
     {
         this.isBlockedPoint = isBlockedPoint;
         if (word == null) throw new ArgumentNullException(nameof(word));
@@ -82,6 +82,7 @@ public class GlobalThreat
 
         PlaceZones();
         PlaceWeapons();
+        PlaceCrates(cratePool);
 
         // Uyarı süresi yalnızca ani felaketlerde (patlama, dalga) ve yere silah düşen tehditte (silahı kapma süresi) gerekir;
         // diğer yaratıklar hemen görünür.
@@ -127,6 +128,18 @@ public class GlobalThreat
             context.Weapons.Add(new WeaponDrop(weapon, position, config.weaponDropPickupRadius));
     }
 
+    /// <summary>
+    /// "counter.crates": sığınağı olmayan tehditte haritaya paraşütle silah kutuları iner (oyuncuların üçte biri kadar).
+    /// İçlerindeki silah <paramref name="pool"/>'dan seçilir; havuz yoksa kutu inmez. Bkz. <see cref="WeaponCrateRules"/>.
+    /// </summary>
+    void PlaceCrates(IReadOnlyList<WordEntry> pool)
+    {
+        if (!ThreatSpec.HasCrates(Word)) return;
+
+        int alive = context.World.Players.Count(p => p.IsAlive);
+        WeaponCrateRules.Place(context.Weapons, pool, this, alive, context.Arena, context.Config, context.Random, isBlockedPoint);
+    }
+
     /// <summary>Zamanı ilerletir: korunanları günceller, yerdeki silahları dağıtır, uyarıyı sayar, etkileri çalıştırır.</summary>
     public void Tick(float deltaSeconds)
     {
@@ -134,7 +147,7 @@ public class GlobalThreat
 
         float dt = Mathf.Max(0f, deltaSeconds);
         context.Zones.Update(context.World, dt);
-        context.Weapons.Update(context.World, context.Config);
+        context.Weapons.Update(context.World, context.Config, dt); // Kutular iner, üstüne basan kapar
         ExtinguishSheltered();
 
         if (Phase == ThreatPhase.Warning)
@@ -172,7 +185,8 @@ public class GlobalThreat
         {
             Phase = ThreatPhase.Finished;
             context.Zones.Clear();
-            context.Weapons.Clear(); // Kapılmayan silahlar kaybolur
+            context.Weapons.Clear(); // Kapılmayan silahlar ve kutular kaybolur
+            WeaponCrateRules.DisarmAll(context.World, this); // Kutu silahı tehditle biter
         }
     }
 

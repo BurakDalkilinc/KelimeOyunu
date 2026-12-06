@@ -1996,6 +1996,48 @@ def make_weapons():
     return c
 
 
+def make_weapon_crate():
+    """Silah kutusu (paraşütle iner): tahta sandık, çapraz destek, kırmızı silah işareti."""
+    c = Canvas()
+    c.rect(2, 3, 13, 14, N)                 # gövde
+    c.rect(2, 7, 13, 7, n)                  # tahta aralıkları
+    c.rect(2, 11, 13, 11, n)
+    for k in range(10):                     # çapraz destek
+        c.set(3 + k, 4 + k, s)
+        if 4 + k <= 12:
+            c.set(4 + k, 4 + k, s)
+    c.rect(2, 3, 13, 3, s)                  # üst kenar (ışık)
+    c.rect(2, 14, 13, 14, n)                # alt kenar (gölge)
+    c.rect(2, 3, 2, 14, n)                  # yan çerçeve
+    c.rect(13, 3, 13, 14, n)
+    c.rect(5, 6, 10, 10, R)                 # silah işareti
+    c.rect(5, 6, 10, 6, PINK)
+    for bx in (6, 9):                       # iki mermi
+        c.set(bx, 7, W)
+        c.rect(bx, 8, bx, 9, Y)
+    c.outline()
+    return c
+
+
+def make_parachute():
+    """Silah kutusunun paraşütü: kırmızı-beyaz dilimli kubbe ve aşağıda birleşen ipler."""
+    c = Canvas()
+    spans = {1: (5, 10), 2: (3, 12), 3: (2, 13), 4: (1, 14), 5: (1, 14), 6: (1, 14)}
+    for yy, (x0, x1) in spans.items():
+        for xx in range(x0, x1 + 1):
+            c.set(xx, yy, R if (xx // 3) % 2 == 0 else W)
+    for xx in (1, 4, 7, 10, 13):            # alt kenar dalgası
+        c.set(xx, 7, r)
+        c.set(xx + 1, 7, r)
+    c.set(6, 2, PINK); c.set(4, 3, PINK)    # parlama
+    c.outline()
+    for k in range(7):                      # ipler (kenar çizgisiz, ince)
+        c.set(2 + round(k * 5 / 6), 9 + k, INK)
+        c.set(13 - round(k * 5 / 6), 9 + k, INK)
+    c.rect(7, 9, 8, 15, INK)                # orta ip
+    return c
+
+
 # ---------------- Zemin / duvar karoları (kenar çizgisi yok, tam opak) ----------------
 def make_floor():
     c = Canvas()
@@ -4606,6 +4648,7 @@ def main():
         "ok": make_ok, "bumerang": make_bumerang, "lazer": make_lazer, "kartopu": make_kartopu, "tas": make_tas,
         "yildirim": make_yildirim, "mayin": make_mayin, "ag": make_ag,
         "shelter": make_shelter, "tower": make_tower, "cave": make_cave, "houses": make_houses, "weapons": make_weapons,
+        "weapon_crate": make_weapon_crate, "parachute": make_parachute,
         "furniture": make_furniture, "furniture_1": make_furniture_1, "furniture_2": make_furniture_2,
         "floor": make_floor, "wall": make_wall, "border": make_border, "wall_log": make_wall_log, "wall_backrooms": make_wall_backrooms, "exits": make_exits, "ohio": make_ohio,
         "t_grass": lambda: make_t_grass(0), "t_grass_alt": lambda: make_t_grass(1), "t_path": make_t_path,

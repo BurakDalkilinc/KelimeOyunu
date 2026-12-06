@@ -24,13 +24,17 @@ public class CarriedItem
     public int Charges { get; }
     public float Seconds { get; }
 
-    public CarriedItem(CarriedItemKind kind, WordEntry word, int shots, int charges, float seconds)
+    /// <summary>Kutudan çıkan silahın kaynağı (tehdit); normal eşyada null. Yere düşüp başkasına geçse de kutu silahı kalır.</summary>
+    public object Crate { get; }
+
+    public CarriedItem(CarriedItemKind kind, WordEntry word, int shots, int charges, float seconds, object crate = null)
     {
         Kind = kind;
         Word = word;
         Shots = shots;
         Charges = charges;
         Seconds = seconds;
+        Crate = crate;
     }
 
     /// <summary>Kimlik: silah/araçta kelime kimliği, kalkanda <see cref="ShieldId"/>. Ağdaki yer fotoğrafı bunu taşır.</summary>
@@ -59,8 +63,8 @@ public class CarriedItem
             return vehicle;
         }
 
-        if (s.TakeWeapon(out WordEntry weapon, out int shots, out float weaponSeconds))
-            return new CarriedItem(CarriedItemKind.Weapon, weapon, shots, 0, weaponSeconds);
+        if (s.TakeWeapon(out WordEntry weapon, out int shots, out float weaponSeconds, out object crate))
+            return new CarriedItem(CarriedItemKind.Weapon, weapon, shots, 0, weaponSeconds, crate);
 
         if (s.TakeShield(out int charges, out float shieldSeconds))
             return new CarriedItem(CarriedItemKind.Shield, null, 0, charges, shieldSeconds);
@@ -87,7 +91,7 @@ public class CarriedItem
         if (player == null) return;
         switch (Kind)
         {
-            case CarriedItemKind.Weapon: player.Status.ArmWeapon(Word, Shots, Seconds); break;
+            case CarriedItemKind.Weapon: player.Status.ArmWeapon(Word, Shots, Seconds, Crate); break;
             case CarriedItemKind.Vehicle: player.Status.Mount(Word, Seconds); break;
             default: player.Status.ApplyShield(Charges, Seconds); break;
         }

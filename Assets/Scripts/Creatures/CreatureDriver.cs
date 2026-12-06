@@ -26,7 +26,9 @@ public static class CreatureDriver
         // Mermi düz uçar, değdiği ilk rakibe (ya da öldürülebilir yaratığa) vurur.
         if (model.IsProjectile)
         {
-            model.TickProjectile(dt, world, config.playerRadius, creatures);
+            PlayerState shot = model.TickProjectile(dt, world, config.playerRadius, creatures);
+            if (shot != null && model.PlayerPushDistance > 0f) world.TryApplyKnockback(shot.Id, model.LastHit.Knockback); // Kutu silahı iter
+            if (model.KilledCreature != null && model.KilledCreature.IsShootable) BossRules.Reward(model.Owner, config); // Tehdidi bitiren ödül alır
             return;
         }
 

@@ -11,6 +11,7 @@
     { "id": "flying", "name": "Uçan", "nameEn": "Flying" },
     { "id": "heal", "name": "İyileştirir", "nameEn": "Heals" },
     { "id": "killable", "name": "Tek vuruşta ölür", "nameEn": "Dies in one hit" },
+    { "id": "shootable", "name": "Vurulabilir", "nameEn": "Can be shot" },
     { "id": "ignite", "name": "Tutuşturur", "nameEn": "Ignites" },
     { "id": "instant", "name": "Anında", "nameEn": "Instant" },
     { "id": "knockback", "name": "Fırlatır", "nameEn": "Knockback" },

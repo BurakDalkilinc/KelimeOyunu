@@ -133,7 +133,7 @@ public class NetThreatRenderer : MonoBehaviour
                 zones[z.Id] = view;
             }
 
-            if (WeaponDrop.IsItemType(z.Type)) continue; // Yerdeki eşyanın adı kurulurken yazıldı
+            if (WeaponDrop.IsItemType(z.Type) || z.Type == ThreatSpec.CratesType) continue; // Eşyanın/kutunun yazısı kendinde
             view.Label.text = z.Type == ThreatSpec.WeaponsType ? ThreatText.GetZoneName(z.Type) // Yerdeki silah: doluluk yok
                             : ThreatText.GetZoneLabel(z.Type, z.Occupied, z.Capacity);
         }
@@ -159,6 +159,13 @@ public class NetThreatRenderer : MonoBehaviour
         var root = new GameObject("Çözüm: " + ThreatText.GetZoneName(z.Type));
         root.transform.SetParent(transform, false);
         root.transform.position = new Vector3(z.X, z.Y, 0f);
+
+        // Paraşütle inen silah kutusu: Capacity toplam iniş, Occupied inişe kalan süre (sn x 100).
+        if (z.Type == ThreatSpec.CratesType)
+        {
+            WeaponCrateView.Attach(root, z.Radius, z.Occupied / 100f, z.Capacity / 100f);
+            return new ZoneView { Root = root, Label = root.GetComponentInChildren<TextMesh>(true) };
+        }
 
         // Yerdeki silah tek kişilik sahnedeki görüntüyle aynı çizilir.
         if (z.Type == ThreatSpec.WeaponsType || WeaponDrop.IsItemType(z.Type)) // Martının düşürdüğü eşya da

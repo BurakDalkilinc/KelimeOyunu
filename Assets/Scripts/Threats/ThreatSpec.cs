@@ -12,6 +12,15 @@ public static class ThreatSpec
     /// <summary>"weapons" (yere düşen silahlar) çözümü: haritaya sığınak yerine silah düşer, oyuncular kapıp sürüyü vurur.</summary>
     public const string WeaponsType = "weapons";
 
+    /// <summary>Paraşütle inen silah kutusu (ek çözüm, "counter.crates"); ağda yer fotoğrafının türü.</summary>
+    public const string CratesType = "crates";
+
+    /// <summary>Haritaya ek olarak silah kutuları iner mi ("counter.crates": true)?</summary>
+    public static bool HasCrates(WordEntry word)
+    {
+        return word != null && word.HasCounter && word.counter.crates;
+    }
+
     /// <summary>"exits" (labirentin çıkış kapıları) çözümü: kapılar uyarıda değil, labirent kurulunca çıkar.</summary>
     public const string ExitsType = "exits";
 

@@ -32,9 +32,12 @@ public class WeaponDropField
         return drop;
     }
 
-    /// <summary>Üstüne basanlara silahı verir. Kapılan silah sayısını döndürür.</summary>
-    public int Update(IPlayerLocator world, GameConfig config)
+    /// <summary>
+    /// Kutuları <paramref name="deltaSeconds"/> kadar indirir ve üstüne basanlara silahı verir. Kapılan silah sayısını döndürür.
+    /// </summary>
+    public int Update(IPlayerLocator world, GameConfig config, float deltaSeconds = 0f)
     {
+        foreach (WeaponDrop drop in drops) drop.Tick(deltaSeconds);
         if (world == null || drops.Count == 0) return 0;
 
         int picked = 0;

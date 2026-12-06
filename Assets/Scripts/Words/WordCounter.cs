@@ -19,4 +19,9 @@ public class WordCounter
     public float countRatio;
     /// <summary>"weapons": yere düşen silahın kelime kimliği (words.json'daki bir "weapon" etiketli kelime, ör. "tabanca").</summary>
     public string weapon;
+    /// <summary>
+    /// Ek olarak haritaya paraşütle silah kutuları iner mi? (Sığınağı olmayan yağmurlar ve vurulabilen tek yaratıklı tehditler.)
+    /// Kutu yeni bir çözüm türü değildir; asıl çözüm (gölgeler, mağara) yerinde kalır. Bkz. <see cref="WeaponCrateRules"/>.
+    /// </summary>
+    public bool crates;
 }

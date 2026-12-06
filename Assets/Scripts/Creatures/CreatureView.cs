@@ -50,14 +50,14 @@ public class CreatureView : MonoBehaviour
         Advance(Time.deltaTime);
         transform.position = Model.Position;
         UpdateStrikeVisual();
-        if (Model.IsBoss && labelMesh != null) labelMesh.text = BossRules.Label(Model); // "Godzilla 7/10"
+        if (Model.HasHealthBar && labelMesh != null) labelMesh.text = BossRules.Label(Model); // "Godzilla 7/10", "Ejderha 9/12"
         UpdateDisguise();
 
         if (Model.IsFinished)
         {
             if (bootstrap != null) ThiefRules.DropLoot(Model, bootstrap.LooseItems, config, arena); // Vurulan martı kaptığını düşürür
             // Öldürülen boss ve öldürülebilir sürü üyesi (anahtar) parçalara ayrılır (süresi bitip giden değil).
-            if ((Model.IsBoss && Model.BossHealth <= 0 || Model.WasKilled) && bodyRenderer != null)
+            if ((Model.HasHealthBar && Model.BossHealth <= 0 || Model.WasKilled) && bodyRenderer != null)
                 Gore.Explode(bodyRenderer.sprite, Model.Position, bodyRenderer.bounds.size.x, bodyRenderer.color);
             else CreatureFx.Vanished(Model.Position, Model.Radius, Model.IsProjectile, Model.IsStrike); // Süresi bitince puf
             Destroy(gameObject);
@@ -117,7 +117,7 @@ public class CreatureView : MonoBehaviour
                                               AttackMarkEffect.EffectFor(Model.Word, giant), // Saldırı animasyonu + etiketten vuruş izi
                                               () => Model.IsPounceWindup,                     // Atılma hazırlığında kırmızı yanar
                                               () => Model.IsLunging);                         // Atılırken uzar
-                CreatureHurtFeedback.Attach(body, () => Model.IsBoss ? Model.BossHealth : -1); // Boss'a vurulunca parlar, "-1"
+                CreatureHurtFeedback.Attach(body, () => Model.HasHealthBar ? Model.BossHealth : -1); // Boss'a vurulunca parlar, "-1"
                 return;
             }
 

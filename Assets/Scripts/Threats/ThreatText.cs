@@ -28,6 +28,7 @@ public static class ThreatText
     {
         string name = word.LocalizedDisplay.ToUpper(Loc.Culture);
         string hint = GetHint(word.HasCounter ? word.counter.type : null);
+        if (ThreatSpec.HasCrates(word)) hint += " " + Loc.T("threat.hint_crates"); // Ek çözüm: silah kutuları
         return secondsLeft > 0 ? Loc.F("threat.alarm", name, hint, secondsLeft) : Loc.F("threat.alarm_no_time", name, hint);
     }
 
@@ -43,6 +44,7 @@ public static class ThreatText
             case "furniture": return Loc.T("zone.furniture");
             case ThreatSpec.ExitsType: return Loc.T("zone.exits");
             case ThreatSpec.WeaponsType: return Loc.T("zone.weapons");
+            case ThreatSpec.CratesType: return Loc.T("zone.crates");
             default: return Loc.T("zone.default");
         }
     }
@@ -59,6 +61,7 @@ public static class ThreatText
             case "furniture": return new Color(0.55f, 0.90f, 1.00f, 0.32f); // Lavın turuncusundan ayrılsın: serin mavi
             case ThreatSpec.ExitsType: return new Color(0.30f, 1.00f, 0.55f, 0.35f); // Sarı duvarlarda seçilsin: yeşil "EXIT"
             case ThreatSpec.WeaponsType: return new Color(1.00f, 0.35f, 0.30f, 0.35f);
+            case ThreatSpec.CratesType: return new Color(1.00f, 0.80f, 0.25f, 0.35f); // Tahta kutu: sarı-turuncu halka
             default: return new Color(0.8f, 0.8f, 0.8f, 0.3f);
         }
     }

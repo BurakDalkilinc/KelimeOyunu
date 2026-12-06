@@ -18,7 +18,7 @@ public static class RefugeFinder
 
     /// <summary>
     /// Oyuncunun sığınacağı yeri verir: zaten içinde olduğu alan varsa orada kalır, yoksa en yakın boş alana gider.
-    /// Alan yoksa ve elinde silah yoksa yere düşen en yakın silahı gösterir. Gidilecek yer yoksa false.
+    /// Elinde silah yoksa ve yere düşen silah ya da silah kutusu en yakın boş alandan da yakınsa onu gösterir. Gidilecek yer yoksa false.
     /// </summary>
     public static bool TryGetRefuge(IReadOnlyList<GlobalThreat> threats, PlayerState player, Vector2 position, out Vector2 point)
     {
@@ -52,10 +52,9 @@ public static class RefugeFinder
             }
         }
 
-        if (found) return true;
-
-        // Sığınak yoksa ve elinde silah yoksa: yere düşen en yakın silaha koş ("weapons" çözümü).
-        if (!WeaponDropField.CanPickUp(player)) return false;
+        // Elinde silah yoksa: yere düşen silah ("weapons") ya da paraşütle inen kutu ("crates") en yakın sığınaktan da
+        // yakınsa ona koş (kutuyu kapıp sonra sığınağa gider). İnmekte olan kutunun altında bekler.
+        if (!WeaponDropField.CanPickUp(player)) return found;
         foreach (GlobalThreat threat in threats)
         {
             if (!threat.Weapons.TryGetNearest(position, out WeaponDrop drop)) continue;

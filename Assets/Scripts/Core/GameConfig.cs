@@ -666,6 +666,26 @@ public class GameConfig : ScriptableObject
     [Tooltip("Yere düşen silahlar birbirinden en az bu kadar uzakta çıkar (birim).")]
     [Min(0f)] public float weaponDropSeparation = 3f;
 
+    [Header("Silah kutusu (\"counter.crates\": sığınaksız büyük tehditler)")]
+    [Tooltip("Paraşütle inen kutu sayısı = hayattaki oyuncu sayısı x bu oran (aşağı yuvarlanır). Kapışma çıksın diye herkese yetmez (üçte bir).")]
+    [Range(0.05f, 1f)] public float weaponCrateRatio = 0.34f;
+    [Tooltip("En az kaç kutu iner.")]
+    [Min(1)] public int weaponCrateMin = 1;
+    [Tooltip("Kutunun paraşütle inme süresi (sn). İnene dek açılamaz; gölgesi yerde önceden görünür.")]
+    [Min(0f)] public float weaponCrateFallSeconds = 2.5f;
+    [Tooltip("Kutunun üstüne yürüyen oyuncunun merkezi bu yarıçapa girince kutuyu açar (birim).")]
+    [Min(0.1f)] public float weaponCrateOpenRadius = 0.8f;
+    [Tooltip("Kutular birbirinden en az bu kadar uzağa iner (birim).")]
+    [Min(0f)] public float weaponCrateSeparation = 3f;
+    [Tooltip("Kutudan çıkan silahın atış sayısı (kelimenin sayısı yerine). Bitince silah elden düşer.")]
+    [Min(1)] public int crateWeaponAmmo = 5;
+    [Tooltip("Kutu silahı en fazla bu kadar saniye elde kalır; tehdit daha önce biterse silah da o an kaybolur.")]
+    [Min(1f)] public float crateWeaponMaxSeconds = 60f;
+    [Tooltip("Kutu silahının mermisi oyuncuya can götürmez, onu itişin (shoveDistance) bu oranı kadar geri iter.")]
+    [Range(0f, 2f)] public float crateWeaponPushFactor = 0.5f;
+    [Tooltip("Kutu silahını tutanın önündeki nişan çizgisinin uzunluğu (birim); hedef olan kaçabilsin diye görünür.")]
+    [Min(0f)] public float crateAimLineLength = 6f;
+
     [Header("Yer lav (\"fire\" + \"map_wide\": eşyanın üstüne çık)")]
     [Tooltip("Lav süresince eşyanın (çözüm alanı) üstünde olmayan oyuncu bu kadar saniyede bir hasar alır (kelimenin \"stats.damage\" kadarı).")]
     [Min(0.1f)] public float lavaFloorDamageIntervalSeconds = 1f;

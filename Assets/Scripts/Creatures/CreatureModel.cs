@@ -386,10 +386,27 @@ public class CreatureModel
         BossHealth = BossMaxHealth;
     }
 
-    /// <summary>Boss'a vurur; canı biterse boss ölür (kaybolur) ve true döner.</summary>
+    /// <summary>
+    /// Mermiyle vurulabilen, can barlı tehdit yaratığı mı? ("shootable": ejderha, anka kuşu, ateş devi.) Boss gibi kovalamaz,
+    /// ev yıkmaz; yalnızca mermi canını düşürür, bitiren boss ödülü alır. Canı <see cref="BossHealth"/>'te tutulur.
+    /// </summary>
+    public bool IsShootable { get; private set; }
+
+    /// <summary>Üstünde can yazısı olan yaratık mı (boss ya da vurulabilen tehdit)?</summary>
+    public bool HasHealthBar => IsBoss || IsShootable;
+
+    /// <summary>Yaratığı <paramref name="health"/> canlı, mermiyle vurulabilen bir tehdit yapar.</summary>
+    public void MakeShootable(int health)
+    {
+        IsShootable = true;
+        BossMaxHealth = Mathf.Max(1, health);
+        BossHealth = BossMaxHealth;
+    }
+
+    /// <summary>Boss'a (ya da vurulabilen tehdide) vurur; canı biterse ölür (kaybolur) ve true döner.</summary>
     public bool TakeBossHit(PlayerState hitter, int damage)
     {
-        if (!IsBoss || IsFinished || damage <= 0) return false;
+        if (!HasHealthBar || IsFinished || damage <= 0) return false;
 
         BossHealth = Mathf.Max(0, BossHealth - damage);
         LastBossHitter = hitter;
@@ -435,6 +452,12 @@ public class CreatureModel
     /// <summary>Merminin öldürdüğü yaratık (öldürmediyse null).</summary>
     public CreatureModel KilledCreature { get; private set; }
 
+    /// <summary>
+    /// Kutu silahının mermisi: oyuncuya can götürmez, onu bu kadar birim geri iter (0 ise normal mermi, hasar verir).
+    /// Tehdide (vurulabilen yaratık) yine tam hasar verir. Bkz. <see cref="WeaponCrateRules"/>.
+    /// </summary>
+    public float PlayerPushDistance { get; set; }
+
     /// <summary>Yaratığı mermiye çevirir: <paramref name="velocity"/> ile düz uçar, <paramref name="owner"/>'a değmez.</summary>
     public void MakeProjectile(PlayerState owner, Vector2 velocity)
     {
@@ -473,8 +496,9 @@ public class CreatureModel
             CreatureModel prey = FindKillableVictim(creatures);
             if (prey != null)
             {
-                prey.Kill(Owner);
-                KilledCreature = prey;
+                // Vurulabilen tehdit (ejderha) merminin hasarı kadar can kaybeder; öldürülebilir sürü üyesi tek mermide ölür.
+                bool killed = prey.IsShootable ? prey.TakeBossHit(Owner, Mathf.Max(1, Damage)) : prey.Kill(Owner);
+                if (killed) KilledCreature = prey;
                 IsFinished = true;
                 return null;
             }
@@ -482,7 +506,8 @@ public class CreatureModel
             PlayerState hit = FindProjectileVictim(world, playerRadius);
             if (hit != null)
             {
-                HitPlayer(hit); // Patlayan mermi tutuşturur
+                if (PlayerPushDistance > 0f) LastHit = new CreatureHit(hit, Velocity.normalized * PlayerPushDistance); // Kutu silahı: yalnızca iter
+                else HitPlayer(hit); // Patlayan mermi tutuşturur
                 IsFinished = true;
                 return hit;
             }
@@ -498,7 +523,7 @@ public class CreatureModel
 
         foreach (CreatureModel creature in creatures)
         {
-            if (creature == null || creature == this || !creature.IsKillable || creature.IsFinished) continue;
+            if (creature == null || creature == this || !(creature.IsKillable || creature.IsShootable) || creature.IsFinished) continue;
             if ((creature.Position - Position).magnitude <= Radius + creature.Radius) return creature;
         }
         return null;

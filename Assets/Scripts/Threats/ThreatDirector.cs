@@ -24,6 +24,7 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
     ArenaBounds arena;
     System.Random random;
     float flashAlpha;
+    System.Collections.Generic.List<WordEntry> cratePool; // Kutudan çıkabilecek silahlar (etiketten)
 
     void OnEnable()
     {
@@ -38,6 +39,7 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
         arena = new ArenaBounds(config.arenaSize);
         random = new System.Random(runner.Random.Next());
         turns.WordPlayed += OnWordPlayed;
+        cratePool = WeaponCrateRules.BuildPool(runner.Words != null ? runner.Words.Words : null);
 
         foreach (BotController bot in bootstrap.Bots)
             bot.Refuge = this;
@@ -66,7 +68,7 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
         var threat = new GlobalThreat(word, writer, config, arena, bootstrap, new System.Random(random.Next()), spawner,
                                        bootstrap.Terrain != null ? (System.Func<Vector2, bool>)bootstrap.Terrain.IsBlocked : null,
                                        runner.Words != null ? (System.Func<string, WordEntry>)runner.Words.FindById : null,
-                                       bootstrap.Walls); // Labirent duvarları
+                                       bootstrap.Walls, cratePool); // Labirent duvarları, silah kutuları
         threat.Zones.Added += CreateZoneView;
         threat.Zones.Removed += DestroyZoneView;
         threat.Weapons.Removed += DestroyDropView;
@@ -193,9 +195,10 @@ public class ThreatDirector : MonoBehaviour, IRefugeProvider
 
     void CreateDropView(WeaponDrop drop)
     {
-        var go = new GameObject("Çözüm: " + ThreatText.GetZoneName(ThreatSpec.WeaponsType));
+        var go = new GameObject("Çözüm: " + ThreatText.GetZoneName(drop.IsCrate ? ThreatSpec.CratesType : ThreatSpec.WeaponsType));
         go.transform.SetParent(transform, false);
-        go.AddComponent<WeaponDropView>().Initialize(drop);
+        if (drop.IsCrate) go.AddComponent<WeaponCrateView>().Initialize(drop); // Paraşütle inen silah kutusu
+        else go.AddComponent<WeaponDropView>().Initialize(drop);
         dropViews[drop] = go;
     }
 

@@ -197,6 +197,7 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         VehicleVisual vehicleVisual = VehicleVisual.Attach(gameObject);
         vehicleVisual.SpriteName = State.Status.IsDriving ? SpriteLibrary.NameFor(State.Status.Vehicle) : null;
         CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite = State.Status.HasWeapon ? SpriteLibrary.NameFor(State.Status.Weapon) : null; // Silah elde
+        AimLineVisual.Attach(gameObject).Visible = State.IsAlive && State.Status.IsCrateWeapon; // Kutu silahı: nişan çizgisi
         if (State.Status.IsDriving && Bootstrap != null)
         {
             vehicleVisual.WorldSize = VehicleRules.BodyRadius(State.Status.Vehicle, config) * 2f;

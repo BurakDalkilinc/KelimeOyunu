@@ -307,6 +307,7 @@ public class StatusEffects
     int weaponShots;
     float weaponTimeLeft;
     float weaponShotWait;
+    object crateSource;
 
     /// <summary>
     /// Yakın dövüş silahının hazırlıktaki savuruşu (kılıç parlarken). Zamanını ve vuruşu maç simülasyonu yürütür
@@ -326,14 +327,35 @@ public class StatusEffects
     /// <summary>Silahın elde kalacağı süre (sn).</summary>
     public float WeaponTimeLeft => HasWeapon ? weaponTimeLeft : 0f;
 
-    /// <summary>Silah verir (eskisinin yerine geçer).</summary>
-    public void ArmWeapon(WordEntry word, int shots, float seconds)
+    /// <summary>
+    /// Kutudan çıkan silahın kaynağı (silahı veren tehdit); yazılmış ya da yerden kapılmış normal silahta null.
+    /// Kutu silahının mermisi oyuncuya can götürmez, yalnızca iter; tehdit bitince silah kaybolur (bkz. <see cref="WeaponCrateRules"/>).
+    /// </summary>
+    public object CrateSource => HasWeapon ? crateSource : null;
+
+    /// <summary>Elindeki silah kutudan mı çıktı?</summary>
+    public bool IsCrateWeapon => CrateSource != null;
+
+    /// <summary>
+    /// Silah verir (eskisinin yerine geçer). <paramref name="crate"/> verilirse silah o tehdidin kutusundan çıkmıştır.
+    /// </summary>
+    public void ArmWeapon(WordEntry word, int shots, float seconds, object crate = null)
     {
         if (word == null || shots <= 0 || seconds <= 0f) return;
         weaponWord = word;
         weaponShots = shots;
         weaponTimeLeft = seconds;
         weaponShotWait = 0f;
+        crateSource = crate;
+    }
+
+    /// <summary>Elindeki silah <paramref name="crate"/> tehdidinin kutusundan çıktıysa silahı elinden alır (tehdit bitti). Aldıysa true.</summary>
+    public bool DropCrateWeapon(object crate)
+    {
+        if (crate == null || !HasWeapon || crateSource != crate) return false;
+        DropWeapon();
+        Swing.Cancel();
+        return true;
     }
 
     /// <summary>
@@ -356,9 +378,16 @@ public class StatusEffects
     /// </summary>
     public bool TakeWeapon(out WordEntry word, out int shots, out float seconds)
     {
+        return TakeWeapon(out word, out shots, out seconds, out _);
+    }
+
+    /// <summary>Silahı elinden alır; kutudan çıktıysa kaynağı da döner (yere düşen kutu silahı kutu silahı kalır).</summary>
+    public bool TakeWeapon(out WordEntry word, out int shots, out float seconds, out object crate)
+    {
         word = Weapon;
         shots = WeaponShots;
         seconds = WeaponTimeLeft;
+        crate = CrateSource;
         if (!HasWeapon) return false;
 
         DropWeapon();
@@ -368,6 +397,7 @@ public class StatusEffects
 
     void DropWeapon()
     {
+        crateSource = null;
         weaponWord = null;
         weaponShots = 0;
         weaponTimeLeft = 0f;

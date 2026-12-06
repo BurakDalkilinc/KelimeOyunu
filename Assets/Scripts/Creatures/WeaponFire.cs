@@ -39,8 +39,8 @@ public static class WeaponFire
     }
 
     /// <summary>
-    /// Botlar için nişan: <paramref name="range"/> içindeki en yakın öldürülebilir yaratığa ("killable": anahtar) doğru birim yön.
-    /// Sürü saldırırken bot önce onları vurur. Kimse yoksa false.
+    /// Botlar için nişan: <paramref name="range"/> içindeki en yakın öldürülebilir ("killable": anahtar) ya da vurulabilen
+    /// ("shootable": ejderha) yaratığa doğru birim yön. Bot önce tehdidi vurur. Kimse yoksa false.
     /// </summary>
     public static bool TryAimAtNearestKillable(IEnumerable<CreatureModel> creatures, Vector2 from, float range, out Vector2 direction)
     {
@@ -51,7 +51,7 @@ public static class WeaponFire
         bool found = false;
         foreach (CreatureModel creature in creatures)
         {
-            if (creature == null || !creature.IsKillable || creature.IsFinished) continue;
+            if (creature == null || !(creature.IsKillable || creature.IsShootable) || creature.IsFinished) continue;
 
             Vector2 delta = creature.Position - from;
             float distance = delta.sqrMagnitude;
@@ -74,10 +74,11 @@ public static class WeaponFire
 
     /// <summary>
     /// Mermiyi kurar: <paramref name="from"/> noktasından <paramref name="direction"/> yönünde uçar,
-    /// <see cref="GameConfig.weaponRange"/> kadar gidince kaybolur.
+    /// <see cref="GameConfig.weaponRange"/> kadar gidince kaybolur. <paramref name="fromCrate"/> ise (kutu silahı) mermi
+    /// oyuncuya can götürmez, onu itişin yarısı kadar iter; tehdide yine tam hasar verir.
     /// </summary>
     public static CreatureModel Build(PlayerState shooter, WordEntry weapon, Vector2 from, Vector2 direction,
-                                      GameConfig config, ArenaBounds arena)
+                                      GameConfig config, ArenaBounds arena, bool fromCrate = false)
     {
         WordStats stats = weapon?.stats;
         Vector2 dir = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.up;
@@ -88,6 +89,7 @@ public static class WeaponFire
 
         var model = new CreatureModel(weapon, null, from + dir * MuzzleOffset, speed, damage, radius, life, arena);
         model.MakeProjectile(shooter, dir * speed);
+        if (fromCrate) model.PlayerPushDistance = WeaponCrateRules.Push(dir, config).magnitude;
         return model;
     }
 }

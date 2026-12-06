@@ -13,6 +13,7 @@ public static class WeaponText
         string name = status.Weapon != null ? status.Weapon.LocalizedDisplay : null;
         if (string.IsNullOrEmpty(name)) name = Loc.T("weapon.default_name");
         int seconds = Mathf.CeilToInt(status.WeaponTimeLeft);
+        if (status.IsCrateWeapon) return Loc.F("weapon.crate", name, status.WeaponShots); // Süre yok: tehditle biter
         if (MeleeRules.IsMelee(status.Weapon))
             return Loc.F("weapon.melee", name, status.WeaponShots, seconds);
         return Loc.F("weapon.ranged", name, status.WeaponShots, seconds);

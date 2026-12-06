@@ -179,6 +179,7 @@ public class NetTurnChannel : NetworkBehaviour, INetAvatars
         Sim = new NetMatchSim(config, host.Match, this, config.CreateRandom(), terrain);
         Sim.FindWord = words.FindById; // Yere düşen silahın kelimesi (anahtar istilası)
         Sim.ShufflePool = ShuffleRules.BuildPool(words.Words); // Ohio'nun dönüşüm havuzu
+        Sim.CratePool = WeaponCrateRules.BuildPool(words.Words); // Silah kutusundan çıkabilecek silahlar
         terrainSendPending = true;
 
         // İnsan karakterler güvenli karelere taşınır (lavda, duvarda doğmasın).

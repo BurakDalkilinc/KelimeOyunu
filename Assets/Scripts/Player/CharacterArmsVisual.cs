@@ -59,6 +59,9 @@ public class CharacterArmsVisual : MonoBehaviour
     /// <summary>Yumruk şu an oynuyor mu (deneme için)?</summary>
     public bool IsPunching => punch != null && punch.IsPlaying;
 
+    /// <summary>Gövdenin (ve silah tutan elin) baktığı yön, derece (0 = sağ). Nişan çizgisi buna bakar.</summary>
+    public float BodyAngle => angle;
+
     /// <summary>Kollar kuruldu mu (katmanlı çizimleri bulundu mu)?</summary>
     public bool Built => built;
 

@@ -38,6 +38,7 @@ public static class TagRegistry
         new VehicleTag(),
         new BossTag(),
         new KillableTag(),
+        new ShootableTag(),
         new SanctuaryTag(),
         new RevealTag(),
         new ThiefTag(),

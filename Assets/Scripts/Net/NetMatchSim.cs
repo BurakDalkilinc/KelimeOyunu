@@ -73,6 +73,9 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     /// <summary>Kelime kimliğinden kelimeyi bulur (yere düşen silahın kelimesi için). Ağ katmanı kelime listesinden bağlar.</summary>
     public Func<string, WordEntry> FindWord { get; set; }
 
+    /// <summary>Silah kutusundan çıkabilecek silahlar ("counter.crates"). Ağ katmanı kelime listesinden bağlar; boşsa kutu inmez.</summary>
+    public IReadOnlyList<WordEntry> CratePool { get; set; }
+
     /// <summary>Devam eden büyük tehditler (uyarıda ya da etkisi sürenler).</summary>
     public IReadOnlyList<GlobalThreat> Threats => threats;
 
@@ -155,7 +158,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     void BeginThreat(PlayerState writer, WordEntry word)
     {
         var threat = new GlobalThreat(word, writer, config, arena, this, new Random(random.Next()), this,
-                                      Terrain != null ? (Func<Vector2, bool>)Terrain.IsBlocked : null, FindWord, Walls); // Labirent duvarları
+                                      Terrain != null ? (Func<Vector2, bool>)Terrain.IsBlocked : null, FindWord, Walls, CratePool); // Labirent duvarları, silah kutuları
         // Ekran parlaması yalnızca çözüm alanı olan (sığınılan) tehditlerde; meteor yağmuru yavaş yavaş başlar.
         if (ThreatSpec.HasZones(word) || ThreatSpec.HasWeaponDrops(word)) threat.Impacted += () => impactCount++;
         threats.Add(threat);
@@ -307,9 +310,10 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         Vector2 direction = facing;
         if (onlyIfVictims && !WeaponFire.TryAimForBot(shooter, from, this, Models(), config.weaponRange * 0.8f, out direction)) return false;
 
+        bool fromCrate = shooter.Status.IsCrateWeapon; // Son atışta silah düşer: önce sor
         if (!shooter.Status.TryUseWeaponShot(config.weaponShotIntervalSeconds, out WordEntry weapon)) return false;
 
-        Add(WeaponFire.Build(shooter, weapon, from, direction, config, arena), string.Empty, false);
+        Add(WeaponFire.Build(shooter, weapon, from, direction, config, arena, fromCrate), string.Empty, false);
         return true;
     }
 
@@ -430,7 +434,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
                 Progress = m.IsStrike ? m.StrikeProgress : 0f,
                 HasStruck = m.HasStruck,
                 Countdown = m.ShowsCountdown && !m.IsSky && m.IsStrike && !m.HasStruck ? Mathf.CeilToInt(m.StrikeWarningLeft) : 0,
-                Label = m.IsBoss ? BossRules.Label(m, m.Word != null ? CreatureLabel.NameToken : "Boss") : creature.Label,
+                Label = m.HasHealthBar ? BossRules.Label(m, m.Word != null ? CreatureLabel.NameToken : "Boss") : creature.Label,
                 Attacks = m.AttackCount,
                 Flags = (m.IsPounceWindup ? CreatureSnapshot.FlagPounceWindup : 0)
                         | (m.IsLunging ? CreatureSnapshot.FlagLunging : 0)
@@ -478,10 +482,13 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
                     dropIds[drop] = id;
                 }
 
+                // Silah kutusunda (tür "crates") Capacity toplam iniş, Occupied inişe kalan süreyi taşır (sn x 100):
+                // istemci paraşütü oradan sürdürür.
                 into.Add(new ZoneSnapshot
                 {
-                    Id = id, Type = ThreatSpec.WeaponsType, X = drop.Position.x, Y = drop.Position.y,
-                    Radius = drop.Radius, Capacity = 1, Occupied = 0,
+                    Id = id, Type = drop.SnapshotType, X = drop.Position.x, Y = drop.Position.y, Radius = drop.Radius,
+                    Capacity = drop.IsCrate ? Mathf.RoundToInt(drop.FallSeconds * 100f) : 1,
+                    Occupied = drop.IsCrate ? Mathf.CeilToInt(drop.LandLeft * 4f) * 25 : 0, // Çeyrek saniyelik adımlar: fotoğraf her kare değişmesin
                 });
             }
         }

@@ -18,6 +18,7 @@ public enum StatusFlags
     Burning = 512,
     Revealed = 1024,
     Sanctuary = 2048,
+    CrateWeapon = 4096,
 }
 
 /// <summary>Etkiler ile bayraklar arasında çeviri ve bayraklara göre renk. Düz hesap, test edilebilir.</summary>

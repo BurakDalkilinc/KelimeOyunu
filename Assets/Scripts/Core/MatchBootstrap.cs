@@ -241,9 +241,10 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         }
         else direction = TryGetFacing(shooter.Id, out Vector2 f) ? f : Vector2.up;
 
+        bool fromCrate = shooter.Status.IsCrateWeapon; // Son atışta silah düşer: önce sor
         if (!shooter.Status.TryUseWeaponShot(config.weaponShotIntervalSeconds, out WordEntry weapon)) return false;
 
-        SpawnCreature(WeaponFire.Build(shooter, weapon, from, direction, config, new ArenaBounds(config.arenaSize)));
+        SpawnCreature(WeaponFire.Build(shooter, weapon, from, direction, config, new ArenaBounds(config.arenaSize), fromCrate));
         return true;
     }
 

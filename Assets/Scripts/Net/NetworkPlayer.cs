@@ -325,6 +325,7 @@ public class NetworkPlayer : NetworkBehaviour
         car.WorldSize = vehicleSize.Value;
         string held = weaponSprite.Value.ToString();
         CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite = IsGhost || string.IsNullOrEmpty(held) ? null : held; // Silah elde
+        AimLineVisual.Attach(gameObject).Visible = !IsGhost && (Status & StatusFlags.CrateWeapon) != 0; // Kutu silahı: nişan çizgisi
     }
 
     FallAnimation fall;
@@ -429,6 +430,7 @@ public class NetworkPlayer : NetworkBehaviour
 
             int flags = (int)StatusFlagsUtil.Of(state.Status);
             if (state.Status.HasWeapon) flags |= (int)StatusFlags.Weapon;
+            if (state.IsAlive && state.Status.IsCrateWeapon) flags |= (int)StatusFlags.CrateWeapon; // Herkes nişan çizgisini görsün
             if (state.Status.IsDriving) flags |= (int)StatusFlags.Vehicle;
             if (state.Status.IsBurning) flags |= (int)StatusFlags.Burning;
             string disguise = state.IsAlive ? state.Status.StealthDisguise ?? string.Empty : string.Empty;
