@@ -144,19 +144,36 @@ public class WeaponInventoryTests
     // ---- Seçme ----
 
     [Test]
-    public void Select_AndCycle_SkipEmptySlots()
+    public void Select_EmptySlot_PutsFistsInHand()
     {
         var inventory = new WeaponInventory();
         inventory.Add(Slot(Ranged("a", 5, 5)), false);
-        inventory.Add(Slot(Ranged("b", 5, 5)), false);
-        Assert.IsFalse(inventory.Select(2), "Boş yuva seçilmez");
+        Assert.IsFalse(inventory.IsFistInHand);
+        Assert.IsTrue(inventory.Select(2), "Boş yuva seçilir: yumruk");
+        Assert.IsTrue(inventory.IsFistInHand);
+        Assert.IsFalse(inventory.ActiveUsable);
         Assert.IsTrue(inventory.Select(0));
+        Assert.IsFalse(inventory.IsFistInHand);
+    }
+
+    [Test]
+    public void Cycle_VisitsWeapons_AndFistsOnce()
+    {
+        var inventory = new WeaponInventory();
+        Assert.IsFalse(inventory.Cycle(1), "Silah yoksa tekerlek bir şey yapmaz");
+
+        inventory.Add(Slot(Ranged("a", 5, 5)), false);   // [a, _, _]
         Assert.IsTrue(inventory.Cycle(1));
+        Assert.IsTrue(inventory.IsFistInHand, "Silahtan sonra yumruk");
         Assert.AreEqual(1, inventory.ActiveIndex);
-        Assert.IsTrue(inventory.Cycle(1), "Sondan başa döner, boşu atlar");
-        Assert.AreEqual(0, inventory.ActiveIndex);
+        Assert.IsTrue(inventory.Cycle(1));
+        Assert.AreEqual(0, inventory.ActiveIndex, "İkinci boş yuva atlanır, başa döner");
         Assert.IsTrue(inventory.Cycle(-1));
-        Assert.AreEqual(1, inventory.ActiveIndex);
+        Assert.IsTrue(inventory.IsFistInHand, "Geriye de yumruk durağı var");
+
+        inventory.Add(Slot(Ranged("b", 5, 5)), false);   // Yumruk eldeyken gelen silah o yuvaya
+        Assert.AreEqual("b", inventory.Active.Word.id);
+        Assert.AreEqual(2, inventory.ActiveIndex);
     }
 
     // ---- Atış ve doldurma ----
@@ -412,7 +429,10 @@ public class WeaponInventoryTests
 
         Assert.IsTrue(InventoryInput.Apply(player, InventoryAction.Slot1));
         Assert.AreEqual(0, player.Status.Inventory.ActiveIndex);
-        Assert.IsFalse(InventoryInput.Apply(player, InventoryAction.Slot3), "Boş yuva");
+        Assert.IsTrue(InventoryInput.Apply(player, InventoryAction.Slot3), "Boş yuva: yumruk");
+        Assert.IsTrue(player.Status.Inventory.IsFistInHand);
+        Assert.IsFalse(player.Status.HasWeapon, "Yumrukta sol tık itiş atar");
+        Assert.IsTrue(InventoryInput.Apply(player, InventoryAction.Slot1));
         Assert.IsTrue(InventoryInput.Apply(player, InventoryAction.Next));
         Assert.AreEqual(1, player.Status.Inventory.ActiveIndex);
         Assert.IsTrue(InventoryInput.Apply(player, InventoryAction.Previous));

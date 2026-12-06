@@ -6,7 +6,8 @@ using UnityEngine;
 /// vardır: şarjör bitince (ya da R ile) yedekten doldurulur, yedek de bitince silah boş kalır ama envanterde durur (mermi kutusuyla
 /// dolar) ve el kullanılabilir başka bir silaha geçer. Yeni silah boş yuvaya girip ele alınır; aynı silah zaten varsa mermisi yedeğe
 /// eklenir; yuvalar doluysa eldekinin yerine geçer (eski silah yere düşer, bkz. <see cref="TakeLost"/>). Kutu silahı yedeksizdir, mermisi
-/// ya da tehdidi bitince kaybolur. Düz C# sınıfı, test edilebilir; kurallar host'ta işler.
+/// ya da tehdidi bitince kaybolur. Boş yuva da seçilebilir: boş yuva eldeyken el yumruktur (sol tık yumruk atar, bkz. <see cref="IsFistInHand"/>).
+/// Düz C# sınıfı, test edilebilir; kurallar host'ta işler.
 /// </summary>
 public class WeaponInventory
 {
@@ -43,6 +44,9 @@ public class WeaponInventory
     /// <summary>Doldurmanın ilerleyişi (0..1); doldurmuyorsa 0.</summary>
     public float ReloadProgress => reloadTotal > 0f && reloadLeft > 0f ? 1f - reloadLeft / reloadTotal : 0f;
 
+    /// <summary>Elde silah yok mu (boş yuva seçili): el yumruktur.</summary>
+    public bool IsFistInHand => Active == null;
+
     /// <summary>Eldeki silah kullanılabilir mi (yakın dövüş ya da mermisi var)?</summary>
     public bool ActiveUsable => Active != null && Active.IsUsable;
 
@@ -55,7 +59,8 @@ public class WeaponInventory
     }
 
     /// <summary>
-    /// Silah ekler. Aynı normal silah varsa mermisi yedeğe eklenir (yakın dövüşte bir şey olmaz). Boş yuva varsa oraya girer ve ele alınır.
+    /// Silah ekler. Aynı normal silah varsa mermisi yedeğe eklenir (yakın dövüşte bir şey olmaz). Boş yuva varsa (önce eldeki boş yuva)
+    /// oraya girer ve ele alınır.
     /// Yuvalar doluysa <paramref name="replaceIfFull"/> true ise eldekinin yerine geçer (eskisi <see cref="TakeLost"/>'a), değilse false.
     /// </summary>
     public bool Add(WeaponSlot weapon, bool replaceIfFull)
@@ -74,7 +79,7 @@ public class WeaponInventory
             }
         }
 
-        int index = FirstEmpty();
+        int index = slots[ActiveIndex] == null ? ActiveIndex : FirstEmpty(); // Yumruk eldeyse silah o yuvaya
         if (index < 0)
         {
             if (!replaceIfFull) return false;
@@ -89,23 +94,28 @@ public class WeaponInventory
         return true;
     }
 
-    /// <summary>Yuvayı ele alır (boş yuva seçilmez). Doldurma iptal olur.</summary>
+    /// <summary>Yuvayı ele alır (boş yuva = yumruk). Doldurma iptal olur.</summary>
     public bool Select(int index)
     {
-        if (index < 0 || index >= SlotCount || slots[index] == null || index == ActiveIndex) return false;
+        if (index < 0 || index >= SlotCount || index == ActiveIndex) return false;
         ActiveIndex = index;
         CancelReload();
         return true;
     }
 
-    /// <summary>Sıradaki (ya da önceki) dolu yuvaya geçer (fare tekerleği).</summary>
+    /// <summary>
+    /// Sıradaki (ya da önceki) yuvaya geçer (fare tekerleği). Dolu yuvalar ve bir kez yumruk (boş yuva) dolaşılır: art arda iki boş
+    /// yuvadan yalnızca ilki durak olur. Hiç silah yoksa bir şey olmaz.
+    /// </summary>
     public bool Cycle(int direction)
     {
+        if (Count == 0) return false;
         int step = direction >= 0 ? 1 : -1;
         for (int k = 1; k < SlotCount; k++)
         {
             int index = ((ActiveIndex + step * k) % SlotCount + SlotCount) % SlotCount;
             if (slots[index] != null) return Select(index);
+            if (slots[ActiveIndex] != null) return Select(index); // Silahtan yumruğa
         }
         return false;
     }

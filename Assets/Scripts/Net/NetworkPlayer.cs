@@ -37,6 +37,9 @@ public class NetworkPlayer : NetworkBehaviour
     /// <summary>İtişin kalan bekleme süresi (host yazar, yaklaşık; arayüz kendi geri sayar).</summary>
     readonly NetworkVariable<float> shoveLeft = new NetworkVariable<float>(0f);
 
+    /// <summary>Son itişin yönü (1 bayt açı, bkz. <see cref="AimAngleCodec"/>); sayaçtan önce gider, istemci yumruğu o yöne çizer.</summary>
+    readonly NetworkVariable<byte> shoveAngle = new NetworkVariable<byte>(64);
+
     /// <summary>Her itişte artar; herkes artışı görünce halka efekti çıkarır.</summary>
     readonly NetworkVariable<int> shoveCount = new NetworkVariable<int>(0);
 
@@ -232,7 +235,7 @@ public class NetworkPlayer : NetworkBehaviour
         statusFlags.OnValueChanged += (_, __) => ApplyLook();
         charLevel.OnValueChanged += (_, __) => ApplyLook();
         shoveLeft.OnValueChanged += (_, __) => shoveLeftChangedAt = Time.unscaledTime;
-        shoveCount.OnValueChanged += (_, __) => { if (config != null) ShoveEffect.Spawn(transform.position, config.shoveRange); };
+        shoveCount.OnValueChanged += (_, __) => { if (config != null) ShoveEffect.Spawn(transform.position, config.shoveRange, AimAngleCodec.Decode(shoveAngle.Value)); };
         crashCount.OnValueChanged += (_, __) => { if (config != null) ExplosionEffect.Spawn(transform.position, config.vehicleCrashRadius); };
         swingCount.OnValueChanged += (_, __) =>
             MeleeSwingEffect.Spawn(transform.position, swingDirection.Value, swingReach.Value, SpriteLibrary.Get(swingSprite.Value.ToString()),
@@ -540,7 +543,7 @@ public class NetworkPlayer : NetworkBehaviour
     /// yakındakileri güçlü savurur. <paramref name="onlyIfVictims"/> true ise (botlar) önünde kimse yoksa hak harcanmaz.
     /// <paramref name="fireIfArmed"/> true ise (botlar, "Fareyle nişan" kapalı oyuncu) silahı olan itmez, baktığı yöne ateş eder.
     /// </summary>
-    bool ServerTryShove(bool onlyIfVictims, bool fireIfArmed = true)
+    bool ServerTryShove(bool onlyIfVictims, bool fireIfArmed = true, Vector2? direction = null)
     {
         NetMatchSim sim = channel != null ? channel.Sim : null;
         PlayerState me = sim != null ? sim.FindPlayer(playerId.Value) : null;
@@ -550,7 +553,7 @@ public class NetworkPlayer : NetworkBehaviour
         if (fireIfArmed && me != null && me.IsAlive && me.Status.HasWeapon)
             return ServerFire(sim, me, facing, onlyIfVictims, true);
 
-        Vector2 shoveFacing = ShoveFacing(me);
+        Vector2 shoveFacing = direction.HasValue ? direction.Value : ShoveFacing(me); // Sol tıkla yumruk: fareye doğru
 
         if (me == null || !me.IsAlive || me.Status.IsFlying || shoveCooldown == null || !shoveCooldown.IsReady) return false;
 
@@ -584,6 +587,7 @@ public class NetworkPlayer : NetworkBehaviour
         }
         else shoveCooldown.TryUse();
         shoveLeft.Value = shoveCooldown.Remaining;
+        shoveAngle.Value = AimAngleCodec.Encode(shoveFacing);
         shoveCount.Value++;
         foreach (ShoveHit hit in shoveHits) shoveAvatars[hit.Index].ApplyKnockback(hit.Push);
         return true;
@@ -745,7 +749,18 @@ public class NetworkPlayer : NetworkBehaviour
         if (localAiming && (Status & StatusFlags.MeleeWeapon) == 0 && config != null)
             CrosshairView.Show(localSpread.Current(localWeapon, moving, config), -1); // İsabeti host bildirir
 
-        // Sol tık: ateş isteği.
+        // Sol tık: elde kullanılabilir silah yoksa fareye doğru yumruk (itiş), varsa ateş isteği.
+        bool down = mouseAim && AimInput.FireHeld && !IsGhost && !typing && (Status & StatusFlags.Vehicle) == 0;
+        if (!localAiming)
+        {
+            bool punchPress = fireEdge.Update(down);
+            if (punchPress && AimInput.TryGetDirection(transform.position, out Vector2 punch))
+            {
+                if (IsServer) ServerTryShove(false, false, punch);
+                else PunchRpc(punch);
+            }
+            return;
+        }
         bool held = localAiming && AimInput.FireHeld;
         bool newPress = fireEdge.Update(held);
         fireSendWait -= Time.unscaledDeltaTime;
@@ -804,6 +819,15 @@ public class NetworkPlayer : NetworkBehaviour
         ServerTryFire(aim, newPress);
     }
 
+    /// <summary>Sahibi olan istemci "fareye doğru yumruk attım" der (elinde kullanılabilir silah yok); yönü host temizler, itişi host hesaplar.</summary>
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    void PunchRpc(Vector2 direction)
+    {
+        if (isBot.Value || !shoveLimiter.Allow(0, Time.unscaledTime)) return;
+        if (float.IsNaN(direction.x) || float.IsNaN(direction.y) || direction.sqrMagnitude < 0.01f) return;
+        ServerTryShove(false, false, direction.normalized);
+    }
+
     /// <summary>Sahibi olan istemci envanter isteği yollar (yuva seç, değiştir, doldur); host uygular.</summary>
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
     void InventoryRpc(byte action)
@@ -820,14 +844,12 @@ public class NetworkPlayer : NetworkBehaviour
     }
 
     /// <summary>
-    /// Sahibinin göstergesi için envanter (host'un yolladığı yazıdan; kelimeleri <paramref name="findWord"/> bulur). Silah yoksa null.
+    /// Sahibinin göstergesi için envanter (host'un yolladığı yazıdan; kelimeleri <paramref name="findWord"/> bulur). Henüz gelmediyse null.
     /// </summary>
     public WeaponInventoryView InventoryView(System.Func<string, WordEntry> findWord)
     {
         string text = inventory.Value.ToString();
-        if (string.IsNullOrEmpty(text)) return null;
-        WeaponInventoryView view = InventoryCodec.Decode(text, findWord);
-        return view.IsEmpty ? null : view;
+        return string.IsNullOrEmpty(text) ? null : InventoryCodec.Decode(text, findWord); // Boş envanter de gösterilir (yumruk)
     }
 
     /// <summary>Host herkese "bu karakter şu yöne ateş etti" der: gövde döner, namlu alevi, kovan, ateş sesi (sahibinde kamera ve nişangâh sekmesi).</summary>

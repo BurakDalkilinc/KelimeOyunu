@@ -193,9 +193,10 @@ public class ShoveTests
     [Test]
     public void Describe_ShowsReadyOrRoundedUpSeconds()
     {
-        Assert.AreEqual("İtiş (Boşluk): hazır", ShoveCooldown.Describe(0f));
-        Assert.AreEqual("İtiş: 3 sn", ShoveCooldown.Describe(2.1f));
-        Assert.AreEqual("İtiş: 1 sn", ShoveCooldown.Describe(0.2f));
+        Assert.AreEqual("Yumruk (Boşluk): hazır", ShoveCooldown.Describe(0f));
+        Assert.AreEqual("Yumruk (sol tık / Boşluk): hazır", ShoveCooldown.Describe(0f, mouseAim: true));
+        Assert.AreEqual("Yumruk: 3 sn", ShoveCooldown.Describe(2.1f));
+        Assert.AreEqual("Yumruk: 1 sn", ShoveCooldown.Describe(0.2f));
     }
 
     // ---- Ayar mantıklı mı? ----

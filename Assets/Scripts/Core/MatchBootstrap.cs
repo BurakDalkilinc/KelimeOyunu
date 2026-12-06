@@ -169,8 +169,9 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
     /// (botlar) önünde kimse yoksa hak harcanmaz; insan boşa da atabilir (bekleme süresi başlar).
     /// <paramref name="fireIfArmed"/> true ise silahı olan itmez, baktığı yöne ateş eder (botlar ve "Fareyle nişan" kapalı oyuncu);
     /// fareyle nişan alan oyuncu için false: Boşluk her zaman itiştir, ateş sol tıktır (<see cref="TryFire"/>).
+    /// <paramref name="direction"/> verilirse (sol tıkla yumruk: fareye doğru) baktığı yön yerine o yöne iter.
     /// </summary>
-    public bool TryShove(int playerId, bool onlyIfVictims, bool fireIfArmed = true)
+    public bool TryShove(int playerId, bool onlyIfVictims, bool fireIfArmed = true, Vector2? direction = null)
     {
         if (Match == null || config == null) return false;
 
@@ -197,7 +198,8 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
 
         if (shover == null || !shover.IsAlive || shover.Status.IsFlying) return false;
 
-        Vector2 facing = TryGetFacing(playerId, out Vector2 f) ? f : Vector2.up;
+        Vector2 facing = direction.HasValue && direction.Value != Vector2.zero ? direction.Value.normalized
+                       : TryGetFacing(playerId, out Vector2 f) ? f : Vector2.up;
         ShoveRules.Find(shoverIndex, facing, shovePositions, shoveSolid, config.shoveRange, config.shoveHalfAngleDegrees, config.shoveDistance, shoveHits);
 
         // Önündeki boss'a da vurur (boss dövmek için bekleme kısa).

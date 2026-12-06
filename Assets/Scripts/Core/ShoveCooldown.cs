@@ -41,9 +41,13 @@ public class ShoveCooldown
         Remaining = 0f;
     }
 
-    /// <summary>Arayüz yazısı: "İtiş (Boşluk): hazır" ya da "İtiş: 2 sn".</summary>
-    public static string Describe(float remainingSeconds)
+    /// <summary>
+    /// Arayüz yazısı: "Yumruk (Boşluk): hazır" ya da "Yumruk: 2 sn". <paramref name="mouseAim"/> açıksa yumruk sol tıkla da atılır:
+    /// "Yumruk (sol tık / Boşluk): hazır".
+    /// </summary>
+    public static string Describe(float remainingSeconds, bool mouseAim = false)
     {
-        return remainingSeconds <= 0f ? Loc.T("shove.ready") : Loc.F("shove.wait", Mathf.CeilToInt(remainingSeconds));
+        if (remainingSeconds > 0f) return Loc.F("shove.wait", Mathf.CeilToInt(remainingSeconds));
+        return Loc.T(mouseAim ? "shove.ready_mouse" : "shove.ready");
     }
 }

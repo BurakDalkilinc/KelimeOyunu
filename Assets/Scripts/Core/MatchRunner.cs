@@ -70,7 +70,7 @@ public class MatchRunner : TurnViewSource
         PlayerState local = LocalPlayer;
         if (local == null || !local.IsAlive) return string.Empty;
         if (local.Status.HeldWeapon != null) return WeaponText.Describe(local.Status);
-        return ShoveCooldown.Describe(bootstrap.GetShoveCooldownLeft(local.Id));
+        return ShoveCooldown.Describe(bootstrap.GetShoveCooldownLeft(local.Id), AimInput.Enabled);
     }
 
     /// <summary>Gösterge: yerel oyuncunun canı ve etkileri (taban), itiş beklemesi ve seçilme şansı.</summary>

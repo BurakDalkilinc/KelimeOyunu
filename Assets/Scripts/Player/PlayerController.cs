@@ -148,13 +148,23 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         CrosshairView.Show(spread.Current(weapon, ReadMoveInput() != Vector2.zero, config), State.Id);
     }
 
-    /// <summary>Sol tık: fareye doğru ateş (basılı tutunca yalnızca otomatik silah seri atar). Kılıç/sopa fareye doğru savrulur.</summary>
+    /// <summary>
+    /// Sol tık: fareye doğru ateş (basılı tutunca yalnızca otomatik silah seri atar). Kılıç/sopa fareye doğru savrulur.
+    /// Elde kullanılabilir silah yoksa (boş yuva = yumruk, ya da mermisi bitmiş silah) her tıkta fareye doğru yumruk (itiş) atar.
+    /// </summary>
     void UpdateFire()
     {
-        bool held = IsAiming && AimInput.FireHeld;
-        bool newPress = fireEdge.Update(held);
-        if (!held || Bootstrap == null) return;
-        Bootstrap.TryFire(State.Id, aimDirection, newPress, ReadMoveInput() != Vector2.zero);
+        bool down = AimInput.Enabled && AimInput.FireHeld && CanMove && State.IsAlive && !State.Status.IsDriving;
+        bool newPress = fireEdge.Update(down);
+        if (!down || Bootstrap == null) return;
+
+        if (IsAiming)
+        {
+            Bootstrap.TryFire(State.Id, aimDirection, newPress, ReadMoveInput() != Vector2.zero);
+            return;
+        }
+        if (newPress && AimInput.TryGetDirection(transform.position, out Vector2 punch))
+            Bootstrap.TryShove(State.Id, false, fireIfArmed: false, direction: punch); // Yumruk
     }
 
     /// <summary>

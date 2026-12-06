@@ -30,7 +30,7 @@ public class HudSnapshot
     /// <summary>Eldeki silahın şarjörü (yakın dövüşte ve bilinmiyorsa -1).</summary>
     public int WeaponShots = -1;
 
-    /// <summary>Silah envanteri (3 yuva); hiç silah yoksa null. Ekranın alt ortasında çizilir.</summary>
+    /// <summary>Silah envanteri (3 yuva, boş yuva = yumruk); bilinmiyorsa null. Ekranın alt ortasında çizilir.</summary>
     public WeaponInventoryView Inventory;
 
     /// <summary>Aktif etkiler (sırasız; çizerken <see cref="HudRules.SortByPriority"/> ile dizilir).</summary>

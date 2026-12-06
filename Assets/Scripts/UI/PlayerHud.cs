@@ -19,6 +19,7 @@ public class PlayerHud : MonoBehaviour
     const int HeartBreakFrames = 4;
     const string PanelSprite = "ui_hud_panel";
     const string ShoveSprite = "ui_icon_shove";
+    const string FistSprite = "yumruk"; // İtiş simgesi yoksa envanterdeki yumruk resmi
     const string ShoveCooldownSprite = "ui_icon_shove_cd";
     const string KeySpaceSprite = "ui_key_space";
     const string GhostSprite = "ui_status_ghost";
@@ -182,7 +183,7 @@ public class PlayerHud : MonoBehaviour
             DrawStatuses(x, y, s, now);
         }
 
-        if (hud.Alive && hud.Inventory != null && !hud.Inventory.IsEmpty) DrawInventory(hud.Inventory, s);
+        if (hud.Alive && hud.Inventory != null) DrawInventory(hud.Inventory, s);
 
         // Seçilme şansı: panelin hemen altında küçük yazı.
         if (hud.Alive && !string.IsNullOrEmpty(hud.ChanceText))
@@ -198,7 +199,8 @@ public class PlayerHud : MonoBehaviour
 
     /// <summary>
     /// Ekranın alt ortasında 3 yuva: silahın resmi, sol üstte tuşu (1-2-3), altında "şarjör/yedek" (bitmişse kırmızı), eldeki yuva
-    /// sarı çerçeveli; dolduruluyorsa eldekinin altında dolan çubuk.
+    /// sarı çerçeveli; dolduruluyorsa eldekinin altında dolan çubuk. Eldeki yuva boşsa el yumruktur: yumruk resmi ve altında itiş
+    /// beklemesi çubuğu.
     /// </summary>
     void DrawInventory(WeaponInventoryView view, int s)
     {
@@ -220,7 +222,16 @@ public class PlayerHud : MonoBehaviour
             UiDraw.Fill(box, config.hudBadgeColor);
             UiDraw.Outline(box, active ? config.hudInventoryActiveColor : config.hudInventoryIdleColor, s);
 
-            if (slot != null && slot.Word != null)
+            bool fist = i == view.ActiveIndex && slot == null;
+            if (fist)
+            {
+                UiDraw.Outline(box, config.hudInventoryActiveColor, s);
+                Sprite fistSprite = Find(ShoveSprite) ?? Find(FistSprite);
+                bool cooling = hud.ShoveLeft > 0f;
+                if (fistSprite != null) DrawCrisp(UiDraw.Shrink(box, 0.8f), fistSprite, cooling ? 0.45f : 1f);
+                if (cooling) DrawBar(x, y0 + size + 1 + textHeight, size, shoveGauge.FilledFraction, config.hudBarFillColor, s);
+            }
+            else if (slot != null && slot.Word != null)
             {
                 Sprite sprite = Find(HudStatusCollector.WeaponSprite(slot.Word));
                 if (sprite != null) DrawCrisp(UiDraw.Shrink(box, 0.8f), sprite, slot.IsUsable ? 1f : 0.45f);
@@ -235,7 +246,7 @@ public class PlayerHud : MonoBehaviour
             }
 
             Rect keyRect = ToScreen(x + 1, y0, 6, textHeight, s);
-            Shadowed(keyRect, (i + 1).ToString(), smallStyle, active ? config.hudInventoryActiveColor : config.hudDimTextColor, s);
+            Shadowed(keyRect, (i + 1).ToString(), smallStyle, active || fist ? config.hudInventoryActiveColor : config.hudDimTextColor, s);
 
             if (active && view.IsReloading)
                 DrawBar(x, y0 + size + 1 + textHeight, size, view.ReloadProgress, config.hudBarFillColor, s);

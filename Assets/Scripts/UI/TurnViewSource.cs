@@ -50,7 +50,7 @@ public abstract class TurnViewSource : MonoBehaviour
             hud.WeaponShots = MeleeRules.IsMelee(local.Status.Weapon) ? -1 : local.Status.WeaponShots;
             hud.WeaponSprite = HudStatusCollector.WeaponSprite(local.Status.Weapon);
         }
-        if (local.Status.Inventory.Count > 0) hud.Inventory = WeaponInventoryView.From(local.Status.Inventory);
+        hud.Inventory = WeaponInventoryView.From(local.Status.Inventory); // Boş yuva = yumruk: envanter hep görünür
     }
 
     /// <summary>

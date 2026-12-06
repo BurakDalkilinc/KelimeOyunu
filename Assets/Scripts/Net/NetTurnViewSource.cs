@@ -71,7 +71,7 @@ public class NetTurnViewSource : TurnViewSource
         if (mine == null || mine.IsGhost || !channel.MatchActive) return string.Empty;
         string weapon = WeaponText.Describe(mine.InventoryView(channel.FindWord), AimInput.Enabled);
         if (!string.IsNullOrEmpty(weapon)) return weapon;
-        return ShoveCooldown.Describe(mine.ShoveLeft);
+        return ShoveCooldown.Describe(mine.ShoveLeft, AimInput.Enabled);
     }
 
     /// <summary>
