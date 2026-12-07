@@ -5,7 +5,9 @@ using UnityEngine;
 /// daha açık. Kollar gövdenin içindedir (<see cref="CharacterStackVisual"/> kurar ve her kare yerleştirir): gövdeyle döner, yürürken
 /// zıplama ritmiyle öne-arkaya sallanır, gövde gizlenince (araç, kamuflaj, gizli hayalet) onlar da gizlenir, saydamlığı ve rengi
 /// gövdeninkidir. İtişte <see cref="Punch"/> yumruk atar (zamanlama <see cref="PunchAnimation"/>'da): en ileriye uzandığı anda
-/// ucunda küçük bir "pat" yıldızı çıkar. Silah tutarken sağ el silahı tutar (resmi ele bağlanır), yumruğu sol el atar.
+/// ucunda küçük bir "pat" yıldızı çıkar. Silah tutarken sağ el silahı tutar (resmi ele bağlanır), yumruğu sol el atar. Bekleme ve
+/// emote pozları (<see cref="CharacterPose"/>) kolları başka yere götürebilir (havada, başta, belde); silah tutan el ve yumruk atan
+/// el pozdan etkilenmez.
 /// </summary>
 public class CharacterArmsVisual : MonoBehaviour
 {
@@ -104,9 +106,9 @@ public class CharacterArmsVisual : MonoBehaviour
     /// <summary>
     /// Kolları yerleştirir (gövde her kare çağırır). <paramref name="bodyAngle"/> gövdenin yönü (derece), <paramref name="walkPhase"/>
     /// zıplama evresi, <paramref name="moving"/> 0-1 yürüme payı, <paramref name="tint"/> gövdenin rengi (saydamlık dahil).
-    /// Vuruş donmasında gövde zıplama evresini durdurur: sallanma da durur, yumruk sürer.
+    /// Vuruş donmasında gövde zıplama evresini durdurur: sallanma da durur, yumruk sürer. <paramref name="pose"/> bekleme/emote pozu.
     /// </summary>
-    public void Pose(float bodyAngle, float walkPhase, float moving, Color tint)
+    public void Pose(float bodyAngle, float walkPhase, float moving, Color tint, CharacterPose pose = default)
     {
         if (!built) return;
         angle = bodyAngle;
@@ -130,7 +132,16 @@ public class CharacterArmsVisual : MonoBehaviour
 
             float along = holds ? HoldForward : RestForward + swing * sideSign;
             float across = holds ? HoldSide : RestSide;
-            if (punch.IsPlaying && punch.Hand == i)
+            float raise = 0f;
+            ArmPose posed = pose.Arm(i);
+            bool punching = punch.IsPlaying && punch.Hand == i;
+            if (posed.Active && !holds && !punching)
+            {
+                along = posed.Forward;
+                across = posed.Side;
+                raise = posed.Lift;
+            }
+            if (punching)
             {
                 float ext = punch.Extension;
                 along = RestForward + (ext >= 0f ? ext * config.punchReach : ext * config.punchPullback);
@@ -141,10 +152,10 @@ public class CharacterArmsVisual : MonoBehaviour
             Vector2 shoulder = left * (ShoulderSide * sideSign);
             Vector2 elbow = (shoulder + fist) * 0.5f;
 
-            bool behind = fist.y > BehindThreshold;
+            bool behind = fist.y > BehindThreshold && raise < Lift; // Havaya kalkan kol gövdenin önünde görünsün
             int order = behind ? BehindOrder : FrontOrder;
-            Place(hand.Arm, elbow, order, armTint);
-            Place(hand.Fist, fist, order + 2, fistTint);
+            Place(hand.Arm, elbow + Vector2.up * (raise * 0.5f), order, armTint);
+            Place(hand.Fist, fist + Vector2.up * raise, order + 2, fistTint);
 
             if (holds) PlaceWeapon(fist, forward, order + 1, tint);
         }

@@ -5,7 +5,8 @@ using UnityEngine;
 /// döner (gözler öne bakar), yürürken hafifçe zıplar. Rengi (oyuncu rengi, kalkan, yanma, görünmezlik, hayalet) her kare düz
 /// resmin renginden alınır; düz resim gizlenir ama yerinde kalır (kan/parçalanma onu kullanır). Araç sürerken, ölü bot gizliyken
 /// ya da katmanlı çizim yoksa gövde çizilmez. Gövdenin iki kolu ve yumruğu <see cref="CharacterArmsVisual"/>'dadır; itişte
-/// <see cref="Punch"/> gövdeyi vuruş yönüne çevirip yumruk attırır. Yalnızca görüntüdür; tek kişilik sahnede ve ağda aynı çalışır.
+/// <see cref="Punch"/> gövdeyi vuruş yönüne çevirip yumruk attırır. Bekleme animasyonu ve emote pozu (<see cref="EmotePlayer"/>)
+/// gövdeyi ezer, yatırır, döndürür ve kolları yerleştirir. Yalnızca görüntüdür; tek kişilik sahnede ve ağda aynı çalışır.
 /// </summary>
 public class CharacterStackVisual : MonoBehaviour
 {
@@ -20,6 +21,7 @@ public class CharacterStackVisual : MonoBehaviour
     VehicleVisual vehicle;
     DisguiseVisual disguise;
     CharacterArmsVisual arms;
+    EmotePlayer mood;
     Vector3 lastPosition;
     float angle = -90f; // Başta kameraya (aşağı) bakar
     float bobPhase;
@@ -75,6 +77,7 @@ public class CharacterStackVisual : MonoBehaviour
         stack = SpriteStack.Create(transform, "Gövde (katmanlı)", slices, body.sortingOrder, 1.1f, 1f, 0.7f);
         arms = CharacterArmsVisual.Attach(gameObject);
         arms.Build(stack); // Kollar gövdenin içinde: onunla döner, zıplar, gizlenir
+        mood = EmotePlayer.Attach(gameObject); // Bekleme animasyonu ve emote pozu
     }
 
     void LateUpdate()
@@ -89,7 +92,7 @@ public class CharacterStackVisual : MonoBehaviour
         bool visible = body.enabled && !driving && !disguised;
         body.forceRenderingOff = true; // Düz resim hep gizli: yerine katmanlı gövde (ya da araç) çizilir
         if (stack.gameObject.activeSelf != visible) stack.gameObject.SetActive(visible);
-        if (!visible) { lastPosition = transform.position; return; }
+        if (!visible) { lastPosition = transform.position; if (mood != null) mood.Hidden(); return; }
 
         stack.SortingOrder = body.sortingOrder;
         stack.SetTint(body.color);
@@ -110,7 +113,10 @@ public class CharacterStackVisual : MonoBehaviour
             float target = Mathf.Atan2(moved.y, moved.x) * Mathf.Rad2Deg;
             angle = Mathf.MoveTowardsAngle(angle, target, TurnDegreesPerSecond * Time.deltaTime);
         }
-        stack.Angle = angle;
+        // Bekleme/emote pozu: gövdeyi ezer, yatırır, döndürür, kaldırır; kolları yerleştirir.
+        CharacterPose pose = mood != null ? mood.Evaluate(isMoving, frozen ? 0f : Time.deltaTime, body.color.a) : CharacterPose.Neutral;
+        float shownAngle = angle + pose.Turn;
+        stack.Angle = shownAngle;
 
         // Yürürken zıpla, dururken yere in.
         if (!frozen)
@@ -119,8 +125,11 @@ public class CharacterStackVisual : MonoBehaviour
             bobPhase += Time.deltaTime * BobSpeed * moving;
         }
         float parentScale = Mathf.Max(0.01f, transform.lossyScale.y);
-        stack.transform.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(bobPhase)) * BobHeight * moving / parentScale, 0f);
-        if (arms != null) arms.Pose(angle, bobPhase, moving, body.color);
+        float lift = Mathf.Abs(Mathf.Sin(bobPhase)) * BobHeight * moving + pose.Lift;
+        stack.transform.localPosition = new Vector3(pose.Shift / parentScale, lift / parentScale, 0f);
+        stack.transform.localRotation = Quaternion.Euler(0f, 0f, pose.Tilt);
+        stack.transform.localScale = new Vector3(pose.Scale.x, pose.Scale.y, 1f);
+        if (arms != null) arms.Pose(shownAngle, bobPhase, moving, body.color, pose);
     }
 
     void OnDisable()

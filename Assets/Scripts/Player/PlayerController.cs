@@ -109,6 +109,27 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         UpdateShove();
         UpdateFire();
         UpdateInventory();
+        UpdateEmote();
+    }
+
+    /// <summary>
+    /// Emote: çark tuşu (T) basılı tutulup bırakılınca ya da 4-5-6-7 ile. Yazarken, menüde, düşerken ve araçtayken çalışmaz;
+    /// hayalet de emote yapabilir (yalnızca hayaletler görür). Görüntüyü <see cref="EmotePlayer"/> oynatır.
+    /// </summary>
+    void UpdateEmote()
+    {
+        bool allowed = CanMove && State.Falling == FallKind.None && !State.Status.IsDriving;
+        int wanted = EmoteInput.Read(allowed);
+        if (wanted >= 0) State.Emote.Request(wanted, EmoteCatalog.Default, config.emoteCooldownSeconds);
+
+        EmotePlayer mood = EmotePlayer.Attach(gameObject);
+        mood.Source = State.Emote;
+        mood.PlayerId = State.Id;
+        mood.Health = State.Health.Current;
+        mood.Alive = State.IsAlive;
+        mood.Typing = EmoteWorld.WriterId == State.Id;
+        mood.Busy = State.Status.IsDriving || State.Falling != FallKind.None;
+        mood.IsLocal = true;
     }
 
     /// <summary>Envanter: 1-2-3 yuva seçer, fare tekerleği değiştirir, R doldurur (yazarken ve elenince çalışmaz).</summary>
@@ -211,6 +232,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
     void Step()
     {
         State.Status.Tick(Time.deltaTime);
+        State.Emote.Tick(Time.deltaTime);
         UpdateTint();
 
         // Fırlatılma, yazarken ya da hareket kilitliyken de olur.
@@ -257,7 +279,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
 
         // Yazarken (CanMove kapalı) yürünmez; ama buzdaysa karakter kaymaya devam eder.
         Vector2 input = CanMove ? ReadMoveInput() : Vector2.zero;
-        if (input != Vector2.zero) walkFacing = input;
+        if (input != Vector2.zero) { walkFacing = input; State.Emote.OnMoved(); } // Yürüyünce emote biter (dans, ölü taklidi hariç)
 
         float speed = config.playerMoveSpeed * State.Status.SpeedMultiplier; // Yavaşlatılmışsa daha yavaş
         Walk(input, speed);
@@ -310,6 +332,7 @@ public class PlayerController : MonoBehaviour, IKnockable, IFacing
         // Eleme: oyuncu hayalet olur. Yarı saydam görünür, WASD ile arenada gezip maçı izlemeye devam eder;
         // duvarlar, yaratıklar ve tehditler ona işlemez. Üzerindeki etkiler (yavaşlama, kalkan...) kalkar.
         State.Status.Clear();
+        State.Emote.Stop();
         CanMove = true;
     }
 }

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "emotes": [
+    {"id": "dance", "nameKey": "emote.dance", "style": "dance", "seconds": 3, "sound": "sfx_emote_dance", "keepsWhileWalking": true, "scratchOnHit": true, "groupDance": true, "icon": "emote_icon_dance"},
+    {"id": "taunt", "nameKey": "emote.taunt", "style": "taunt", "seconds": 2, "sound": "sfx_emote_taunt", "icon": "emote_icon_taunt", "prop": "emote_tongue"},
+    {"id": "wave", "nameKey": "emote.wave", "style": "wave", "seconds": 1.6, "sound": "sfx_emote_wave", "icon": "emote_icon_wave", "bubbleKey": "emote.bubble.wave"},
+    {"id": "laugh", "nameKey": "emote.laugh", "style": "laugh", "seconds": 2, "sound": "sfx_emote_laugh", "icon": "emote_icon_laugh"},
+    {"id": "robot", "nameKey": "emote.robot", "style": "robot", "seconds": 3, "sound": "sfx_emote_robot", "scratchOnHit": true, "icon": "emote_icon_robot"},
+    {"id": "flex", "nameKey": "emote.flex", "style": "flex", "seconds": 2, "sound": "sfx_emote_flex", "icon": "emote_icon_flex", "prop": "emote_sparkle"},
+    {"id": "cry", "nameKey": "emote.cry", "style": "cry", "seconds": 2.5, "sound": "sfx_emote_cry", "icon": "emote_icon_cry"},
+    {"id": "play_dead", "nameKey": "emote.play_dead", "style": "play_dead", "seconds": 0, "sound": "sfx_emote_play_dead", "keepsWhileWalking": true, "untilCancelled": true, "icon": "emote_icon_play_dead"}
+  ]
+}

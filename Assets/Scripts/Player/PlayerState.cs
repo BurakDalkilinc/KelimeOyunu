@@ -13,6 +13,9 @@ public class PlayerState
     /// <summary>Üzerindeki süreli etkiler (yavaşlama...). Süreyi karakterin kendisi ilerletir.</summary>
     public StatusEffects Status { get; } = new StatusEffects();
 
+    /// <summary>O anki emote'u (dans, el salla...). Kuralları <see cref="EmoteRules"/>; görüntüsü <see cref="EmotePlayer"/>.</summary>
+    public EmoteState Emote { get; } = new EmoteState();
+
     /// <summary>Zar için: üst üste kaç tur seçilmedi. Ne kadar büyükse seçilme şansı o kadar artar.</summary>
     public int MissedTurns { get; set; }
 

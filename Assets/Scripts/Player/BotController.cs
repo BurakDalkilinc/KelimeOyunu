@@ -32,6 +32,9 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
     public MatchBootstrap Bootstrap { get; set; }
 
     float shoveThinkTimer;
+    BotEmotes emotes;
+    int seenEliminations = -1;
+    bool safeToEmote;
     CreatureModel attackingBoss;
     bool huntingWithMelee;
     System.Random shoveRandom;
@@ -97,6 +100,30 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         Step();
         ResolveObstacles();
         ThinkShove(Time.deltaTime);
+        ThinkEmote(Time.deltaTime);
+    }
+
+    /// <summary>
+    /// Bot ara sıra emote yapar (<see cref="BotEmotes"/>): biri elenince bazen alay, kazanınca dans, uzun süre güvendeyse el sallar.
+    /// İstek oyuncunun isteğiyle aynı kurala (<see cref="EmoteState.Request"/>) uyar.
+    /// </summary>
+    void ThinkEmote(float dt)
+    {
+        if (emotes == null)
+            emotes = new BotEmotes(State.Id, config.botEmoteTauntChance, config.botEmoteWaveChance, config.botEmoteSafeSeconds, config.botEmoteCooldownSeconds);
+
+        string wanted = null;
+        if (EmoteWorld.WinnerId == State.Id) wanted = emotes.OnWin();
+        else if (EmoteWorld.WinnerId < 0 && seenEliminations >= 0 && EmoteWorld.Eliminations > seenEliminations && safeToEmote) wanted = emotes.OnElimination();
+        if (EmoteWorld.Eliminations < seenEliminations) emotes.Reset(); // Yeni maç
+        seenEliminations = EmoteWorld.Eliminations;
+
+        string idle = emotes.Tick(dt, safeToEmote && State.Emote.Current == null && !State.Status.IsDriving);
+        if (wanted == null) wanted = idle;
+        if (wanted == null) return;
+
+        EmoteCatalog catalog = EmoteCatalog.Default;
+        State.Emote.Request(catalog.IndexOf(wanted), catalog, config.emoteCooldownSeconds);
     }
 
     /// <summary>
@@ -165,6 +192,15 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
     void Step()
     {
         State.Status.Tick(Time.deltaTime);
+        State.Emote.Tick(Time.deltaTime);
+        safeToEmote = BotEmotes.IsSafe(transform.position, dangers, config.botEmoteSafeDistance);
+        EmotePlayer mood = EmotePlayer.Attach(gameObject); // Bekleme animasyonu ve emote görüntüsü
+        mood.Source = State.Emote;
+        mood.PlayerId = State.Id;
+        mood.Health = State.Health.Current;
+        mood.Alive = State.IsAlive;
+        mood.Typing = EmoteWorld.WriterId == State.Id;
+        mood.Busy = State.Status.IsDriving || State.Falling != FallKind.None;
         spriteRenderer.enabled = true; // Dirildiyse yeniden görünür
         spriteRenderer.color = StatusTint.Apply(baseColor, State.Status); // Etkilere göre renk
 
@@ -257,6 +293,8 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         }
 
         direction = brain.Think(Time.deltaTime, transform.position, dangers, refuge, sheltered);
+        // Güvendeyken el sallayan/alay eden bot durur (yürüse emote biterdi); dans ederken yürümeye devam eder.
+        if (safeToEmote && !refuge.HasValue && EmoteRules.EndsWhenMoving(State.Emote.Current)) direction = Vector2.zero;
         if (direction != Vector2.zero) FacingDirection = direction;
         Walk(direction);
     }
@@ -272,6 +310,7 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
         float speed = config.botMoveSpeed * State.Status.SpeedMultiplier;
         Vector2 wanted = groundMotion.Step(direction, speed, ground, config, Time.deltaTime);
         if (wanted == Vector2.zero) return;
+        if (direction != Vector2.zero) State.Emote.OnMoved(); // Yürüyünce emote biter (dans hariç)
 
         Vector2 before = transform.position;
         MoveBy(wanted, voluntary: true);
@@ -289,6 +328,7 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
     {
         // Elenen bot araçtan iner, silahı düşer, etkileri kalkar (cesedinin altında araba kalmasın).
         State.Status.Clear();
+        State.Emote.Stop();
         var vehicleVisual = GetComponent<VehicleVisual>();
         if (vehicleVisual != null) vehicleVisual.SpriteName = null;
         var arms = GetComponent<CharacterArmsVisual>();

@@ -220,6 +220,18 @@
     {"key": "hud.ghost", "value": "HAYALET"},
     {"key": "hud.key_space", "value": "BOŞLUK"},
     {"key": "typing.writing_other", "value": "{0} yazıyor"},
-    {"key": "typing.rolling", "value": "Zar atılıyor"}
+    {"key": "typing.rolling", "value": "Zar atılıyor"},
+    {"key": "emote.dance", "value": "Dans"},
+    {"key": "emote.taunt", "value": "Alay"},
+    {"key": "emote.wave", "value": "El salla"},
+    {"key": "emote.laugh", "value": "Gül"},
+    {"key": "emote.robot", "value": "Robot dansı"},
+    {"key": "emote.flex", "value": "Güç gösterisi"},
+    {"key": "emote.cry", "value": "Ağla"},
+    {"key": "emote.play_dead", "value": "Ölü taklidi"},
+    {"key": "emote.bubble.wave", "value": "selam!"},
+    {"key": "emote.bubble.laugh", "value": "HAHA"},
+    {"key": "settings.emote_sounds", "value": "Emote sesleri"},
+    {"key": "settings.emote_wheel_key", "value": "Emote çarkı tuşu"}
   ]
 }

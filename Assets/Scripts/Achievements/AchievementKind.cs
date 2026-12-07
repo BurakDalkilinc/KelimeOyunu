@@ -22,10 +22,19 @@ public static class AchievementKind
     /// <summary>Defterde keşfedilen kelime sayısı (en yüksek değer).</summary>
     public const string CollectionDiscovered = "collection_discovered";
 
+    /// <summary>Yerel oyuncunun yaptığı emote +1. İsteğe bağlı: <c>tags</c> emote kimlikleri ("wave"); <c>perMatch</c> ise bir maçtaki en çok.</summary>
+    public const string EmotesUsed = "emotes_used";
+
+    /// <summary>Ortak dansa (yakındakilerle aynı anda dans) katılma +1.</summary>
+    public const string GroupDance = "group_dance";
+
+    /// <summary>Ölü taklidi yaparken bir yaratık yanından geçip vurmadan gitti +1.</summary>
+    public const string PlayDeadFooled = "play_dead_fooled";
+
     /// <summary>Bilinen bütün türler (dosya doğrulaması için).</summary>
     public static readonly string[] All =
     {
-        WordsWritten, MatchesPlayed, Wins, ThreatsSurvived, Revived, CollectionDiscovered,
+        WordsWritten, MatchesPlayed, Wins, ThreatsSurvived, Revived, CollectionDiscovered, EmotesUsed, GroupDance, PlayDeadFooled,
     };
 
     public static bool IsKnown(string kind) => System.Array.IndexOf(All, kind) >= 0;

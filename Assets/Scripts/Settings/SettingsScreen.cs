@@ -109,7 +109,7 @@ public class SettingsScreen : MonoBehaviour
 
         UiDraw.Fill(new Rect(0, 0, width, height), config.collectionBackdropColor);
 
-        const int rowCount = 11;
+        const int rowCount = 13;
         float p = config.collectionPadding;
         float gap = config.collectionCardSpacing;
         float row = config.settingsRowHeight;
@@ -133,6 +133,8 @@ public class SettingsScreen : MonoBehaviour
         settings.screenShake = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.ScreenShake, settings.screenShake); y += row;
         PercentRow(new Rect(inner.x, y, inner.width, row), SettingsText.ScreenShakeStrength, ref settings.screenShakeStrength, settings.screenShake); y += row;
         settings.mouseAim = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.MouseAim, settings.mouseAim); y += row;
+        settings.emoteSounds = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.EmoteSounds, settings.emoteSounds); y += row;
+        EmoteKeyRow(new Rect(inner.x, y, inner.width, row)); y += row;
         LanguageRow(new Rect(inner.x, y, inner.width, row)); y += row;
 
         y += gap;
@@ -254,6 +256,19 @@ public class SettingsScreen : MonoBehaviour
         if (!GUI.Button(button, SettingsText.LanguageName(settings.language), buttonStyle)) return;
         GameAudio.Click();
         SettingsService.SetLanguage(Language.Next(settings.language));
+    }
+
+    /// <summary>Emote çarkı tuşu: tıklayınca sıradaki seçeneğe geçer (oyunun başka tuşlarıyla çakışmayanlar).</summary>
+    void EmoteKeyRow(Rect area)
+    {
+        SplitRow(area, out Rect label, out Rect control, out Rect _);
+        GUI.Label(label, SettingsText.EmoteWheelKey, labelStyle);
+        Rect button = new Rect(control.x, control.y + control.height * 0.12f, control.width, control.height * 0.76f);
+        if (!GUI.Button(button, settings.emoteWheelKey, buttonStyle)) return;
+        GameAudio.Click();
+        string[] options = EmoteInput.WheelKeyOptions;
+        int at = System.Array.IndexOf(options, settings.emoteWheelKey);
+        settings.emoteWheelKey = options[(at + 1) % options.Length];
     }
 
     void DrawFooter(Rect area)

@@ -85,6 +85,20 @@ public class NetworkPlayer : NetworkBehaviour
     /// <summary>Envanter isteği (yuva seç, değiştir, doldur) hız sınırı.</summary>
     readonly RpcRateLimiter inventoryLimiter = new RpcRateLimiter(20f, 20f);
 
+    /// <summary>
+    /// Emote (dans, alay...): host yazar, herkes okur (<see cref="EmoteNetCodec"/>: sıra, emote numarası, cızırtı). İstemci yalnızca
+    /// bir bayt emote numarası yollar (<see cref="EmoteRpc"/>); host saniyede en çok bir isteği kabul eder.
+    /// </summary>
+    readonly NetworkVariable<int> emoteToken = new NetworkVariable<int>(EmoteNetCodec.None);
+    RpcRateLimiter emoteLimiter;
+    int publishedEmoteSequence = -1;
+    PlayerState publishedEmoteState;
+    int emoteBroadcasts;
+    int shownEmoteToken = EmoteNetCodec.None;
+    readonly EmoteState viewEmote = new EmoteState(); // Bu bilgisayarda gösterilen kopya
+    BotEmotes botEmotes;
+    int botSeenEliminations = -1;
+
     readonly KnockbackMotion knockback = new KnockbackMotion();
     readonly GroundMotion groundMotion = new GroundMotion();
 
@@ -293,6 +307,7 @@ public class NetworkPlayer : NetworkBehaviour
         registeredId = playerId.Value;
         ServerAvatars[registeredId] = this;
         fireLimiter = new RpcRateLimiter(config.fireRequestsPerSecond, config.fireRequestsPerSecond);
+        emoteLimiter = new RpcRateLimiter(1f, config.emoteRequestsPerSecond);
         ShotEvents.Hit += OnServerShotHit;
     }
 
@@ -348,7 +363,8 @@ public class NetworkPlayer : NetworkBehaviour
             fall.Kind = (Status & StatusFlags.FallChasm) != 0 ? FallKind.Chasm : (Status & StatusFlags.FallLava) != 0 ? FallKind.Lava : FallKind.None;
         }
         FlightVisual.Attach(gameObject).Flying = !IsGhost && (Status & StatusFlags.Flight) != 0; // Uçarken gölge ve alev
-        if (spriteRenderer != null) spriteRenderer.enabled = !IsGhost || (IsOwner && !isBot.Value); // Başkalarının hayaleti görünmez
+        // Başkalarının hayaleti görünmez; ama elenen (hayalet) oyuncu diğer insan hayaletleri (ve emote'larını) görür.
+        if (spriteRenderer != null) spriteRenderer.enabled = !IsGhost || (IsOwner && !isBot.Value) || (EmoteWorld.LocalIsGhost && !isBot.Value);
         string disguiseName = disguiseSprite.Value.ToString();
         DisguiseVisual.Attach(gameObject).SpriteName = IsGhost || string.IsNullOrEmpty(disguiseName) ? null : disguiseName; // Kamuflaj: çalı
         bool burning = !IsGhost && (Status & StatusFlags.Burning) != 0;
@@ -363,6 +379,79 @@ public class NetworkPlayer : NetworkBehaviour
         CharacterArmsVisual.Attach(gameObject).HeldWeaponSprite = IsGhost || string.IsNullOrEmpty(held) ? null : held; // Silah elde
         AimLineVisual.Attach(gameObject).Visible = !IsGhost && (Status & StatusFlags.CrateWeapon) != 0; // Kutu silahı: nişan çizgisi
         UpdateAimLook();
+        UpdateEmoteLook();
+    }
+
+    /// <summary>
+    /// Emote ve bekleme görüntüsü (her istemcide): host'un yayınladığı emote değiştiyse kopyası başlar/biter; bekleme animasyonu
+    /// her istemcide kendiliğinden hesaplanır (ağda ek mesaj yok).
+    /// </summary>
+    void UpdateEmoteLook()
+    {
+        int token = emoteToken.Value;
+        if (token != shownEmoteToken)
+        {
+            shownEmoteToken = token;
+            EmoteNetCodec.Decode(token, out _, out int index, out bool scratched);
+            EmoteCatalog catalog = EmoteCatalog.Default;
+            viewEmote.Show(catalog.At(index), index, scratched);
+        }
+        viewEmote.Tick(Time.deltaTime);
+
+        EmotePlayer mood = EmotePlayer.Attach(gameObject);
+        mood.Source = viewEmote;
+        mood.PlayerId = playerId.Value;
+        mood.Health = health.Value;
+        mood.Alive = !IsGhost;
+        mood.Typing = EmoteWorld.WriterId == playerId.Value && playerId.Value >= 0;
+        mood.Busy = (Status & (StatusFlags.Vehicle | StatusFlags.FallLava | StatusFlags.FallChasm)) != 0;
+        mood.IsLocal = IsOwner && !isBot.Value;
+    }
+
+    /// <summary>Host'ta: emote kurallarını işletir (süre, yürüyünce bitme), botlara emote yaptırır ve değişikliği herkese yayar.</summary>
+    void ServerTickEmote(float dt, PlayerState state, bool walking)
+    {
+        if (state == null) return;
+        state.Emote.Tick(dt);
+        if (walking) state.Emote.OnMoved();
+        if (isBot.Value && state.IsAlive) ThinkBotEmote(dt, state, walking);
+
+        if (state == publishedEmoteState && state.Emote.Sequence == publishedEmoteSequence) return;
+        bool firstLook = publishedEmoteState != state && !state.Emote.IsPlaying; // Yeni maçın durumu: yayınlanacak değişiklik yok
+        publishedEmoteState = state;
+        publishedEmoteSequence = state.Emote.Sequence;
+        if (firstLook && EmoteNetCodec.Decode(emoteToken.Value) < 0) return;
+        emoteToken.Value = EmoteNetCodec.Encode(++emoteBroadcasts, state.Emote.Index, state.Emote.LastStopScratched);
+    }
+
+    /// <summary>Host'ta botun ara sıra emote'u (<see cref="BotEmotes"/>): biri elenince alay, kazanınca dans, güvendeyken el sallama.</summary>
+    void ThinkBotEmote(float dt, PlayerState state, bool walking)
+    {
+        if (botEmotes == null)
+            botEmotes = new BotEmotes(playerId.Value, config.botEmoteTauntChance, config.botEmoteWaveChance, config.botEmoteSafeSeconds, config.botEmoteCooldownSeconds);
+
+        NetMatchSim sim = channel != null ? channel.Sim : null;
+        bool safe = BotEmotes.IsSafe(ServerPosition, sim != null ? sim.Dangers : NoDangers, config.botEmoteSafeDistance);
+        string wanted = null;
+        if (EmoteWorld.WinnerId == playerId.Value) wanted = botEmotes.OnWin();
+        else if (EmoteWorld.WinnerId < 0 && botSeenEliminations >= 0 && EmoteWorld.Eliminations > botSeenEliminations && safe) wanted = botEmotes.OnElimination();
+        if (EmoteWorld.Eliminations < botSeenEliminations) botEmotes.Reset(); // Yeni maç
+        botSeenEliminations = EmoteWorld.Eliminations;
+
+        string idle = botEmotes.Tick(dt, safe && !walking && state.Emote.Current == null && !state.Status.IsDriving);
+        if (wanted == null) wanted = idle;
+        if (wanted == null) return;
+        EmoteCatalog catalog = EmoteCatalog.Default;
+        state.Emote.Request(catalog.IndexOf(wanted), catalog, config.emoteCooldownSeconds);
+    }
+
+    /// <summary>Host'ta emote isteğini uygular: düşerken ve araçtayken olmaz; hayalet de emote yapabilir.</summary>
+    void ServerEmote(int index)
+    {
+        NetMatchSim sim = channel != null ? channel.Sim : null;
+        PlayerState state = sim != null ? sim.FindPlayer(playerId.Value) : null;
+        if (state == null || state.Falling != FallKind.None || state.Status.IsDriving) return;
+        state.Emote.Request(index, EmoteCatalog.Default, config.emoteCooldownSeconds);
     }
 
     /// <summary>
@@ -435,6 +524,9 @@ public class NetworkPlayer : NetworkBehaviour
             // Savrulan bot kendi yürümez; yürüseydi "lav/uçuruma girme" engeli onu kenara geri iterdi.
             bool stunnedBot = isBot.Value && knockback.IsActive;
             Vector2 input = falling || stunnedBot ? Vector2.zero : isBot.Value ? BotDirection(dt, next, sim, state) : serverInput;
+            // Güvendeyken el sallayan/alay eden bot durur (yürüse emote biterdi); dans ederken yürümeye devam eder.
+            if (isBot.Value && state != null && EmoteRules.EndsWhenMoving(state.Emote.Current)
+                && BotEmotes.IsSafe(next, sim != null ? sim.Dangers : NoDangers, config.botEmoteSafeDistance)) input = Vector2.zero;
             serverMoving = input != Vector2.zero; // Koşarken ateş isabeti düşürür
             if (input != Vector2.zero) facing = input.normalized;
             if (isBot.Value && botBossFacing.HasValue) facing = botBossFacing.Value; // Saldırdığı boss'a bakar
@@ -478,6 +570,7 @@ public class NetworkPlayer : NetworkBehaviour
         transform.position = next;
 
         TickShove(dt, state);
+        ServerTickEmote(dt, state, serverMoving);
 
         if (state != null)
         {
@@ -590,7 +683,12 @@ public class NetworkPlayer : NetworkBehaviour
         shoveLeft.Value = shoveCooldown.Remaining;
         shoveAngle.Value = AimAngleCodec.Encode(shoveFacing);
         shoveCount.Value++;
-        foreach (ShoveHit hit in shoveHits) shoveAvatars[hit.Index].ApplyKnockback(hit.Push);
+        foreach (ShoveHit hit in shoveHits)
+        {
+            shoveAvatars[hit.Index].ApplyKnockback(hit.Push);
+            shoveStates[hit.Index]?.Emote.OnHit(); // Yumruk yiyen emote'u bırakır (dans eden: plak cızırtısı)
+        }
+        me.Emote.OnAction(); // Yumruk atan emote'u bırakır
         return true;
     }
 
@@ -609,6 +707,7 @@ public class NetworkPlayer : NetworkBehaviour
     {
         WordEntry weapon = me.Status.Weapon;
         if (!sim.TryFireWeapon(me, direction, onlyIfVictims, serverMoving, newPress, out ShotResult shot)) return false;
+        me.Emote.OnAction(); // Silah kullanan emote'u bırakır
 
         if (MeleeRules.IsMelee(weapon))
         {
@@ -703,6 +802,15 @@ public class NetworkPlayer : NetworkBehaviour
         }
 
         UpdateAimInput(typing, mouseAim, input != Vector2.zero);
+
+        // Emote: çark tuşu (T) ya da 4-5-6-7; yazarken, düşerken ve araçtayken yok. Hayalet de yapabilir.
+        bool emoteAllowed = !typing && (Status & (StatusFlags.Vehicle | StatusFlags.FallLava | StatusFlags.FallChasm)) == 0;
+        int emote = EmoteInput.Read(emoteAllowed);
+        if (emote >= 0)
+        {
+            if (IsServer) ServerEmote(emote);
+            else EmoteRpc((byte)emote);
+        }
 
         // Envanter: 1-2-3 yuva, tekerlek değiştir, R doldur (yazarken ve elenince yok).
         InventoryAction action = typing || IsGhost ? InventoryAction.None : InventoryInput.Read();
@@ -836,6 +944,15 @@ public class NetworkPlayer : NetworkBehaviour
         if (isBot.Value || action > (byte)InventoryAction.Reload) return;
         if (!inventoryLimiter.Allow(0, Time.unscaledTime)) return;
         ServerInventory((InventoryAction)action);
+    }
+
+    /// <summary>Sahibi olan istemci emote ister (bir bayt: listedeki numarası); host saniyede en çok birini kabul eder.</summary>
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    void EmoteRpc(byte index)
+    {
+        if (isBot.Value || emoteLimiter == null || index >= EmoteCatalog.Default.Count) return;
+        if (!emoteLimiter.Allow(0, Time.unscaledTime)) return;
+        ServerEmote(index);
     }
 
     void ServerInventory(InventoryAction action)

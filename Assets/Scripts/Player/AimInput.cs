@@ -23,7 +23,7 @@ public static class AimInput
         get
         {
             Mouse mouse = Mouse.current;
-            if (mouse == null || UiInputBlock.IsBlocked) return false;
+            if (mouse == null || UiInputBlock.IsBlocked || EmoteWheel.IsOpen) return false; // Emote çarkı açıkken tık seçimdir
             if (Time.frameCount - pickFrame <= PickGraceFrames) return false;
             return mouse.leftButton.isPressed;
         }

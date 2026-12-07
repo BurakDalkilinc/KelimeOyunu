@@ -102,8 +102,8 @@ public class DamageNumber : MonoBehaviour
         return mesh;
     }
 
-    /// <summary>Yazı tipi dokusunu nokta örnekleyen ortak malzeme; shader yoksa yazı tipinin kendi malzemesi.</summary>
-    static Material PixelMaterial(Font font)
+    /// <summary>Yazı tipi dokusunu nokta örnekleyen ortak malzeme; shader yoksa yazı tipinin kendi malzemesi (emote yazıları da kullanır).</summary>
+    internal static Material PixelMaterial(Font font)
     {
         if (!materialTried)
         {

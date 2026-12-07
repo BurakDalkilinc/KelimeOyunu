@@ -28,6 +28,25 @@ public class DangerVignette : MonoBehaviour
     float intensity;
     Vector2? local;
 
+    static DangerVignette latest;
+
+    /// <summary>
+    /// Bu karede bilinen yaratıklara (zararlı olanlara) en yakın uzaklık: verilen noktadan; yaratık yoksa <see cref="float.MaxValue"/>.
+    /// Ölü taklidi başarımı kullanır (tek kişilikte ve ağda aynı kaynak).
+    /// </summary>
+    public static float NearestHarmfulDistance(Vector2 from)
+    {
+        if (latest == null) return float.MaxValue;
+        float best = float.MaxValue;
+        foreach (SensedCreature creature in latest.creatures)
+        {
+            if (!creature.Harmful) continue;
+            float d = Mathf.Max(0f, Vector2.Distance(from, creature.Position) - creature.Radius);
+            if (d < best) best = d;
+        }
+        return best;
+    }
+
     /// <summary>
     /// <paramref name="host"/>'a ekler (varsa günceller). <paramref name="position"/> yerel oyuncunun yeri (ölü/hayaletse null),
     /// <paramref name="playerId"/> onun kimliği, <paramref name="fill"/> yaratıkları verilen listeye doldurur.
@@ -47,6 +66,7 @@ public class DangerVignette : MonoBehaviour
     {
         if (config == null || collect == null) return;
 
+        latest = this;
         creatures.Clear();
         collect(creatures);
         local = localPosition?.Invoke();

@@ -161,6 +161,24 @@ public class AchievementBook
         return unlocked;
     }
 
+    /// <summary>
+    /// Yerel oyuncunun emote olayı (<see cref="AchievementKind.EmotesUsed"/>, <see cref="AchievementKind.GroupDance"/>,
+    /// <see cref="AchievementKind.PlayDeadFooled"/>). <paramref name="emoteId"/> yapılan emote (etiket şartı için),
+    /// <paramref name="countThisMatch"/> bu maçta kaçıncı (<c>perMatch</c> başarımları için).
+    /// </summary>
+    public List<AchievementDefinition> RecordEmote(string kind, string emoteId, int countThisMatch)
+    {
+        var unlocked = new List<AchievementDefinition>();
+        foreach (AchievementDefinition each in definitions)
+        {
+            if (each.kind != kind) continue;
+            if (each.tags != null && each.tags.Length > 0 && Array.IndexOf(each.tags, emoteId) < 0) continue;
+            if (each.perMatch) Raise(each, countThisMatch, unlocked);
+            else Add(each, 1, unlocked);
+        }
+        return unlocked;
+    }
+
     // ---- Kayıt ----
 
     public AchievementSaveData ToSaveData()

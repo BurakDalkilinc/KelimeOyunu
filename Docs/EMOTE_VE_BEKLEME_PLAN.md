@@ -1,5 +1,9 @@
 # Emote (Dans/Alay) ve Bekleme Animasyonları — Onaylı Plan (2026-12-07)
 
+> **Durum: UYGULANDI (2026-12-07).** Ayrıntılar `GDD.md` "Bekleme animasyonları ve emote'lar". Farklar: emote sırası çark/hızlı tuş
+> için dans, alay, el salla, gül, robot, güç, ağla, ölü taklidi; ölü taklidi yürürken de sürer (yalnızca tekrar basınca, saldırınca ya
+> da yumruk yiyince biter); menüdeki karakter IMGUI'de düz resimle çizilir (kolsuz); çark tuşu Ayarlar'da 8 seçenek arasında değişir.
+
 Kullanıcı ONAYLADI ("githuba salla"); doğrudan uygula, tekrar sorma. Açık soruların hepsinde parantez içindeki varsayılanlar geçerli.
 Commit mesajına Claude imzası EKLEME.
 

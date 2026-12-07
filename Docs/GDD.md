@@ -187,6 +187,18 @@ Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her ma�
 - **Derinlik:** uçurum yarığı ve lav havuzunun kenarındaki zemin aşağı inen bir yüz olarak çizilir; çukur gerçekten derin görünür.
 - **Saldırı animasyonu:** yaratık her vuruşta hedefe atılır ve büyür, sonra geri çekilir; vurduğu yerde toz halkası ve saçılan toprak çıkar, kamera sarsılır (devlerde sert). Devler (boss, King Kong...) yürürken her adımda yer sarsılır ve ayaklarından toz kalkar. Yalnızca görüntüdür.
 
+## Bekleme animasyonları ve emote'lar
+Yalnızca görüntü ve ses; kural, hasar ve yapay zekâ değişmez. Karakterin katmanlı gövdesi ve iki kolu kodla oynatılır (yeni sprite sheet yok). Pozlar `CharacterPoses`'ta, bekleme seçimi `IdleAnimator`'da, kurallar `EmoteRules`/`EmoteState`'te; sayılar `GameConfig` "Bekleme animasyonu", "Emote", "Bot emote'ları".
+
+- **Bekleme (otomatik):** duran karakter hafifçe nefes alır. 3 sn hareketsiz kalınca ara ara rastgele bir sıkılma hareketi yapar (etrafına bakınır, esner, ayağıyla tempo tutar, kafasını kaşır, ıslık çalar — başında nota); 10 sn sonra oturup uyuklar ("Zzz"). Uyurken kımıldar ya da vurulursa irkilir ("!"). Canı 1 ise terler ve titrer; büyük tehdit sahadayken panikle sağa sola bakar; kazanan zafer dansı yapar; yazı sırası ondaysa kalemle karalar. Rastgelelik oyuncu kimliğinden tohumlanır: ağda ek mesaj yok, her istemci kendisi hesaplar, karakterler aynı anda sıkılmaz. Ana menüde de düğmelerin yanında bekleyen bir karakter var (tıklayınca irkilir).
+- **Emote tuşları:** çark tuşu (varsayılan **T**, Ayarlar'dan değişir) basılı tutulunca farenin yerinde 8 dilimli çark açılır; fareyle dilime gidip bırakınca o emote yapılır (ortada bırakmak iptal). **4-5-6-7** ilk dört emote'un hızlı tuşları (1-2-3 envanterde). Çark açıkken sol tık ateş etmez. Yazı sırası sendeyken, düşerken ve araçtayken emote yok.
+- **8 emote** (`Resources/Data/emotes.json`; yeni emote = satır, hareketi `style` alanından): Dans (3 sn, müzik), Alay ("na na na", en yakın rakibe döner, başında dil çıkaran yüz), El salla ("selam!" balonu), Gül ("HAHA"), Robot dansı, Güç gösterisi (gövde şişer, parıltı), Ağla (gözyaşı fıskiyesi, hıçkırık), Ölü taklidi (yana devrilir; tekrar basınca kalkar).
+- **Kurallar:** emote sırasında yürünebilir ama yürüyünce emote biter (dans ve ölü taklidi hariç). Silah ya da yumruk kullanınca biter; yumruk yiyen emote'unu bırakır, dans eden yumruk yerse "plak cızırtısı" çıkar. İki emote arasında 1 sn bekleme. Ölü taklidi yaratıkları ve botları kandırmaz (yalnızca görüntü). Hayaletler de emote yapabilir; elenen oyuncular diğer insan hayaletlerini (ve emote'larını) görür, hayatta olanlar görmez.
+- **Ortak dans:** 3 birim içinde 2+ kişi aynı anda dans ederse ritimleri eşlenir (grubun ilk başlayanının vuruşu) ve ayaklarının altında renkli disko ışıkları yanar (`DanceSync`).
+- **Botlar:** biri elenince bazen alay eder, kazanınca dans eder, uzun süre güvendeyse bazen el sallar (`BotEmotes`); el sallarken/alay ederken güvendeyse durur.
+- **Ağ:** istemci yalnızca 1 bayt emote numarası yollar (`EmoteRpc`); host saniyede en çok 1 isteği kabul eder, kuralları işletir ve sonucu tek bir sayıyla herkese yayar (`EmoteNetCodec`: sıra, emote, cızırtı).
+- **Ses:** her emote'un kısa özgün sesi (`sfx_emote_*`), yakındakiler daha yüksek duyulur; Ayarlar'da "Emote sesleri" aç/kapa.
+
 ## Menü ve deneme araçları
 - **Ana menü:** "Host (oyunu kur)", "Katıl", "Tek kişilik oyna (botlarla)", "Defter", "Başarımlar" ve "Ayarlar". Tek kişilik oyun build'de de açılır.
 - **Esc:** defter açıksa defteri kapatır, değilse ayarlar ekranını açar/kapatır (menüde de maçta da). Tek kişilik maçtan ana menüye dönüş ayarlar ekranındaki "Ana menüye dön" düğmesiyledir.
@@ -197,6 +209,7 @@ Harita 34 × 19 karelik bir ızgaradır (kare = 1 birim, 16×16 piksel). Her ma�
 - **Görüntü:** tam ekran, çözünürlük (ekranın desteklediği boyutlar arasında önceki/sonraki), dikey eşitleme (VSync). "Uygula" ile değişir.
 - **İsim etiketleri:** karakterlerin üstündeki adları gizler/gösterir (yalnızca bu bilgisayarda).
 - **Fareyle nişan:** açık (varsayılan) → silahla sol tık ateş, Boşluk itiş; kapalı → yalnızca klavye, Boşluk baktığın yöne ateş eder.
+- **Emote sesleri:** dans müziği, "na na na", gülme gibi emote seslerini açar/kapar. **Emote çarkı tuşu:** T, G, B, V, Z, X, C ya da Q (tıklayınca sıradaki).
 - **Dil:** Türkçe ↔ English düğmesi; değişince yazılar hemen değişir ve kaydedilir (bkz. "Dil").
 - Ayarlar açıkken oyun durmaz (çok oyunculu); yalnızca yazma, hareket, itiş ve hedef seçme girdisi oyuna gitmez.
 - Kayıt kişisel ve yerel: `persistentDataPath/settings.json`; bozuk ya da yoksa varsayılanlarla başlanır.
@@ -258,9 +271,11 @@ Oyuncunun maçlarda karşılaştığı kelimeleri topladığı kişisel defter. 
 ## Başarımlar
 Oyun içinde tutulur (Steam'e şimdilik bağlı değil; `IAchievementSink` ile sonradan bağlanır). Tanımlar `Resources/Data/achievements.json`, kayıt `persistentDataPath/achievements.json`.
 
-**Türler** (`kind`): `words_written` (yazdığın kelime; isteğe bağlı `tags` hepsi olmalı, `maxSeconds` yazma süresi sınırı), `matches_played` (`minPlayers`), `wins` (`maxHealth` maç sonu can sınırı, `flawless` hiç can kaybetmeden), `threats_survived` (`perMatch` tek maçtaki en yüksek, `tags` tehdidin kelimesinde olmalı, `unharmed` tehdit sürerken hiç can kaybedilmemeli), `revived`, `collection_discovered` (defterdeki keşif sayısı). `target` gereken sayı, `hidden` açılana kadar "???".
+**Türler** (`kind`): `words_written` (yazdığın kelime; isteğe bağlı `tags` hepsi olmalı, `maxSeconds` yazma süresi sınırı), `matches_played` (`minPlayers`), `wins` (`maxHealth` maç sonu can sınırı, `flawless` hiç can kaybetmeden), `threats_survived` (`perMatch` tek maçtaki en yüksek, `tags` tehdidin kelimesinde olmalı, `unharmed` tehdit sürerken hiç can kaybedilmemeli), `revived`, `collection_discovered` (defterdeki keşif sayısı), `emotes_used` (yaptığın emote; `tags` emote kimlikleri, `perMatch` tek maçtaki sayı), `group_dance` (ortak dansa katılma), `play_dead_fooled` (ölü taklidi yaparken zararlı bir yaratık 1,6 birim yaklaşıp can almadan 3,5 birim uzaklaşırsa). `target` gereken sayı, `hidden` açılana kadar "???".
 
 **Sayma kuralları:** yalnızca bu bilgisayardaki oyuncunun yaptıkları sayılır. Yazma süresi zar animasyonundan sonra, yazma aşaması başlayınca başlar. Küresel tehditten sağ çıkmak: tehdidin uyarısı + süresi + 1 sn pay bittiğinde hayatta olmak (arada elenen, sonra canlansa da sayılmaz; maç tehdit sürerken biterse hayatta olan sayılır). Can kaybı iyileşmeyle silinmez.
+
+**Emote başarımları:** "Dans Pisti" (ortak dansa katıl), "Ölü Taklidi" (ölü taklidi yaparken yaratık yanından geçip vurmadan gitsin), "Kibar" (bir maçta 10 kez el salla).
 
 **Meme paketi başarımları:** "Lav Ustası" (yer lavdan hiç yanmadan sağ çık: `fire` + `map_wide`, `unharmed`), "Ohio'dan Selamlar" (Ohio yaz: `shuffle`), "Çıkışı Buldum" (Backrooms'tan hiç can kaybetmeden çık: `maze`, `unharmed`).
 

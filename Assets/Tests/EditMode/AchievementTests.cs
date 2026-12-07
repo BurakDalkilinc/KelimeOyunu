@@ -266,8 +266,14 @@ public class AchievementTests
             Assert.IsFalse(string.IsNullOrWhiteSpace(each.descriptionEn), each.id + ": İngilizce açıklama yok");
             Assert.IsNotNull(Resources.Load<Sprite>("Sprites/" + each.icon), each.id + ": simge yok: " + each.icon);
 
+            // Emote başarımının etiketleri emote kimlikleridir: listede olmalı.
+            if (each.kind == AchievementKind.EmotesUsed)
+            {
+                if (each.tags != null) foreach (string emote in each.tags)
+                    Assert.GreaterOrEqual(EmoteCatalog.Default.IndexOf(emote), 0, each.id + ": böyle bir emote yok: " + emote);
+            }
             // Etiketli başarım açılabilir olmalı: en az bir kelime bütün etiketleri taşısın.
-            if (each.tags != null && each.tags.Length > 0)
+            else if (each.tags != null && each.tags.Length > 0)
             {
                 bool any = false;
                 foreach (WordEntry word in words.Words) if (each.MatchesTags(word)) { any = true; break; }

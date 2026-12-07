@@ -24,6 +24,9 @@
     {"id": "koleksiyoncu_3", "name": "Koleksiyoncu III", "nameEn": "Collector III", "description": "Defterde 300 kelime keşfet.", "descriptionEn": "Discover 300 words in the book.", "icon": "ui_icon_book", "kind": "collection_discovered", "target": 300},
     {"id": "ilk_mac", "name": "Arenaya Hoş Geldin", "nameEn": "Welcome to the Arena", "description": "İlk maçını bitir.", "descriptionEn": "Finish your first match.", "icon": "asker", "kind": "matches_played", "target": 1},
     {"id": "emektar", "name": "Emektar", "nameEn": "Veteran", "description": "50 maç oyna.", "descriptionEn": "Play 50 matches.", "icon": "viking", "kind": "matches_played", "target": 50},
-    {"id": "kalabalik", "name": "Kalabalık", "nameEn": "Packed House", "description": "20 kişilik bir maçı bitir.", "descriptionEn": "Finish a 20-player match.", "icon": "karinca", "kind": "matches_played", "minPlayers": 20, "target": 1}
+    {"id": "kalabalik", "name": "Kalabalık", "nameEn": "Packed House", "description": "20 kişilik bir maçı bitir.", "descriptionEn": "Finish a 20-player match.", "icon": "karinca", "kind": "matches_played", "minPlayers": 20, "target": 1},
+    {"id": "dans_pisti", "name": "Dans Pisti", "nameEn": "Dance Floor", "description": "Yakındakilerle aynı anda dans et (ortak dans).", "descriptionEn": "Dance together with someone nearby (group dance).", "icon": "emote_icon_dance", "kind": "group_dance", "target": 1},
+    {"id": "olu_taklidi", "name": "Ölü Taklidi", "nameEn": "Playing Possum", "description": "Ölü taklidi yaparken bir yaratık yanından geçip vurmadan gitsin.", "descriptionEn": "Play dead while a creature passes right by without hitting you.", "icon": "emote_icon_play_dead", "kind": "play_dead_fooled", "target": 1},
+    {"id": "kibar", "name": "Kibar", "nameEn": "Polite", "description": "Bir maçta 10 kez el salla.", "descriptionEn": "Wave 10 times in one match.", "icon": "emote_icon_wave", "kind": "emotes_used", "tags": ["wave"], "perMatch": true, "target": 10}
   ]
 }

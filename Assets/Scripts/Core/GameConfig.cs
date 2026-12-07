@@ -1479,4 +1479,66 @@ public class GameConfig : ScriptableObject
     public Color achievementBarBackColor = new Color(0f, 0f, 0f, 0.35f);
     public Color achievementBarFillColor = new Color(0.95f, 0.7f, 0.2f, 1f);
     [Range(0f, 1f)] public float achievementLockedIconAlpha = 0.3f;
+
+    [Header("Bekleme animasyonu (yalnızca görüntü)")]
+    [Tooltip("Bu kadar saniye hareketsiz kalan karakter ara ara sıkılma hareketi yapar (bakınma, esneme, tempo, kaşınma, ıslık).")]
+    [Min(0f)] public float idleBoredSeconds = 3f;
+    [Tooltip("Bu kadar saniye hareketsiz kalan karakter oturup uyuklar (Zzz).")]
+    [Min(0f)] public float idleSleepSeconds = 10f;
+    [Tooltip("Bir sıkılma hareketinin süresi (sn).")]
+    [Min(0.1f)] public float idleFidgetSeconds = 1.6f;
+    [Tooltip("İki sıkılma hareketi arasındaki bekleme (sn, en az-en çok; karaktere göre rastgele).")]
+    [Min(0f)] public float idleFidgetGapMin = 1.5f;
+    [Min(0f)] public float idleFidgetGapMax = 4f;
+    [Tooltip("Uyurken kımıldayan ya da vurulan karakterin irkilme süresi (sn).")]
+    [Min(0f)] public float idleStartleSeconds = 0.6f;
+    [Tooltip("Nefesin hızı (rad/sn) ve büyüklüğü (gövde ölçeğinin payı).")]
+    [Min(0f)] public float idleBreathSpeed = 2.4f;
+    [Range(0f, 0.2f)] public float idleBreathAmount = 0.03f;
+    [Tooltip("Başın üstünde çıkan küçük resimlerin (nota, Zzz, ter, gözyaşı) boyu (birim) ve çıkma aralığı (sn).")]
+    [Min(0.05f)] public float idlePropSize = 0.4f;
+    [Min(0.05f)] public float idlePropInterval = 0.7f;
+    [Tooltip("Başın üstündeki resim ve yazıların yükselip sönme süresi (sn).")]
+    [Min(0.1f)] public float idlePropSeconds = 1.2f;
+
+    [Header("Emote (dans, alay, el salla...)")]
+    [Tooltip("İki emote arasında en az bu kadar saniye (spam olmasın).")]
+    [Min(0f)] public float emoteCooldownSeconds = 1f;
+    [Tooltip("Ağda host bir oyuncudan saniyede en çok bu kadar emote isteği kabul eder.")]
+    [Min(0.1f)] public float emoteRequestsPerSecond = 1f;
+    [Tooltip("Dans ritminin bir vuruşu (sn).")]
+    [Min(0.05f)] public float emoteBeatSeconds = 0.45f;
+    [Tooltip("Bu kadar yakındaki (birim) iki ve daha çok kişi aynı anda dans ederse ritim eşlenir, yerde disko ışıkları çıkar.")]
+    [Min(0.1f)] public float emoteGroupDanceRadius = 3f;
+    [Tooltip("Disko ışıklarının sayısı, boyu (birim) ve renk değiştirme aralığı (sn).")]
+    [Min(1)] public int emoteDiscoLights = 6;
+    [Min(0.1f)] public float emoteDiscoLightSize = 0.9f;
+    [Min(0.05f)] public float emoteDiscoSwapSeconds = 0.3f;
+    [Tooltip("Emote sesinin düzeyi; bu uzaklığa kadar (birim) tam, en uzakta en az bu kadar.")]
+    [Range(0f, 1f)] public float emoteSoundVolume = 0.7f;
+    [Min(0f)] public float emoteSoundFullDistance = 4f;
+    [Min(0.1f)] public float emoteSoundFarDistance = 16f;
+    [Range(0f, 1f)] public float emoteSoundFarVolume = 0.2f;
+    [Tooltip("Emote çarkının yarıçapı ve ortadaki boş alan (1080p referans piksel).")]
+    [Min(40f)] public float emoteWheelRadius = 170f;
+    [Min(0f)] public float emoteWheelDeadZone = 36f;
+    [Min(8)] public int emoteWheelFontSize = 18;
+    public Color emoteWheelColor = new Color(0.1f, 0.09f, 0.14f, 0.85f);
+    public Color emoteWheelSelectedColor = new Color(0.98f, 0.78f, 0.25f, 0.95f);
+
+    [Header("Bot emote'ları")]
+    [Tooltip("Biri elenince botun alay etme olasılığı.")]
+    [Range(0f, 1f)] public float botEmoteTauntChance = 0.25f;
+    [Tooltip("Bu kadar saniye güvende duran bot bu olasılıkla el sallar.")]
+    [Min(1f)] public float botEmoteSafeSeconds = 12f;
+    [Range(0f, 1f)] public float botEmoteWaveChance = 0.35f;
+    [Tooltip("Bir botun iki emote'u arasında en az bu kadar saniye.")]
+    [Min(0f)] public float botEmoteCooldownSeconds = 10f;
+    [Tooltip("Bot en yakın tehlikeden bu kadar uzaktaysa (birim) kendini güvende sayar; ancak o zaman durup el sallar ya da alay eder.")]
+    [Min(0f)] public float botEmoteSafeDistance = 5f;
+
+    [Header("Ölü taklidi başarımı")]
+    [Tooltip("Ölü taklidi yaparken zararlı yaratık bu kadar yaklaşıp (birim) sonra bu kadar uzaklaşırsa ve can gitmediyse başarım sayılır.")]
+    [Min(0.1f)] public float playDeadNearRadius = 1.6f;
+    [Min(0.1f)] public float playDeadLeaveRadius = 3.5f;
 }

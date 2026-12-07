@@ -564,6 +564,125 @@ EFFECTS = [
 
 
 # --------------------------------------------------------------------------------------------
+# Emote sesleri (ozgun, kisa)
+# --------------------------------------------------------------------------------------------
+
+def sfx_emote_dance(rng):
+    """Dans: 3 sn'lik neseli chiptune dongusu (bas + melodi + hi-hat), 0.45 sn vuruslu."""
+    beat = 0.225
+    buf = silence(3.0)
+    bass = [45, 45, 52, 52, 50, 50, 52, 47]
+    lead = [69, 72, 76, 72, 74, 77, 76, 72, 69, 72, 76, 79, 77, 76, 74, 72]
+    for i in range(13):
+        mix_into(buf, tone(midi_to_freq(bass[i % len(bass)]), beat * 1.6, "triangle", attack=0.004, release=0.08), seconds(i * beat * 2), 0.5)
+    for i, note in enumerate(lead * 2):
+        if i * beat >= 2.9:
+            break
+        mix_into(buf, tone(midi_to_freq(note), beat * 0.8, "square", duty=0.25, attack=0.003, release=0.05), seconds(i * beat), 0.22)
+        mix_into(buf, noise(0.03, rng, attack=0.001, release=0.025, cutoff=9000), seconds(i * beat + beat * 0.5), 0.12)
+    return buf
+
+
+def sfx_emote_taunt(rng):
+    """Alay: 'na-na-na-na-naa' (iniş çıkışlı, burnundan konuşur gibi)."""
+    segs = []
+    for f in (520, 440, 520, 440):
+        segs += [(0.03, f * 0.8, f, 0.2, 0.7), (0.13, f, f, 0.7, 0.6), (0.04, f, f * 0.9, 0.5, 0.1)]
+    segs += [(0.03, 470, 520, 0.2, 0.7), (0.35, 520, 470, 0.7, 0.4)]
+    buf = silence(1.3)
+    mix_into(buf, _voice(segs, gain=1.0, buzz=0.35), 0)
+    return buf
+
+
+def sfx_emote_wave(rng):
+    """El salla: neseli iki notali 'selam' (yukari kayan) ve minik parilti."""
+    buf = silence(0.6)
+    mix_into(buf, tone(midi_to_freq(76), 0.12, "square", duty=0.25, attack=0.003, release=0.06), 0, 0.4)
+    mix_into(buf, tone(midi_to_freq(83), 0.22, "square", duty=0.25, attack=0.003, release=0.15, vibrato=0.01), seconds(0.12), 0.4)
+    mix_into(buf, tone(2400, 0.2, "sine", attack=0.01, release=0.15, slide_to=3200), seconds(0.25), 0.12)
+    return buf
+
+
+def sfx_emote_laugh(rng):
+    """Gul: 'ha-ha-ha-ha' (giderek alcalan, kesik kesik)."""
+    segs = []
+    f = 330
+    for i in range(5):
+        segs += [(0.02, f * 1.1, f, 0.1, 0.9), (0.09, f, f * 0.92, 0.9, 0.5), (0.07, f * 0.9, f * 0.9, 0.0, 0.0)]
+        f *= 0.94
+    buf = silence(1.0)
+    mix_into(buf, _voice(segs, gain=1.0, buzz=0.6), 0)
+    for i in range(5):
+        mix_into(buf, noise(0.05, rng, attack=0.002, release=0.04, cutoff=3000), seconds(i * 0.18), 0.12)
+    return buf
+
+
+def sfx_emote_robot(rng):
+    """Robot dansi: kesik kesik bip-bop ritmi, servo vizlamasi."""
+    buf = silence(3.0)
+    notes = [60, 67, 60, 72, 65, 60, 67, 55]
+    for i in range(13):
+        t = i * 0.225
+        mix_into(buf, tone(midi_to_freq(notes[i % len(notes)]), 0.09, "square", duty=0.5, attack=0.001, release=0.02), seconds(t), 0.3)
+        if i % 2 == 1:
+            mix_into(buf, tone(180, 0.12, "saw", attack=0.005, release=0.04, slide_to=260), seconds(t + 0.08), 0.18)
+    return buf
+
+
+def sfx_emote_flex(rng):
+    """Guc gosterisi: yukselen 'guc doluyor' sesi ve parilti."""
+    buf = silence(1.0)
+    mix_into(buf, tone(120, 0.6, "square", duty=0.3, attack=0.05, release=0.1, slide_to=480, vibrato=0.02), 0, 0.35)
+    mix_into(buf, tone(60, 0.6, "triangle", attack=0.05, release=0.1, slide_to=240), 0, 0.3)
+    for i, n in enumerate((84, 88, 91, 96)):
+        mix_into(buf, tone(midi_to_freq(n), 0.12, "sine", attack=0.002, release=0.1), seconds(0.6 + i * 0.07), 0.18)
+    return buf
+
+
+def sfx_emote_cry(rng):
+    """Agla: 'huu-hu-hu-huuu' hickirik (titreyen, inen)."""
+    segs = [(0.05, 420, 460, 0.1, 0.5), (0.35, 460, 380, 0.5, 0.3)]
+    for f in (440, 430, 420):
+        segs += [(0.06, f * 0.7, f, 0.0, 0.6), (0.09, f, f * 0.85, 0.6, 0.2)]
+    segs += [(0.5, 400, 300, 0.4, 0.1)]
+    buf = silence(1.4)
+    mix_into(buf, _voice(segs, gain=1.0, buzz=0.25), 0)
+    return buf
+
+
+def sfx_emote_play_dead(rng):
+    """Olu taklidi: dusen kaydirmali duduk 'fiiuuu' ve yere 'pof'."""
+    buf = silence(0.9)
+    mix_into(buf, tone(1500, 0.5, "sine", attack=0.01, release=0.05, slide_to=300, vibrato=0.015, vibrato_rate=9), 0, 0.4)
+    mix_into(buf, noise(0.15, rng, attack=0.001, release=0.13, cutoff=500, gain=0.9), seconds(0.52))
+    mix_into(buf, tone(90, 0.15, "triangle", attack=0.001, release=0.12, slide_to=50), seconds(0.52), 0.5)
+    return buf
+
+
+def sfx_record_scratch(rng):
+    """Plak cizirtisi: dans yumrukla kesilince ileri-geri surtunen 'vırrt-vırt'."""
+    buf = silence(0.5)
+    lp = Lowpass(1200)
+    n = seconds(0.45)
+    for i in range(n):
+        t = i / n
+        speed = math.sin(t * math.pi * 3.0)
+        lp.set(300 + 3500 * abs(speed))
+        v = lp(rng.uniform(-1.0, 1.0)) * envelope(i, n, seconds(0.005), seconds(0.05))
+        buf[i] += v * 0.9
+    mix_into(buf, tone(700, 0.18, "saw", attack=0.002, release=0.03, slide_to=180), 0, 0.2)
+    mix_into(buf, tone(260, 0.2, "saw", attack=0.002, release=0.05, slide_to=900), seconds(0.2), 0.2)
+    return buf
+
+
+EMOTE_EFFECTS = [
+    ("sfx_emote_dance", sfx_emote_dance), ("sfx_emote_taunt", sfx_emote_taunt), ("sfx_emote_wave", sfx_emote_wave),
+    ("sfx_emote_laugh", sfx_emote_laugh), ("sfx_emote_robot", sfx_emote_robot), ("sfx_emote_flex", sfx_emote_flex),
+    ("sfx_emote_cry", sfx_emote_cry), ("sfx_emote_play_dead", sfx_emote_play_dead), ("sfx_record_scratch", sfx_record_scratch),
+]
+
+
+# --------------------------------------------------------------------------------------------
 # Muzik: dongu tamponuna notalar 'sarilarak' yazilir; son notanin kuyrugu basa tasar, dongu kesintisiz olur
 # --------------------------------------------------------------------------------------------
 
@@ -700,7 +819,7 @@ MUSIC = [("music_menu", music_menu), ("music_match", music_match), ("music_threa
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    for name, make in EFFECTS:
+    for name, make in EFFECTS + EMOTE_EFFECTS:
         # Kenney "Digital Audio" (CC0) .ogg ile değiştirilen sesler yeniden üretilmez:
         # aynı adda .wav olursa Resources.Load hangisini alacağını bilemez.
         if os.path.exists(os.path.join(OUT_DIR, name + ".ogg")):

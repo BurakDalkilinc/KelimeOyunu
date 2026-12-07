@@ -26,6 +26,15 @@ public static class SoundId
     public const string RedLightTick = "sfx_redlight_tick";   // Kırmızı ışık: yeşil yandı (tik-tak)
     public const string RedLightTurn = "sfx_redlight_turn";   // Robot dönüyor (sarı)
     public const string RedLightScan = "sfx_redlight_scan";   // Kırmızı: göz tarıyor
+    public const string EmoteDance = "sfx_emote_dance";       // Emote sesleri (emotes.json'daki "sound" alanları)
+    public const string EmoteTaunt = "sfx_emote_taunt";
+    public const string EmoteWave = "sfx_emote_wave";
+    public const string EmoteLaugh = "sfx_emote_laugh";
+    public const string EmoteRobot = "sfx_emote_robot";
+    public const string EmoteFlex = "sfx_emote_flex";
+    public const string EmoteCry = "sfx_emote_cry";
+    public const string EmotePlayDead = "sfx_emote_play_dead";
+    public const string RecordScratch = "sfx_record_scratch"; // Dans eden yumruk yiyince
 
     public const string MusicMenu = "music_menu";
     public const string MusicMatch = "music_match";
@@ -35,7 +44,8 @@ public static class SoundId
     public static readonly string[] AllEffects =
     {
         DiceRoll, DiceLand, Key, WordOk, WordBad, Spawn, Explosion, Hit, Shield, Heal, Fire, Water, Fly, Siren,
-        Eliminated, Victory, Defeat, UiClick, BookPage, RedLightTick, RedLightTurn, RedLightScan
+        Eliminated, Victory, Defeat, UiClick, BookPage, RedLightTick, RedLightTurn, RedLightScan,
+        EmoteDance, EmoteTaunt, EmoteWave, EmoteLaugh, EmoteRobot, EmoteFlex, EmoteCry, EmotePlayDead, RecordScratch
     };
 
     /// <summary>Bütün müzik adları.</summary>

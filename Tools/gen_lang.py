@@ -250,6 +250,20 @@ ROWS = [
     ("hud.key_space", "BOŞLUK", "SPACE"),
     ("typing.writing_other", "{0} yazıyor", "{0} is typing"),
     ("typing.rolling", "Zar atılıyor", "Rolling the dice"),
+
+    # Emote'lar ve bekleme
+    ("emote.dance", "Dans", "Dance"),
+    ("emote.taunt", "Alay", "Taunt"),
+    ("emote.wave", "El salla", "Wave"),
+    ("emote.laugh", "Gül", "Laugh"),
+    ("emote.robot", "Robot dansı", "Robot dance"),
+    ("emote.flex", "Güç gösterisi", "Flex"),
+    ("emote.cry", "Ağla", "Cry"),
+    ("emote.play_dead", "Ölü taklidi", "Play dead"),
+    ("emote.bubble.wave", "selam!", "hi!"),
+    ("emote.bubble.laugh", "HAHA", "HAHA"),
+    ("settings.emote_sounds", "Emote sesleri", "Emote sounds"),
+    ("settings.emote_wheel_key", "Emote çarkı tuşu", "Emote wheel key"),
 ]
 
 

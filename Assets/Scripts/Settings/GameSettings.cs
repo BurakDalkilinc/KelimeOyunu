@@ -42,6 +42,14 @@ public class GameSettings
     /// </summary>
     public bool mouseAim = true;
 
+    /// <summary>Emote sesleri (dans müziği, "na na na", gülme...) açık mı?</summary>
+    public bool emoteSounds = true;
+
+    /// <summary>Emote çarkını açan tuşun adı (Input System <c>Key</c> adı, ör. "T"). Tanınmıyorsa T.</summary>
+    public string emoteWheelKey = DefaultEmoteWheelKey;
+
+    public const string DefaultEmoteWheelKey = "T";
+
     /// <summary>Dil kodu: "tr" ya da "en" (bkz. <see cref="Language"/>). İlk açılışta sistem dilinden seçilir.</summary>
     public string language = DefaultLanguage;
 
@@ -54,6 +62,7 @@ public class GameSettings
         if (resolutionWidth <= 0 || resolutionHeight <= 0) { resolutionWidth = 0; resolutionHeight = 0; }
         language = Language.Normalize(language) ?? DefaultLanguage;
         screenShakeStrength = ClampVolume(screenShakeStrength);
+        if (!EmoteInput.IsValidWheelKey(emoteWheelKey)) emoteWheelKey = DefaultEmoteWheelKey;
         version = CurrentVersion;
     }
 

@@ -27,6 +27,7 @@ public class NetworkMenu : MonoBehaviour
     GameConfig config;
     ButtonPainter buttons;
     MenuBackdropPainter backdrop;
+    MenuIdleCharacter idleCharacter;
     GUIStyle smallStyle, fieldStyle;
 
     /// <summary>Steam lobisi kutusu şu an çizilmeli mi (çok oyunculu sayfası açık, ağ başlamamış, üstte başka ekran yok)?</summary>
@@ -56,6 +57,7 @@ public class NetworkMenu : MonoBehaviour
             config = GameConfigLoader.Get();
             buttons = new ButtonPainter(config);
             backdrop = new MenuBackdropPainter(config);
+            idleCharacter = new MenuIdleCharacter(config);
         }
 
         var manager = NetworkManager.Singleton;
@@ -114,6 +116,10 @@ public class NetworkMenu : MonoBehaviour
         if (Button(x, ref y, Loc.T("menu.achievements"), "achievements")) AchievementScreen.Open();
         if (Button(x, ref y, SettingsText.MenuButton, "settings")) SettingsScreen.Open();
         if (Button(x, ref y, Loc.T("menu.quit"), "quit")) Quit();
+
+        // Düğmelerin sağında bekleme animasyonu yapan karakter (tıklayınca irkilir).
+        float size = config.uiMenuButtonHeight * 2.4f;
+        idleCharacter.Draw(new Rect(x + config.uiMenuButtonWidth + config.uiMenuButtonSpacing * 4f, top + size * 0.3f, size, size), Time.unscaledTime);
     }
 
     void DrawMultiplayerPage(NetworkManager manager, float width, float top, float scale)

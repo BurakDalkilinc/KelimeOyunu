@@ -215,7 +215,12 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
             BossRules.HitBosses(creatures, shover, shovePositions[shoverIndex], facing, config, apply: true);
         }
         else cooldown.TryUse();
-        foreach (ShoveHit hit in shoveHits) TryApplyKnockback(shoveStates[hit.Index].Id, hit.Push);
+        foreach (ShoveHit hit in shoveHits)
+        {
+            TryApplyKnockback(shoveStates[hit.Index].Id, hit.Push);
+            shoveStates[hit.Index].Emote.OnHit(); // Yumruk yiyen emote'u bırakır (dans eden: plak cızırtısı)
+        }
+        shover.Emote.OnAction(); // Yumruk atan emote'u bırakır
         ShoveEffect.Spawn(shovePositions[shoverIndex], config.shoveRange, facing);
         return true;
     }
@@ -268,6 +273,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
             MeleeSwingEffect.Spawn(from, facing, MeleeRules.Reach(melee, config), SpriteLibrary.Get(SpriteLibrary.NameFor(melee)),
                                    config.swordWindupSeconds, body);
             MeleeRules.TickSwing(shooter, 0f, this, config, meleeVictims);
+            shooter.Emote.OnAction(); // Silah kullanan emote'u bırakır
             return true;
         }
 
@@ -286,6 +292,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         if (!Shots.TryShoot(shooter, from, direction, moving, onlyIfVictims, new ArenaBounds(config.arenaSize), out ShotResult shot)) return false;
 
         SpawnCreature(shot.Projectile);
+        shooter.Emote.OnAction(); // Silah kullanan emote'u bırakır
         if (shot.Recoil != Vector2.zero) TryApplyKnockback(shooter.Id, shot.Recoil); // Geri tepme: atan hafifçe geri itilir
 
         // Görüntü ve ses: gövde atış yönüne döner, namlu alevi, kovan, ateş sesi.

@@ -220,6 +220,18 @@
     {"key": "hud.ghost", "value": "GHOST"},
     {"key": "hud.key_space", "value": "SPACE"},
     {"key": "typing.writing_other", "value": "{0} is typing"},
-    {"key": "typing.rolling", "value": "Rolling the dice"}
+    {"key": "typing.rolling", "value": "Rolling the dice"},
+    {"key": "emote.dance", "value": "Dance"},
+    {"key": "emote.taunt", "value": "Taunt"},
+    {"key": "emote.wave", "value": "Wave"},
+    {"key": "emote.laugh", "value": "Laugh"},
+    {"key": "emote.robot", "value": "Robot dance"},
+    {"key": "emote.flex", "value": "Flex"},
+    {"key": "emote.cry", "value": "Cry"},
+    {"key": "emote.play_dead", "value": "Play dead"},
+    {"key": "emote.bubble.wave", "value": "hi!"},
+    {"key": "emote.bubble.laugh", "value": "HAHA"},
+    {"key": "settings.emote_sounds", "value": "Emote sounds"},
+    {"key": "settings.emote_wheel_key", "value": "Emote wheel key"}
   ]
 }

@@ -4690,6 +4690,205 @@ def make_motor_stack():
 
 
 
+# ---------------- Emote ve bekleme: başın üstündeki küçük resimler ve çark simgeleri ----------------
+def _emote_face(c, color=Y):
+    """Çark simgelerinin ortak yuvarlak yüzü (sarı)."""
+    c.ellipse(7.5, 8.5, 6.2, 6.2, color)
+    c.ellipse(7.5, 10.5, 5.0, 3.6, color)
+
+
+def make_emote_note():
+    """Islık/dans notası: siyah sekizlik nota."""
+    c = Canvas()
+    c.rect(9, 2, 10, 10, INK)               # sap
+    c.rect(11, 3, 12, 4, INK)               # bayrak
+    c.rect(12, 5, 13, 6, INK)
+    c.ellipse(7.5, 11.5, 2.6, 2.0, INK)     # baş
+    c.set(6, 11, G)
+    c.outline(W)
+    return c
+
+
+def make_emote_zzz():
+    """Uyuklama: büyükten küçüğe üç Z."""
+    c = Canvas()
+    for x0, y0, size in ((1, 8, 5), (7, 4, 4), (12, 1, 3)):
+        c.rect(x0, y0, x0 + size - 1, y0, B)
+        for k in range(size):
+            c.set(x0 + size - 1 - k, y0 + k, B)
+        c.rect(x0, y0 + size - 1, x0 + size - 1, y0 + size - 1, B)
+    c.outline(W)
+    return c
+
+
+def make_emote_sweat():
+    """Ter damlası: açık mavi damla."""
+    c = Canvas()
+    c.poly([(8, 2), (12, 9), (4, 9)], B)
+    c.ellipse(7.8, 10.5, 4.0, 3.6, B)
+    c.set(6, 9, C)
+    c.set(6, 10, C)
+    c.outline(b)
+    return c
+
+
+def make_emote_tear():
+    """Gözyaşı: küçük mavi damla (fıskiyede kullanılır)."""
+    c = Canvas()
+    c.poly([(8, 3), (11, 8), (5, 8)], B)
+    c.ellipse(7.8, 9.5, 3.2, 3.0, B)
+    c.set(7, 8, C)
+    c.outline(b)
+    return c
+
+
+def make_emote_sparkle():
+    """Güç gösterisi parıltısı: dört kollu sarı yıldız."""
+    c = Canvas()
+    c.rect(7, 1, 8, 14, Y)
+    c.rect(1, 7, 14, 8, Y)
+    c.rect(5, 5, 10, 10, Y)
+    c.rect(6, 6, 9, 9, W)
+    c.outline(y)
+    return c
+
+
+def make_emote_tongue():
+    """Alay: dil çıkaran göz kırpan yüz."""
+    c = Canvas()
+    _emote_face(c)
+    c.rect(4, 6, 6, 6, INK)                 # kırpık göz
+    c.rect(9, 5, 10, 7, INK)                # açık göz
+    c.rect(5, 10, 10, 10, INK)              # ağız
+    c.rect(7, 11, 9, 13, R)                 # dil
+    c.set(8, 12, PINK)
+    c.outline()
+    return c
+
+
+def make_emote_disco():
+    """Disko ışığı: yumuşak kenarlı beyaz yuvarlak (Unity'de renge boyanır)."""
+    c = Canvas()
+    c.ellipse(7.5, 7.5, 7.0, 4.5, w)
+    c.ellipse(7.5, 7.5, 5.5, 3.2, W)
+    return c
+
+
+def make_emote_icon_dance():
+    """Çark: dans (kolları havada zıplayan yüz ve nota)."""
+    c = Canvas()
+    _emote_face(c)
+    c.rect(5, 7, 5, 8, INK)
+    c.rect(10, 7, 10, 8, INK)
+    c.rect(5, 11, 10, 11, INK)              # gülen ağız
+    c.set(4, 10, INK)
+    c.set(11, 10, INK)
+    c.rect(0, 1, 1, 4, S)                   # havadaki eller
+    c.rect(14, 1, 15, 4, S)
+    c.outline()
+    return c
+
+
+def make_emote_icon_taunt():
+    """Çark: alay (dil çıkaran yüz)."""
+    return make_emote_tongue()
+
+
+def make_emote_icon_wave():
+    """Çark: el salla (açık el)."""
+    c = Canvas()
+    c.rect(4, 7, 11, 14, S)                 # avuç
+    for x in (4, 6, 8, 10):                 # parmaklar
+        c.rect(x, 2 + (1 if x in (4, 10) else 0), x + 1, 7, S)
+    c.rect(12, 8, 14, 10, S)                # başparmak
+    c.rect(5, 9, 10, 9, s)
+    c.outline()
+    return c
+
+
+def make_emote_icon_laugh():
+    """Çark: gül (kapalı gözler, kocaman açık ağız)."""
+    c = Canvas()
+    _emote_face(c)
+    c.rect(4, 7, 6, 7, INK)
+    c.rect(9, 7, 11, 7, INK)
+    c.rect(4, 10, 11, 13, INK)
+    c.rect(5, 12, 10, 13, R)
+    c.rect(5, 10, 10, 10, W)                # dişler
+    c.outline()
+    return c
+
+
+def make_emote_icon_robot():
+    """Çark: robot dansı (kare kafa, anten)."""
+    c = Canvas()
+    c.rect(3, 5, 12, 14, w)
+    c.rect(3, 13, 12, 14, g)
+    c.rect(7, 2, 8, 4, g)
+    c.rect(6, 1, 9, 1, R)
+    c.rect(5, 7, 6, 8, B)
+    c.rect(9, 7, 10, 8, B)
+    c.rect(5, 11, 10, 11, G)
+    c.set(6, 11, Y)
+    c.set(8, 11, Y)
+    c.outline()
+    return c
+
+
+def make_emote_icon_flex():
+    """Çark: güç gösterisi (bükülmüş pazı)."""
+    c = Canvas()
+    c.rect(2, 10, 9, 13, S)                 # ön kol
+    c.ellipse(9.5, 9, 3.5, 3.0, S)          # pazı
+    c.rect(10, 2, 13, 9, S)                 # üst kol
+    c.rect(10, 1, 13, 3, S)                 # yumruk
+    c.set(9, 7, s)
+    c.rect(3, 11, 8, 11, s)
+    c.outline()
+    return c
+
+
+def make_emote_icon_cry():
+    """Çark: ağla (gözyaşı dökülen üzgün yüz)."""
+    c = Canvas()
+    _emote_face(c)
+    c.rect(4, 7, 6, 7, INK)
+    c.rect(9, 7, 11, 7, INK)
+    c.rect(5, 12, 10, 12, INK)              # ters ağız
+    c.set(4, 13, INK)
+    c.set(11, 13, INK)
+    c.rect(4, 8, 4, 11, B)                  # gözyaşları
+    c.rect(11, 8, 11, 11, B)
+    c.outline()
+    return c
+
+
+def make_emote_icon_play_dead():
+    """Çark: ölü taklidi (X gözler, dil dışarıda)."""
+    c = Canvas()
+    _emote_face(c)
+    for x0 in (3, 9):
+        for k in range(3):
+            c.set(x0 + k, 6 + k, INK)
+            c.set(x0 + 2 - k, 6 + k, INK)
+    c.rect(5, 11, 10, 11, INK)
+    c.rect(8, 12, 9, 13, PINK)
+    c.outline()
+    return c
+
+
+def emote_sprites():
+    return {
+        "emote_note": make_emote_note, "emote_zzz": make_emote_zzz, "emote_sweat": make_emote_sweat,
+        "emote_tear": make_emote_tear, "emote_sparkle": make_emote_sparkle, "emote_tongue": make_emote_tongue,
+        "emote_disco": make_emote_disco,
+        "emote_icon_dance": make_emote_icon_dance, "emote_icon_taunt": make_emote_icon_taunt,
+        "emote_icon_wave": make_emote_icon_wave, "emote_icon_laugh": make_emote_icon_laugh,
+        "emote_icon_robot": make_emote_icon_robot, "emote_icon_flex": make_emote_icon_flex,
+        "emote_icon_cry": make_emote_icon_cry, "emote_icon_play_dead": make_emote_icon_play_dead,
+    }
+
+
 def main():
     animated = {
         "char": make_char, "zombi": make_zombi, "ari": make_ari, "fare": make_fare, "kurt": make_kurt,
@@ -4750,6 +4949,7 @@ def main():
     # Arayüz: yazı kutusu + HUD, Efekt: kelime büyüsü
     static.update(typebox_fx_sprites())
     static.update(hud_sprites())
+    static.update(emote_sprites())  # Emote ve bekleme
     # Ev girişleri: iki karelik kapı/paspas tek parça çizilir, sol/sağ olarak kaydedilir.
     for theme in ("koy", "kar", "col"):
         for kind, fn in (("door", make_t_door), ("doormat", make_t_doormat)):
