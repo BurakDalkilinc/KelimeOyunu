@@ -32,4 +32,6 @@ public enum DamageKind : byte
     Cactus = 12,
     /// <summary>Kırmızı ışıkta kıpırdama / yarışta sonuncu kalma.</summary>
     RedLight = 13,
+    /// <summary>Kan kaybı: can çok azken (iki kol kopmuş) her saniye can azalır.</summary>
+    Bleed = 14,
 }

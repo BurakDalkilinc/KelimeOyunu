@@ -64,6 +64,12 @@ public class GameConfig : ScriptableObject
     [Tooltip("Güdükten kan fışkırma aralığı (sn; yalnızca Tam ayarında). Nabız gibi: her fışkırmada birkaç damla.")]
     [Min(0.05f)] public float woundSpurtSeconds = 0.45f;
     [Min(0)] public int woundSpurtDrops = 3;
+    [Tooltip("Can bu değere (ve altına) inince oyuncu kan kaybediyor: her aralıkta can azalır, iyileşmezse ölür (sunucuda; kalkan durdurmaz). 0 = kan kaybı yok.")]
+    [Range(0, 100)] public int woundBleedOutHealth = 9;
+    [Tooltip("Kan kaybında iki can düşüşü arası (sn).")]
+    [Min(0.05f)] public float woundBleedOutSeconds = 1f;
+    [Tooltip("Kan kaybında her seferinde düşen can.")]
+    [Min(1)] public int woundBleedOutDamage = 1;
     [Tooltip("Güdük resminin boyu (birim).")]
     [Min(0.02f)] public float woundStumpSize = 0.2f;
 
@@ -215,8 +221,8 @@ public class GameConfig : ScriptableObject
     [Tooltip("Fırlatmanın kaç saniyeye yayılacağı. Ani ışınlanma olmasın diye kısa bir kayma süresi.")]
     [Min(0.05f)] public float knockbackSeconds = 0.25f;
 
-    [Tooltip("Boss kelimesi can yazmıyorsa boss'un canı (vuruş hasarı 10 iken 10 vuruşta ölür).")]
-    [Min(1)] public int bossDefaultHealth = 99;
+    [Tooltip("Boss kelimesi can yazmıyorsa boss'un canı (vuruş hasarı 10 iken 15 vuruşta ölür).")]
+    [Min(1)] public int bossDefaultHealth = 149;
 
     [Tooltip("Boşluk'la boss'a bir vuruşun verdiği hasar.")]
     [Min(1)] public int bossHitDamage = 10;
@@ -468,6 +474,8 @@ public class GameConfig : ScriptableObject
     [Range(0.1f, 3f)] public float lowHealthHeartbeatPitch = 0.42f;
     [Tooltip("Kalp atışı sesinin düzeyi.")]
     [Range(0f, 1f)] public float lowHealthHeartbeatVolume = 0.3f;
+    [Tooltip("Kalp atışı (ses ve kırmızı nabız) düşük cana inince bu kadar sürer, sonra susar; can düzelip yeniden düşerse tekrar başlar. 0 = hiç susmaz.")]
+    [Min(0f)] public float lowHealthHeartbeatSeconds = 3f;
 
     [Tooltip("Elenen karakterin kan/parça patlamasının katı (1 = eski).")]
     [Min(1f)] public float deathGorePower = 1.5f;
@@ -553,7 +561,7 @@ public class GameConfig : ScriptableObject
     [Min(0)] public int vehicleCrashDamage = 15;
 
     [Tooltip("Boss'un canına, sahadaki her ek canlı oyuncu için eklenen can (kalabalık maçta boss hemen ölmesin).")]
-    [Min(0)] public int bossHealthPerExtraPlayer = 30;
+    [Min(0)] public int bossHealthPerExtraPlayer = 45;
 
     [Tooltip("Botların boss'a iki vuruşu arasındaki bekleme (sn). Oyuncununkinden uzun: son vuruşu oyuncu da yapabilsin.")]
     [Min(0.1f)] public float botBossHitCooldownSeconds = 1.5f;

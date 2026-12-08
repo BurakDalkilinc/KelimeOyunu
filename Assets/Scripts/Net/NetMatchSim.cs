@@ -56,6 +56,7 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
     public NetMatchSim(GameConfig config, MatchState match, INetAvatars avatars, Random random, TerrainSim terrain = null)
     {
         Terrain = terrain;
+        bleeding = new BleedOut(config);
         Obstacles = new CompositeObstacles(Walls, terrain?.SolidObstacles);
         BotObstacles = new CompositeObstacles(Walls, terrain?.AvoidingObstacles);
         this.config = config ?? throw new ArgumentNullException(nameof(config));
@@ -81,6 +82,8 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
 
     /// <summary>Maçın arazisi (harita, yangın, lav, uçurum); yoksa null (düz arena).</summary>
     public TerrainSim Terrain { get; }
+
+    readonly BleedOut bleeding;
 
     /// <summary>Herkesin içinden geçemediği engeller: oyuncu duvarları + haritadaki tahta duvarlar.</summary>
     public IObstacleField Obstacles { get; }
@@ -397,6 +400,8 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
             threats[i].Tick(deltaSeconds);
             if (threats[i].Phase == ThreatPhase.Finished) threats.RemoveAt(i);
         }
+
+        bleeding.Tick(deltaSeconds, match.Players); // Can çok azken kan kaybı
 
         // Arazi: yangın, yaratıkların tutuşturması, lav/ateş/uçurum hasarı.
         Terrain?.Tick(deltaSeconds, Models(), match.Players,

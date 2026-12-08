@@ -81,6 +81,18 @@ public class PlayerState
         if (Health.Current < before && config != null) Status.Ignite(config.burnSeconds, config.charPerFireHit);
     }
 
+    /// <summary>
+    /// Kan kaybı (<see cref="BleedOut"/>): kalkan durduramaz (iç kanama), sığınak yaratığının yanında ve dokunulmazken işlemez.
+    /// Gerçekten düşen canı döndürür.
+    /// </summary>
+    public int Bleed(int amount)
+    {
+        if (amount <= 0 || !IsAlive || IsInvulnerable || Status.IsSanctuaried) return 0;
+        var cause = new DamageCause(DamageKind.Bleed);
+        if (amount >= Health.Current) RecordDeath(cause);
+        return Health.TakeDamage(amount);
+    }
+
     public void Eliminate() => Eliminate(DamageCause.Unknown);
 
     /// <summary>Bütün canı anında alır, nedeniyle (lava/uçuruma düşme, kırmızı ışık sonuncusu, araç patlaması). Kalkan engelleyemez.</summary>

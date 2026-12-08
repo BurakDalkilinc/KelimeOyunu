@@ -304,6 +304,10 @@
     {"key": "death.place.fire", "value": "Ateş"},
     {"key": "death.place.ground", "value": "Zemin"},
     {"key": "death.place.cactus", "value": "Kaktüs"},
+    {"key": "death.bleed.0", "value": "Kan kaybından gittin. Turnike diye bir şey var."},
+    {"key": "death.bleed.1", "value": "Son damlana kadar savaştın. Gerçekten son damlana kadar."},
+    {"key": "death.bleed.2", "value": "Kolların gitti, sonra sen gittin."},
+    {"key": "death.place.bleed", "value": "Kan kaybı"},
     {"key": "death.place.threat", "value": "Tehdit"},
     {"key": "death.place.redlight", "value": "Kırmızı ışık"}
   ]

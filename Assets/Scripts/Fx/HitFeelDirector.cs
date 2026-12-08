@@ -55,6 +55,7 @@ public class HitFeelDirector : MonoBehaviour
     ITurnView subscribed;
     GameConfig config;
     float heartbeatPhase = -1f;
+    float lowHealthSeconds;
 
     // Ağır çekim
     bool slowMotion;
@@ -103,14 +104,19 @@ public class HitFeelDirector : MonoBehaviour
         subscribed = null;
     }
 
-    /// <summary>Düşük can: kırmızı nabız ve her atışta boğuk "güm" (ayrı kalp sesi yok; mevcut sesin düşük perdesi).</summary>
+    /// <summary>
+    /// Düşük can: kırmızı nabız ve her atışta boğuk "güm" (ayrı kalp sesi yok; mevcut sesin düşük perdesi). Yalnızca ilk
+    /// <see cref="GameConfig.lowHealthHeartbeatSeconds"/> saniye; can düzelip yeniden düşerse tekrar başlar.
+    /// </summary>
     void UpdateLowHealth()
     {
         PlayerState local = source != null ? source.LocalPlayer : null;
         bool low = local != null && HitFeelMath.IsLowHealth(local.Health.Current, local.Health.Max, config.lowHealthThreshold);
-        if (!low)
+        if (low) lowHealthSeconds += Time.unscaledDeltaTime;
+        else lowHealthSeconds = 0f;
+        if (!low || !HitFeelMath.HeartbeatAudible(lowHealthSeconds, config.lowHealthHeartbeatSeconds))
         {
-            LowHealthPulse = 0f;
+            LowHealthPulse = 0f; // Can düzelince ya da süre dolunca susar (kafa ağrıtmasın)
             heartbeatPhase = -1f;
             return;
         }

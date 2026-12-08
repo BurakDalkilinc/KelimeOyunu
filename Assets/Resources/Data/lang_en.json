@@ -304,6 +304,10 @@
     {"key": "death.place.fire", "value": "Fire"},
     {"key": "death.place.ground", "value": "Ground"},
     {"key": "death.place.cactus", "value": "Cactus"},
+    {"key": "death.bleed.0", "value": "You bled out. Tourniquets exist, you know."},
+    {"key": "death.bleed.1", "value": "You fought to the last drop. Literally the last drop."},
+    {"key": "death.bleed.2", "value": "First your arms left, then you did."},
+    {"key": "death.place.bleed", "value": "Blood loss"},
     {"key": "death.place.threat", "value": "Threat"},
     {"key": "death.place.redlight", "value": "Red light"}
   ]

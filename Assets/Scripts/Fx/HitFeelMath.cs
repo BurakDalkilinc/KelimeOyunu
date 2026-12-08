@@ -185,4 +185,10 @@ public static class HitFeelMath
 
         return int.TryParse(label.Substring(start, slash - start), out int health) ? health : -1;
     }
+
+    /// <summary>Kalp atışı hâlâ duyulsun mu: düşük canda geçen süre sınırın altındaysa (sınır 0 = hep).</summary>
+    public static bool HeartbeatAudible(float lowForSeconds, float limitSeconds)
+    {
+        return limitSeconds <= 0f || lowForSeconds < limitSeconds;
+    }
 }

@@ -19,6 +19,8 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
     /// <summary>Maçın arazisi (harita, yangın, lav, uçurum). Awake'te kurulur.</summary>
     public TerrainSim Terrain { get; private set; }
 
+    BleedOut bleeding;
+
     /// <summary>Herkesin (karakterler, itilenler, yaratıklar) içinden geçemediği engeller: oyuncu duvarları + haritadaki tahta duvarlar.</summary>
     public IObstacleField Obstacles { get; private set; }
 
@@ -110,6 +112,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         foreach (ShoveCooldown cooldown in shoveCooldowns.Values) cooldown.Tick(Time.deltaTime);
         Shots?.Tick(Time.deltaTime);
         TickSwings(Time.deltaTime);
+        if (Match != null && config != null) (bleeding ??= new BleedOut(config)).Tick(Time.deltaTime, Match.Players); // Can çok azken kan kaybı
         TickTerrain(Time.deltaTime);
     }
 

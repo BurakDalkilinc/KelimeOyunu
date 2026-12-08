@@ -45,6 +45,7 @@ public static class DeathLineText
             case DamageKind.Ground: return "ground";
             case DamageKind.Cactus: return "cactus";
             case DamageKind.RedLight: return "redlight";
+            case DamageKind.Bleed: return "bleed";
             default: return "unknown";
         }
     }
@@ -80,7 +81,7 @@ public static class DeathLineText
     public static string FeedMiddle(DamageCause cause, string wordName, Func<string, string> translate)
     {
         if (translate == null) throw new ArgumentNullException(nameof(translate));
-        if (DeathCauseRules.IsEnvironmental(cause.Kind) || cause.Kind == DamageKind.RedLight)
+        if (DeathCauseRules.IsEnvironmental(cause.Kind) || cause.Kind == DamageKind.RedLight || cause.Kind == DamageKind.Bleed)
         {
             if (cause.Kind == DamageKind.Threat && !string.IsNullOrWhiteSpace(wordName)) return wordName;
             return translate("death.place." + KindName(cause.Kind));
