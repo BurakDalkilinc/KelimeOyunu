@@ -259,7 +259,7 @@ public class RedLightTests
         world.Move(1, world.PositionOf(1) + effect.Finish.Direction * 0.25f);
         threat.Tick(0.05f);
 
-        Assert.AreEqual(66, runner.Health.Current, "Kırmızıda kımıldayan 1 can kaybeder");
+        Assert.AreEqual(90, runner.Health.Current, "Kırmızıda kımıldayan 10 can kaybeder");
         Vector2 back = world.PositionOf(1);
         Assert.Less(back.x, effect.Track.StartX, "ve en başa, başlangıç çizgisinin gerisine döner");
         Assert.AreEqual(1f, back.y, 0.001f, "Kendi kulvarında");
@@ -269,7 +269,7 @@ public class RedLightTests
 
         world.Move(1, world.PositionOf(1) + effect.Finish.Direction * 0.25f);
         threat.Tick(0.05f);
-        Assert.AreEqual(66, runner.Health.Current, "Aynı kırmızıda ikinci kez yakalanmaz");
+        Assert.AreEqual(90, runner.Health.Current, "Aynı kırmızıda ikinci kez yakalanmaz");
         Assert.AreEqual(1, effect.Caught);
     }
 
@@ -313,7 +313,7 @@ public class RedLightTests
         world.Move(1, world.PositionOf(1) + new Vector2(0f, 1f)); // Biri itti
         threat.Tick(0.05f);
 
-        Assert.AreEqual(66, victim.Health.Current, "Robot affetmez");
+        Assert.AreEqual(90, victim.Health.Current, "Robot affetmez");
     }
 
     [Test]

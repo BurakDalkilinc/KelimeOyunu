@@ -58,7 +58,7 @@ public class BrutalPackTests
         Assert.IsTrue(MeleeRules.IsMelee(bat));
         Assert.IsFalse(MeleeRules.IsMelee(pistol));
         Assert.Greater(pistol.stats.count, 1, "tabanca birkaç mermili");
-        Assert.AreEqual(34, MeleeRules.Damage(pistol));
+        Assert.AreEqual(10, MeleeRules.Damage(pistol));
     }
 
     [Test]
@@ -78,9 +78,10 @@ public class BrutalPackTests
         Assert.IsTrue(front.IsAlive, "apply false vurmaz");
 
         MeleeRules.Strike(me, Vector2.zero, Vector2.right, sword, world, config, true, victims);
-        Assert.AreEqual(33, front.Health.Current, "tek vuruş 67 hasar: 100 canlı oyuncu ayakta kalır");
+        Assert.AreEqual(85, front.Health.Current, "tek vuruş 15 hasar: 100 canlı oyuncu ayakta kalır");
+        front.TakeDamage(75); // Canı 10'a indi
         MeleeRules.Strike(me, Vector2.zero, Vector2.right, sword, world, config, true, victims);
-        Assert.IsFalse(front.IsAlive, "ikinci vuruşta elenir");
+        Assert.IsFalse(front.IsAlive, "canı azken bir vuruşta elenir");
         Assert.IsTrue(behind.IsAlive);
         Assert.IsTrue(far.IsAlive);
         Assert.IsTrue(shielded.IsAlive, "kalkan korur");

@@ -137,13 +137,13 @@ public class MemePackOneTests
         Assert.AreEqual(680, floor.Health.Current, "İlk saniye dolmadan yakmaz");
 
         Step(threat, 10.4f);
-        Assert.AreEqual(340, floor.Health.Current, "10 sn boyunca saniyede 34 can");
+        Assert.AreEqual(580, floor.Health.Current, "10 sn boyunca saniyede 10 can");
         Assert.IsTrue(floor.Status.CharLevel > 0f, "Lav ateş hasarıdır: kömürleştirir");
         Assert.AreEqual(680, safe.Health.Current, "Eşyanın üstündeki yanmaz");
         Assert.AreEqual(680, flyer.Health.Current, "Uçan lavın üstünden geçer");
 
         Step(threat, 5f);
-        Assert.AreEqual(340, floor.Health.Current, "Süre bitince yakmaz");
+        Assert.AreEqual(580, floor.Health.Current, "Süre bitince yakmaz");
     }
 
     [Test]

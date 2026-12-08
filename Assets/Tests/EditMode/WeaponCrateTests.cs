@@ -102,9 +102,9 @@ public class WeaponCrateTests
         }
     }
 
-    [TestCase("ejderha", 400)]
-    [TestCase("anka_kusu", 267)]
-    [TestCase("ates_devi", 500)]
+    [TestCase("ejderha", 118)]
+    [TestCase("anka_kusu", 79)]
+    [TestCase("ates_devi", 148)]
     public void Words_SingleCreatureThreats_AreShootable_WithHealth_AndDropCrates(string id, int hp)
     {
         WordEntry word = words.FindById(id);
@@ -324,7 +324,7 @@ public class WeaponCrateTests
         var hits = new List<CreatureHit>();
         for (int i = 0; i < 120 && !bullet.IsFinished; i++) CreatureDriver.Advance(bullet, 1f / 60f, world, config, hits, null);
 
-        Assert.AreEqual(33, target.Health.Current, "Tüfek 67 hasar verir");
+        Assert.AreEqual(85, target.Health.Current, "Tüfek 15 hasar verir");
         Assert.AreEqual(1, world.Pushes.Count, "Normal mermi de vurduğunu hafifçe iter");
         Assert.AreEqual(config.bulletHitPush, world.Pushes[0].magnitude, 0.001f, "Kutu silahının itişi değil, yalnızca isabet itişi");
     }
@@ -343,8 +343,8 @@ public class WeaponCrateTests
         Assert.IsTrue(dragon.IsShootable);
         Assert.IsFalse(dragon.IsBoss);
         Assert.IsTrue(dragon.HasHealthBar);
-        Assert.AreEqual(400, dragon.BossMaxHealth);
-        StringAssert.EndsWith("400/400", BossRules.Label(dragon));
+        Assert.AreEqual(118, dragon.BossMaxHealth);
+        StringAssert.EndsWith("118/118", BossRules.Label(dragon));
     }
 
     [Test]
@@ -360,7 +360,7 @@ public class WeaponCrateTests
         var hits = new List<CreatureHit>();
         for (int i = 0; i < 120 && !bullet.IsFinished; i++) CreatureDriver.Advance(bullet, 1f / 60f, world, config, hits, null, creatures);
 
-        Assert.AreEqual(333, dragon.BossHealth, "Tüfek tehdide tam hasar (67) verir");
+        Assert.AreEqual(103, dragon.BossHealth, "Tüfek tehdide tam hasar (15) verir");
         Assert.IsFalse(dragon.IsFinished);
         Assert.IsNull(bullet.KilledCreature);
         Assert.AreEqual(0, world.Pushes.Count, "Mermi ejderhada durur");
@@ -393,7 +393,7 @@ public class WeaponCrateTests
         PlayerState hitter = world.Add(1, Vector2.zero);
         CreatureModel dragon = Dragon(hitter, new Vector2(config.shoveRange * 0.5f, 0f));
         Assert.AreEqual(0, BossRules.HitBosses(new[] { dragon }, hitter, Vector2.zero, Vector2.right, config, apply: true));
-        Assert.AreEqual(400, dragon.BossHealth);
+        Assert.AreEqual(118, dragon.BossHealth);
     }
 
     // ---- Botlar ----

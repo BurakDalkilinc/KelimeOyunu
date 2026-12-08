@@ -86,7 +86,7 @@ public class DragonFireTests
         Assert.AreEqual(2f, dragon.Radius, 0.001f);     // words.json: radius 2.0
         Assert.AreEqual(3.6f, dragon.Speed, 0.001f);    // words.json: speed 3.6 (oyuncudan belirgin yavaş)
         Assert.Less(dragon.Speed, config.playerMoveSpeed * 0.8f, "Koşan oyuncu ejderhadan uzaklaşabilmeli");
-        Assert.AreEqual(34, dragon.Damage);
+        Assert.AreEqual(10, dragon.Damage);
         Assert.AreEqual(10f, dragon.LifeLeft, 0.001f);  // words.json: duration 10
         Assert.AreEqual(config.fireDamageIntervalSeconds, dragon.AreaDamageIntervalSeconds, 0.001f);
         Assert.IsTrue(dragon.IsHarmful, "Botlar ejderhadan kaçar");
@@ -100,13 +100,13 @@ public class DragonFireTests
         var dragon = Dragon(victim, Vector2.zero);
 
         dragon.TickArea(0.1f, world, PlayerRadius);
-        Assert.AreEqual(306, victim.Health.Current, "İlk yanma hemen");
+        Assert.AreEqual(330, victim.Health.Current, "İlk yanma hemen");
 
         for (int i = 0; i < 9; i++) dragon.TickArea(0.1f, world, PlayerRadius); // 1.0 sn'ye kadar
-        Assert.AreEqual(306, victim.Health.Current, "Aralık dolana kadar tekrar yanmaz");
+        Assert.AreEqual(330, victim.Health.Current, "Aralık dolana kadar tekrar yanmaz");
 
         dragon.TickArea(0.2f, world, PlayerRadius);
-        Assert.AreEqual(272, victim.Health.Current, "1 sn sonra ikinci yanma");
+        Assert.AreEqual(320, victim.Health.Current, "1 sn sonra ikinci yanma");
     }
 
     [Test]
@@ -121,8 +121,8 @@ public class DragonFireTests
         int inside = dragon.TickArea(0.1f, world, PlayerRadius);
 
         Assert.AreEqual(2, inside);
-        Assert.AreEqual(66, target.Health.Current);
-        Assert.AreEqual(66, bystander.Health.Current);
+        Assert.AreEqual(90, target.Health.Current);
+        Assert.AreEqual(90, bystander.Health.Current);
         Assert.AreEqual(100, outsider.Health.Current);
     }
 
@@ -140,7 +140,7 @@ public class DragonFireTests
         dragon.TickArea(0.1f, world, PlayerRadius);
 
         Assert.AreEqual(100, cave.Health.Current);
-        Assert.AreEqual(66, exposed.Health.Current);
+        Assert.AreEqual(90, exposed.Health.Current);
     }
 
     [Test]
@@ -155,7 +155,7 @@ public class DragonFireTests
 
         dragon.TickArea(0.1f, world, PlayerRadius);
 
-        Assert.AreEqual(66, flyer.Health.Current, "Ateş yerdeki temas değil, uçmak korumaz");
+        Assert.AreEqual(90, flyer.Health.Current, "Ateş yerdeki temas değil, uçmak korumaz");
         Assert.AreEqual(100, shielded.Health.Current);
         Assert.IsFalse(shielded.Status.HasShield);
     }

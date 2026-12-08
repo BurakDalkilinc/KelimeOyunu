@@ -136,7 +136,7 @@ public class MeteorShowerTests
             Assert.IsTrue(meteor.IsSky);
             Assert.AreEqual(1.5f, meteor.Radius, 0.001f);               // words.json: radius 1.5
             Assert.AreEqual(1.5f, meteor.StrikeWarningSeconds, 0.001f); // words.json: warningSeconds 1.5
-            Assert.AreEqual(34, meteor.Damage);
+            Assert.AreEqual(10, meteor.Damage);
             Assert.IsTrue(meteor.IsHarmful, "Botlar gölgeden kaçmalı");
         }
     }
@@ -223,8 +223,8 @@ public class MeteorShowerTests
         Assert.AreEqual(100, inside.Health.Current, "Gölge görünürken hasar yok");
 
         meteor.TickStrike(0.2f, world, 0.5f, new List<CreatureHit>());
-        Assert.AreEqual(66, inside.Health.Current);
-        Assert.AreEqual(66, edge.Health.Current);
+        Assert.AreEqual(90, inside.Health.Current);
+        Assert.AreEqual(90, edge.Health.Current);
         Assert.AreEqual(100, outside.Health.Current);
     }
 

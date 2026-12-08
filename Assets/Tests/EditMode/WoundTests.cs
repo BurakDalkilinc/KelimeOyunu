@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// 100 can ve yaralar (Docs/CAN_VE_YARA_PLAN.md): eşik seviyeleri, kan ayarına göre görünüş, iyileşince seviyenin düşmesi,
-/// canın 100'ü geçmemesi ve denge dönüşümü (eskiden 3 vuruşta ölen yine 3 vuruşta ölür).
+/// canın 100'ü geçmemesi ve hasar ölçeği (bir vuruş en çok 15 can; anında ölüm hariç).
 /// </summary>
 public class WoundTests
 {
@@ -165,20 +165,19 @@ public class WoundTests
     // ---- Denge dönüşümü ----
 
     [Test]
-    public void Conversion_OldThreeHitsStillKill_TwoDoNot()
+    public void Hits_AreSmall_ManyNeededToKill()
     {
         var health = new Health(config.startingHealth);
-        health.TakeDamage(34);
-        health.TakeDamage(34);
-        Assert.IsFalse(health.IsDead, "Eski 2 vuruş (1+1) öldürmez");
-        health.TakeDamage(34);
-        Assert.IsTrue(health.IsDead, "Eski 3 vuruş öldürür");
+        for (int i = 0; i < 6; i++) health.TakeDamage(15);
+        Assert.IsFalse(health.IsDead, "6 ağır vuruş (90) öldürmez");
+        health.TakeDamage(15);
+        Assert.IsTrue(health.IsDead, "7. ağır vuruş öldürür");
 
-        var big = new Health(config.startingHealth);
-        big.TakeDamage(67);
-        Assert.IsFalse(big.IsDead, "Eski 2 hasar tek başına öldürmez");
-        big.TakeDamage(34);
-        Assert.IsTrue(big.IsDead, "2 + 1 öldürür");
+        var light = new Health(config.startingHealth);
+        for (int i = 0; i < 9; i++) light.TakeDamage(10);
+        Assert.IsFalse(light.IsDead, "9 hafif vuruş öldürmez");
+        light.TakeDamage(10);
+        Assert.IsTrue(light.IsDead, "10. hafif vuruş öldürür");
     }
 
     [Test]
@@ -191,8 +190,8 @@ public class WoundTests
         {
             if (word.stats == null) continue;
             int damage = Mathf.RoundToInt(word.stats.damage);
-            Assert.IsTrue(damage == 0 || damage == 34 || damage == 67 || damage >= config.startingHealth,
-                          word.id + ": hasar 0, 34, 67 ya da anında ölüm olmalı (" + damage + ")");
+            Assert.IsTrue(damage == 0 || damage == 10 || damage == 15 || damage >= config.startingHealth,
+                          word.id + ": hasar 0, 10, 15 ya da anında ölüm olmalı (" + damage + ")");
             int heal = Mathf.RoundToInt(word.stats.heal);
             Assert.IsTrue(heal == 0 || heal == config.defaultHealAmount, word.id + ": iyileşme 34 olmalı (" + heal + ")");
         }
@@ -201,6 +200,9 @@ public class WoundTests
     [Test]
     public void Config_LowHealthAndRewardsOnNewScale()
     {
+        foreach (int damage in new[] { config.terrainFireDamage, config.lavaDamage, config.chasmFallDamage, config.freezingWaterDamage,
+                                       config.quicksandDamage, config.cactusDamage, config.bossHitDamage, config.vehicleCrashDamage })
+            Assert.LessOrEqual(damage, 15, "Bir vuruş en çok 15 can götürür");
         Assert.AreEqual(25, config.lowHealthThreshold);
         Assert.AreEqual(34, config.reviveHealth);
         Assert.AreEqual(34, config.bossKillReward);

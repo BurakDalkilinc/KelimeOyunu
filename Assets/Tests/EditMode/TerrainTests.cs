@@ -512,7 +512,7 @@ public class TerrainTests
 
         hazards.Tick(0.05f, new[] { player }, placer.Position, placer.Teleport);
 
-        Assert.AreEqual(66, player.Health.Current);
+        Assert.AreEqual(90, player.Health.Current);
     }
 
     // ---- TerrainSim ----

@@ -168,7 +168,7 @@ public class DefenseTagTests
         fist.TickStrike(1.5f, world, PlayerRadius, new List<CreatureHit>());
 
         Assert.AreEqual(100, shielded.Health.Current);
-        Assert.AreEqual(66, plain.Health.Current);
+        Assert.AreEqual(90, plain.Health.Current);
     }
 
     [Test]
@@ -341,7 +341,7 @@ public class DefenseTagTests
 
         Assert.IsTrue(ari.IsFlying);
         Assert.IsTrue(ari.Tick(0.1f, new Vector2(4f, 0f), PlayerRadius, 1f));
-        Assert.AreEqual(66, target.Health.Current);
+        Assert.AreEqual(90, target.Health.Current);
     }
 
     [Test]

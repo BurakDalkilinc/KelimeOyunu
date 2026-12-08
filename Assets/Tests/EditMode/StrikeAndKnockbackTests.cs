@@ -68,7 +68,7 @@ public class StrikeAndKnockbackTests
         Assert.IsTrue(fist.IsStrike);
         Assert.AreEqual(1.5f, fist.StrikeWarningSeconds, 0.001f); // words.json: warningSeconds 1.5
         Assert.AreEqual(1.5f, fist.Radius, 0.001f);               // words.json: radius 1.5
-        Assert.AreEqual(34, fist.Damage);
+        Assert.AreEqual(10, fist.Damage);
         Assert.AreEqual(config.knockbackDistance, fist.KnockbackDistance, 0.001f);
         Assert.GreaterOrEqual(fist.LifeLeft, 1.5f + config.strikeLingerSeconds - 0.001f);
     }
@@ -98,8 +98,8 @@ public class StrikeAndKnockbackTests
         int affected = fist.TickStrike(1.5f, world, PlayerRadius, hits);
 
         Assert.AreEqual(2, affected);
-        Assert.AreEqual(66, target.Health.Current);
-        Assert.AreEqual(66, bystander.Health.Current, "Alandaki başkaları da vurulur");
+        Assert.AreEqual(90, target.Health.Current);
+        Assert.AreEqual(90, bystander.Health.Current, "Alandaki başkaları da vurulur");
         Assert.IsTrue(fist.HasStruck);
         Assert.IsFalse(fist.IsDangerous, "Vurduktan sonra artık tehlike değil");
         Assert.AreEqual(1f, fist.StrikeProgress, 0.0001f);
@@ -115,7 +115,7 @@ public class StrikeAndKnockbackTests
 
         fist.TickStrike(1.5f, world, PlayerRadius, hits);
 
-        Assert.AreEqual(66, target.Health.Current);
+        Assert.AreEqual(90, target.Health.Current);
         Assert.AreEqual(3, far.Health.Current);
         Assert.AreEqual(3, justOutside.Health.Current);
     }
@@ -159,7 +159,7 @@ public class StrikeAndKnockbackTests
         int second = fist.TickStrike(0.1f, world, PlayerRadius, hits);
 
         Assert.AreEqual(0, second);
-        Assert.AreEqual(66, target.Health.Current);
+        Assert.AreEqual(90, target.Health.Current);
     }
 
     [Test]
@@ -184,7 +184,7 @@ public class StrikeAndKnockbackTests
         fist.TickStrike(100f, world, PlayerRadius, hits);
 
         Assert.IsTrue(fist.HasStruck);
-        Assert.AreEqual(66, target.Health.Current);
+        Assert.AreEqual(90, target.Health.Current);
         Assert.IsTrue(fist.IsFinished);
     }
 

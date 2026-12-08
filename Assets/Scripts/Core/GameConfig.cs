@@ -84,17 +84,17 @@ public class GameConfig : ScriptableObject
     [Min(0f)] public float creatureIgniteChancePerSecond = 1.5f;
 
     [Tooltip("Yanan karoda duran oyuncunun aldığı hasar (100 can ölçeğinde).")]
-    [Min(0)] public int terrainFireDamage = 34;
+    [Min(0)] public int terrainFireDamage = 10;
     [Tooltip("Yanan karoda duran oyuncuya hasar aralığı (sn).")]
     [Min(0.1f)] public float terrainFireDamageIntervalSeconds = 1f;
 
     [Tooltip("Lavda duran oyuncunun aldığı hasar.")]
-    [Min(0)] public int lavaDamage = 34;
+    [Min(0)] public int lavaDamage = 10;
     [Tooltip("Lavda duran oyuncuya hasar aralığı (sn).")]
     [Min(0.1f)] public float lavaDamageIntervalSeconds = 1f;
 
     [Tooltip("Uçuruma düşenin kaybettiği can (sonra en yakın güvenli kareye döner).")]
-    [Min(0)] public int chasmFallDamage = 34;
+    [Min(0)] public int chasmFallDamage = 10;
     [Min(0.1f)] public float chasmFallCooldownSeconds = 1.5f;
 
     [Header("Harita temaları (köy, karlı dağ, çöl)")]
@@ -107,19 +107,19 @@ public class GameConfig : ScriptableObject
     [Tooltip("Dondurucu suda yürüme hızı çarpanı (1 = normal).")]
     [Range(0.1f, 1f)] public float freezingWaterSpeedMultiplier = 0.6f;
     [Tooltip("Dondurucu suda duran oyuncunun aldığı hasar.")]
-    [Min(0)] public int freezingWaterDamage = 34;
+    [Min(0)] public int freezingWaterDamage = 10;
     [Tooltip("Dondurucu suda hasar aralığı (sn). Girişte hemen bir kez vurur.")]
     [Min(0.1f)] public float freezingWaterDamageIntervalSeconds = 1.5f;
 
     [Tooltip("Bataklık kumunda yürüme hızı çarpanı (1 = normal).")]
     [Range(0.1f, 1f)] public float quicksandSpeedMultiplier = 0.45f;
     [Tooltip("Bataklık kumunda duran oyuncunun aldığı hasar.")]
-    [Min(0)] public int quicksandDamage = 34;
+    [Min(0)] public int quicksandDamage = 10;
     [Tooltip("Bataklık kumunda hasar aralığı (sn). İlk hasar da bu kadar bekledikten sonra gelir (yavaş batar).")]
     [Min(0.1f)] public float quicksandDamageIntervalSeconds = 2.5f;
 
     [Tooltip("Kaktüse dokunan oyuncunun aldığı hasar (0 = kaktüs yalnızca engel).")]
-    [Min(0)] public int cactusDamage = 34;
+    [Min(0)] public int cactusDamage = 10;
     [Tooltip("Kaktüs batmasından sonra aynı oyuncuya yeniden batabilmesi için geçen süre (sn). Batma yalnızca temas başlarken olur.")]
     [Min(0.1f)] public float cactusDamageCooldownSeconds = 3f;
     [Tooltip("Kaktüs batınca karakterin kaktüsten geri itildiği mesafe (birim).")]
@@ -196,11 +196,11 @@ public class GameConfig : ScriptableObject
     [Tooltip("Fırlatmanın kaç saniyeye yayılacağı. Ani ışınlanma olmasın diye kısa bir kayma süresi.")]
     [Min(0.05f)] public float knockbackSeconds = 0.25f;
 
-    [Tooltip("Boss kelimesi can yazmıyorsa boss'un canı (vuruş hasarı 34 iken 10 vuruşta ölür).")]
-    [Min(1)] public int bossDefaultHealth = 334;
+    [Tooltip("Boss kelimesi can yazmıyorsa boss'un canı (vuruş hasarı 10 iken 10 vuruşta ölür).")]
+    [Min(1)] public int bossDefaultHealth = 99;
 
     [Tooltip("Boşluk'la boss'a bir vuruşun verdiği hasar.")]
-    [Min(1)] public int bossHitDamage = 34;
+    [Min(1)] public int bossHitDamage = 10;
 
     [Tooltip("Boss'a vururken iki vuruş arası bekleme (sn). İtişin bekleme süresinden kısa: boss dövmek hızlı olsun.")]
     [Min(0.1f)] public float bossHitCooldownSeconds = 0.5f;
@@ -531,10 +531,10 @@ public class GameConfig : ScriptableObject
     [Min(0.1f)] public float vehicleCrashRadius = 2f;
 
     [Tooltip("Patlamanın çevredekilere verdiği hasar (sürücü her durumda ölür).")]
-    [Min(0)] public int vehicleCrashDamage = 67;
+    [Min(0)] public int vehicleCrashDamage = 15;
 
     [Tooltip("Boss'un canına, sahadaki her ek canlı oyuncu için eklenen can (kalabalık maçta boss hemen ölmesin).")]
-    [Min(0)] public int bossHealthPerExtraPlayer = 100;
+    [Min(0)] public int bossHealthPerExtraPlayer = 30;
 
     [Tooltip("Botların boss'a iki vuruşu arasındaki bekleme (sn). Oyuncununkinden uzun: son vuruşu oyuncu da yapabilsin.")]
     [Min(0.1f)] public float botBossHitCooldownSeconds = 1.5f;

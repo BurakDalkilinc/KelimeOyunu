@@ -127,7 +127,7 @@ public class TagRegistryTests
 
         Assert.IsTrue(creature.Persistent);
         Assert.AreEqual(2f, creature.Speed, 0.001f);
-        Assert.AreEqual(34, creature.Damage);
+        Assert.AreEqual(10, creature.Damage);
         Assert.AreEqual(12f, creature.LifeLeft, 0.001f);
         Assert.AreSame(target, creature.Target);
     }
@@ -139,7 +139,7 @@ public class TagRegistryTests
 
         Assert.IsFalse(creature.Persistent);
         Assert.AreEqual(6f, creature.Speed, 0.001f);
-        Assert.AreEqual(34, creature.Damage);
+        Assert.AreEqual(10, creature.Damage);
         Assert.AreEqual(8f, creature.LifeLeft, 0.001f);
     }
 
@@ -148,7 +148,7 @@ public class TagRegistryTests
     {
         var creature = CreatureFactory.CreateAttack(Real("kaplumbaga"), target, Vector2.zero, config, arena);
 
-        Assert.AreEqual(67, creature.Damage);
+        Assert.AreEqual(15, creature.Damage);
         Assert.AreEqual(0.8f, creature.Speed, 0.001f);
     }
 

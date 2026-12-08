@@ -65,7 +65,7 @@ public class BossTests
         Assert.AreEqual(170, boss.BossHealth, "apply false canı düşürmez");
 
         Assert.AreEqual(1, BossRules.HitBosses(list, hitter, Vector2.zero, Vector2.right, config, apply: true));
-        Assert.AreEqual(136, boss.BossHealth);
+        Assert.AreEqual(160, boss.BossHealth);
 
         Assert.AreEqual(0, BossRules.HitBosses(list, hitter, new Vector2(-6f, 0f), Vector2.right, config, apply: true), "uzakta");
         Assert.AreEqual(1, BossRules.HitBosses(list, hitter, new Vector2(2.4f, 0f), Vector2.left, config, apply: true), "içindeyken her yöne vurur");
@@ -77,7 +77,7 @@ public class BossTests
         var weak = new PlayerState(1, "a", 100);
         weak.TakeDamage(67);
         var full = new PlayerState(2, "b", 100);
-        CreatureModel boss = Boss(68, new Vector2(1.5f, 0f), weak);
+        CreatureModel boss = Boss(20, new Vector2(1.5f, 0f), weak);
         var list = new List<CreatureModel> { boss };
 
         BossRules.HitBosses(list, full, Vector2.zero, Vector2.right, config, apply: true);
@@ -89,7 +89,7 @@ public class BossTests
         Assert.AreEqual(weak, boss.LastBossHitter);
         Assert.AreEqual(67, weak.Health.Current, "son vuran +34 can");
 
-        CreatureModel second = Boss(34, new Vector2(1.5f, 0f), full);
+        CreatureModel second = Boss(10, new Vector2(1.5f, 0f), full);
         BossRules.HitBosses(new List<CreatureModel> { second }, full, Vector2.zero, Vector2.right, config, apply: true);
         Assert.AreEqual(100, full.Health.Current);
         Assert.IsTrue(full.Status.HasShield, "canı tamsa kalkan alır");
