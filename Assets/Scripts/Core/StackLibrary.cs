@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// Katmanlı (sprite stacking) nesnelerin dilimlerini yükler: <c>Resources/Stacks/&lt;ad&gt;.png</c> yatay bir şerittir
 /// (dilim boyu = resmin yüksekliği), soldan sağa en alttan en üste dilimler. Şerit yoksa null döner ve çağıran düz resme döner.
-/// Grafik kalitesi Yüksek'te dilimlere şeridin şeklinden hesaplanan normal map eklenir (<see cref="SurfaceNormals"/>).
+/// Grafik kalitesi Orta/Yüksek'te dilimlere şeridin "_n" normal map'i eklenir (<see cref="SurfaceNormals"/>; dosya yoksa hesaplanır).
 /// Kalite değişince <see cref="Clear"/> ile önbellek boşaltılır; yeni çizilen yığınlar yeni ayarla kesilir.
 /// </summary>
 public static class StackLibrary
@@ -27,7 +27,7 @@ public static class StackLibrary
         {
             int size = sheet.height;
             int count = sheet.width / size;
-            // Yüksek kalitede dilimler normal map taşır (ışığa bakan yan aydınlanır); elle çizilmiş "_n" şeridi varsa o kullanılır.
+            // Orta/Yüksek kalitede dilimler normal map taşır (ışığa bakan yan aydınlanır): üretilmiş "_n" şeridi, yoksa hesaplanan.
             Texture2D normal = SurfaceNormals.StripNormal(sheet, size, Resources.Load<Texture2D>(Folder + name + SurfaceNormals.OverrideSuffix));
             SecondarySpriteTexture[] secondary = SurfaceNormals.Secondary(normal);
             slices = new Sprite[count];

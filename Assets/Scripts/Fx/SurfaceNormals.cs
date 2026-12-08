@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Sprite'lara normal map ekler (Aşama 2 "hacim"; yalnızca grafik kalitesi Yüksek'te). Normal map'ler dosya olarak çizilmez,
-/// çalışma anında piksellerden hesaplanır (<see cref="NormalMapBuilder"/>): katmanlı modelin şekli (her yaratık, karakter, araç) ya da
-/// düz karonun parlaklığı. Elle çizilmiş bir normal map istenirse aynı adın "_n" eki olan dosyası kullanılır
-/// (ör. <c>Resources/Stacks/akrep_n.png</c>). Her doku bir kez hesaplanır ve saklanır. Yalnızca görüntüdür.
+/// Sprite'lara normal map ekler (Aşama 2a "hacim"; grafik kalitesi Orta ve Yüksek'te). Normal map'ler <c>Tools/GeneratePixelArt.py</c>
+/// ile her PNG'nin "_n" eşi olarak üretilir (ör. <c>Resources/Stacks/akrep_n.png</c>): sprite'lara içe aktarırken bağlanır
+/// (<c>NormalMapLinker</c>), katmanlı şeritlere dilim kesilirken. "_n" dosyası olmayan yeni bir çizim için normal map çalışma anında
+/// aynı hesapla (<see cref="NormalMapBuilder"/>) çıkarılır. Her doku bir kez hesaplanır ve saklanır. Yalnızca görüntüdür.
 /// </summary>
 public static class SurfaceNormals
 {
@@ -23,15 +23,24 @@ public static class SurfaceNormals
         heightNormals.Clear();
     }
 
-    /// <summary>Normal map'ler şu an kullanılıyor mu (grafik kalitesi Yüksek)?</summary>
+    /// <summary>Ad bir normal map dosyasının mı ("akrep_n")?</summary>
+    public static bool IsNormalMapName(string name) =>
+        !string.IsNullOrEmpty(name) && name.Length > OverrideSuffix.Length && name.EndsWith(OverrideSuffix);
+
+    /// <summary>Normal map adının ait olduğu çizim ("akrep_n" → "akrep"); normal map adı değilse adın kendisi.</summary>
+    public static string MainNameOf(string name) =>
+        IsNormalMapName(name) ? name.Substring(0, name.Length - OverrideSuffix.Length) : name;
+
+    /// <summary>Normal map'ler şu an kullanılıyor mu (grafik kalitesi Orta ya da Yüksek)?</summary>
     public static bool Enabled => GraphicsQualityRules.NormalMaps(SettingsService.Graphics);
 
     /// <summary>
-    /// Düz sprite'ın normal map'li kopyası (aynı doku, aynı ad); normal map kapalıysa ya da hesaplanamazsa sprite'ın kendisi.
+    /// Düz sprite'ın normal map'li hâli: "_n" dosyası içe aktarırken bağlandıysa sprite'ın kendisi, yoksa çalışma anında hesaplanan
+    /// kopyası (aynı doku, aynı ad); normal map kapalıysa ya da hesaplanamazsa sprite'ın kendisi.
     /// </summary>
     public static Sprite Lit(Sprite sprite)
     {
-        if (sprite == null || !Enabled) return sprite;
+        if (sprite == null || !Enabled || sprite.GetSecondaryTextureCount() > 0) return sprite;
         if (litSprites.TryGetValue(sprite, out Sprite lit) && lit != null) return lit;
 
         Texture2D normal = HeightNormal(sprite.texture);
@@ -47,7 +56,7 @@ public static class SurfaceNormals
     }
 
     /// <summary>
-    /// Katmanlı şeridin normal map'i: varsa elle çizilmiş <paramref name="overrideTexture"/>, yoksa şeridin şeklinden hesaplanır.
+    /// Katmanlı şeridin normal map'i: varsa üretilmiş "_n" dosyası <paramref name="overrideTexture"/>, yoksa şeridin şeklinden hesaplanır.
     /// Normal map kapalıysa null.
     /// </summary>
     public static Texture2D StripNormal(Texture2D sheet, int sliceSize, Texture2D overrideTexture)

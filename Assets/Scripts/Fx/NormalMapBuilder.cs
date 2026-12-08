@@ -5,7 +5,8 @@ using UnityEngine;
 /// - Katmanlı model (sprite stacking şeridi): her dilimin kenar pikselleri dışarı (yana) bakar; üstündeki dilim aynı pikseli örtmüyorsa
 ///   o piksel üst yüzdür (kameraya bakar). Böylece voxel modelin gerçek şekli ışıkta görünür; elle çizim gerekmez.
 /// - Düz resim (zemin, duvar karosu): parlaklık yükseklik sayılır (tahta oyukları, taş çatlakları hafif çukur görünür).
-/// Normaller doku uzayındadır (+x sağ, +y yukarı, +z kameraya) ve RGB olarak 0..255'e kodlanır.
+/// Aynı hesap <c>Tools/GeneratePixelArt.py</c> içinde de vardır ("_n.png" dosyalarını üretir); biri değişirse öbürü de değişmeli
+/// (SurfaceDepthTests ikisini karşılaştırır). Normaller doku uzayındadır (+x sağ, +y yukarı, +z kameraya) ve RGB olarak 0..255'e kodlanır.
 /// </summary>
 public static class NormalMapBuilder
 {
@@ -31,8 +32,8 @@ public static class NormalMapBuilder
     /// </summary>
     public static Color32[] FromStackStrip(Color32[] pixels, int width, int height, int sliceSize, float sideStrength = 1.4f, float coveredUp = 0.35f)
     {
-        var result = new Color32[pixels.Length];
-        if (sliceSize <= 0 || height <= 0) return Fill(result);
+        var result = Fill(new Color32[pixels.Length]); // Dilime düşmeyen artık sütunlar da düz kalır
+        if (sliceSize <= 0 || height <= 0) return result;
         int count = width / sliceSize;
 
         for (int slice = 0; slice < count; slice++)

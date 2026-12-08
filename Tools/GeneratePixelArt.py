@@ -8,7 +8,9 @@ Hazırlık karesi (dosyaadi_atk0.png): WINDUP_POSES'taki kurulma pozu (çömelme
 Vuruş izi efektleri: fx_<claw|bite|slash|punch|stomp|hit>_0..3.png (4 kare, düz sprite).
 
 Çalıştırma (proje klasöründen):
-    python Tools/GeneratePixelArt.py
+    python Tools/GeneratePixelArt.py              (her şey + normal map'ler)
+    python Tools/GeneratePixelArt.py --normals    (yalnızca normal map'ler: elle çizim ekledikten sonra)
+Her PNG'nin ışık için "_n.png" normal map eşi de üretilir (Görsel derinlik Aşama 2a); elle düzenleme gerekmez.
 
 Çıktı: Assets/Resources/Sprites/*.png
 Bir sprite'ı kendi çiziminle değiştirmek için aynı adlı PNG'yi (16x16, şeffaf arka plan) bu klasöre koyman yeterli;
@@ -4889,6 +4891,117 @@ def emote_sprites():
     }
 
 
+# ================= Normal map'ler (Görsel derinlik Aşama 2a) =================
+# Her sprite'ın ve katmanlı şeridin "_n.png" eşi: pikselin hangi yöne baktığı (RGB = normal * 0,5 + 0,5).
+# Unity bunları sprite'ların ikincil dokusu (_NormalMap) olarak kendisi bağlar (Assets/Editor/NormalMapLinker.cs);
+# Orta/Yüksek grafik kalitesinde ışığa bakan yan aydınlanır, arkası gölgede kalır.
+# Hesap Assets/Scripts/Fx/NormalMapBuilder.cs ile birebir aynıdır (test ikisini karşılaştırır): ikisini birlikte değiştir.
+#   - Katmanlı şerit: dilimin kenar pikselleri dışarı (yana) bakar; üstündeki dilim örtmüyorsa piksel üst yüzdür.
+#   - Düz sprite / zemin karosu: parlaklık yükseklik sayılır (karo döşendiği için kenarlar karşı kenara sarar).
+# Satırlar Unity sırasıyla (alttan üste) hesaplanır, kaydederken çevrilir.
+NORMAL_SUFFIX = "_n"
+FLAT_NORMAL = (128, 128, 255, 255)
+
+
+def _encode_normal(x, y, z):
+    length = math.sqrt(x * x + y * y + z * z)
+    if length <= 0.001:
+        x, y, z, length = 0.0, 0.0, 1.0, 1.0
+    return tuple(max(0, min(255, round((v / length * 0.5 + 0.5) * 255))) for v in (x, y, z)) + (255,)
+
+
+def _rows_bottom_up(img):
+    w_, h_ = img.size
+    raw = img.tobytes()
+    data = [tuple(raw[i:i + 4]) for i in range(0, len(raw), 4)]
+    return [data[(h_ - 1 - y) * w_:(h_ - y) * w_] for y in range(h_)]
+
+
+def _save_rows(rows, path):
+    h_, w_ = len(rows), len(rows[0])
+    img = Image.new("RGBA", (w_, h_))
+    img.putdata([c for row in reversed(rows) for c in row])
+    img.save(path)
+
+
+def normal_from_stack_strip(rows, slice_size, side_strength=1.4, covered_up=0.35):
+    """Yatay dilim şeridinin normal map'i (NormalMapBuilder.FromStackStrip)."""
+    h_, w_ = len(rows), len(rows[0])
+    out = [[FLAT_NORMAL] * w_ for _ in range(h_)]
+    count = w_ // slice_size
+
+    def solid(ox, x, y):
+        return 0 <= x < slice_size and 0 <= y < h_ and rows[y][ox + x][3] > 0
+
+    for s in range(count):
+        ox = s * slice_size
+        for y in range(h_):
+            for x in range(slice_size):
+                if rows[y][ox + x][3] == 0:
+                    continue
+                gx = gy = 0.0
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        if (dx or dy) and solid(ox, x + dx, y + dy):
+                            weight = 2.0 if dx == 0 or dy == 0 else 1.0
+                            gx -= dx * weight
+                            gy -= dy * weight
+                covered = s + 1 < count and solid(ox + slice_size, x, y)
+                up = covered_up if covered else 1.0
+                if gx * gx + gy * gy > 0.0001:
+                    length = math.sqrt(gx * gx + gy * gy)
+                    gx, gy = gx / length * side_strength, gy / length * side_strength
+                else:
+                    gx = gy = 0.0
+                out[y][ox + x] = _encode_normal(gx, gy, up)
+    return out
+
+
+def _luminance(c):
+    return 0.0 if c[3] == 0 else (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255.0
+
+
+def normal_from_height(rows, strength=1.5):
+    """Düz resmin normal map'i (NormalMapBuilder.FromHeight)."""
+    h_, w_ = len(rows), len(rows[0])
+    lum = [[_luminance(c) for c in row] for row in rows]
+    out = [[FLAT_NORMAL] * w_ for _ in range(h_)]
+    for y in range(h_):
+        for x in range(w_):
+            if rows[y][x][3] == 0:
+                continue
+            left, right = lum[y][(x - 1) % w_], lum[y][(x + 1) % w_]
+            down, upper = lum[(y - 1) % h_][x], lum[(y + 1) % h_][x]
+            out[y][x] = _encode_normal((left - right) * strength, (down - upper) * strength, 1.0)
+    return out
+
+
+def is_normal_map(file_name):
+    return file_name[:-4].endswith(NORMAL_SUFFIX) if file_name.endswith(".png") else False
+
+
+def save_normal_maps():
+    """Sprites ve Stacks klasörlerindeki her PNG'nin _n.png eşini (yeniden) üretir. Kaç dosya yazıldığını döndürür."""
+    made = 0
+    for folder, strip in ((OUT, False), (STACK_OUT, True)):
+        if not os.path.isdir(folder):
+            continue
+        for file in sorted(os.listdir(folder)):
+            if not file.endswith(".png") or is_normal_map(file):
+                continue
+            img = Image.open(os.path.join(folder, file)).convert("RGBA")
+            rows = _rows_bottom_up(img)
+            if strip:
+                if img.height <= 0 or img.width < img.height:
+                    continue
+                normals = normal_from_stack_strip(rows, img.height)
+            else:
+                normals = normal_from_height(rows)
+            _save_rows(normals, os.path.join(folder, file[:-4] + NORMAL_SUFFIX + ".png"))
+            made += 1
+    return made
+
+
 def main():
     animated = {
         "char": make_char, "zombi": make_zombi, "ari": make_ari, "fare": make_fare, "kurt": make_kurt,
@@ -4999,7 +5112,12 @@ def main():
         save_stack(voxelize(draw_attack(fn, WINDUP_POSES.get(name, _recoil))), name + "_atk0")
         voxels += 4
     print("Üretildi:", len(animated) * 2 + len(attack_frames) * 2 + len(static) + len(FX) * 4, "PNG ->", OUT, "+", len(stacks) + voxels, "katmanlı nesne ->", STACK_OUT)
+    print("Normal map:", save_normal_maps(), "dosya (_n.png)")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--normals" in sys.argv:
+        print("Normal map:", save_normal_maps(), "dosya (_n.png)")   # Yalnızca normal map'ler (çizimlere dokunmaz)
+    else:
+        main()

@@ -10,7 +10,7 @@ using UnityEngine.Rendering.Universal;
 /// Ortam parçacıkları: havada toz, lav/alev üstünde kıvılcım (ışık tanımındaki "sparks"), karanlıkta ateş böcekleri.
 /// Grafik kalitesi Düşük'te bunların hepsi kapanır: beyaz global ışık, post-processing yok (eski görünüm).
 /// Tehdidin teması ve ilerleyişi <see cref="ThreatAtmosphere"/>'den okunur. Yalnızca görüntüdür.
-/// Aşama 2 (Yüksek): ışığın bir kısmını gölge yönünün tersinden vuran normal map'li bir "güneş" verir (<see cref="SunMath"/>): katmanlı
+/// Aşama 2a (Orta ve Yüksek): ışığın bir kısmını gölge yönünün tersinden vuran normal map'li bir "güneş" verir (<see cref="SunMath"/>): katmanlı
 /// karakter ve yaratıkların güneşe bakan yanı aydınlanır, arkası gölgede kalır; düz zemin aynı parlaklıkta kalır. 3/4 görünüm
 /// çarpanını (<see cref="SpriteStack.TiltScale"/>) her kare yazar; kalite değişince katmanlı dilim önbelleğini boşaltır.
 /// </summary>
@@ -129,7 +129,7 @@ public class AtmosphereDirector : MonoBehaviour
         if (!lighting) { flash = 0f; flickerDim = 0f; }
 
         bool sunOn = lighting && GraphicsQualityRules.NormalMaps(quality) && Light2DNormals.Supported;
-        float share = sunOn ? Mathf.Clamp01(config.sunShare) : 0f;
+        float share = sunOn ? SunMath.Share(config.sunShare, config.normalMapMinBrightness) : 0f;
         float lit = current.Intensity * (1f - flickerDim);
         if (global != null)
         {

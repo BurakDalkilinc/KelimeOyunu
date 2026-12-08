@@ -86,6 +86,7 @@ def main():
             art.save_stack(art.voxelize(cv), name + suffix)
         made += 1
     print("Ek yürüme kareleri:", made, "yaratık x 4 kare (+ voxel modelleri)")
+    print("Normal map:", art.save_normal_maps(), "dosya (_n.png)")
 
 
 if __name__ == "__main__":

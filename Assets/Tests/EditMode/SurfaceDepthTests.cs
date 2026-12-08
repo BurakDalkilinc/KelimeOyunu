@@ -1,3 +1,4 @@
+using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -143,11 +144,93 @@ public class SurfaceDepthTests
     // --- Kalite ---
 
     [Test]
-    public void NormalMaps_OnlyOnHigh()
+    public void NormalMaps_OnMediumAndHigh_OffOnLow()
     {
         Assert.IsFalse(GraphicsQualityRules.NormalMaps(GraphicsQuality.Low));
-        Assert.IsFalse(GraphicsQualityRules.NormalMaps(GraphicsQuality.Medium));
+        Assert.IsTrue(GraphicsQualityRules.NormalMaps(GraphicsQuality.Medium));
         Assert.IsTrue(GraphicsQualityRules.NormalMaps(GraphicsQuality.High));
+    }
+
+    [Test]
+    public void SunShare_KeepsShadowSideReadable()
+    {
+        Assert.AreEqual(0.3f, SunMath.Share(0.3f, 0.65f), 0.0001f, "Sınırın altındaki pay değişmez");
+        Assert.AreEqual(0.35f, SunMath.Share(0.6f, 0.65f), 0.0001f, "Gölgedeki yüz en az %65 aydınlık kalır");
+        Assert.AreEqual(0f, SunMath.Share(0.4f, 1f), 0.0001f, "Alt sınır 1 = güneş yok, düz görünüm");
+        Assert.AreEqual(0f, SunMath.Share(-1f, 0.5f), 0.0001f);
+        config.sunShare = 0.8f;
+        Assert.GreaterOrEqual(1f - SunMath.Share(config.sunShare, config.normalMapMinBrightness), config.normalMapMinBrightness - 0.0001f);
+    }
+
+    // --- Üretilmiş "_n" dosyaları ---
+
+    [Test]
+    public void NormalMapNames()
+    {
+        Assert.IsTrue(SurfaceNormals.IsNormalMapName("akrep_n"));
+        Assert.IsFalse(SurfaceNormals.IsNormalMapName("akrep"));
+        Assert.IsFalse(SurfaceNormals.IsNormalMapName("_n"));
+        Assert.IsFalse(SurfaceNormals.IsNormalMapName(null));
+        Assert.AreEqual("akrep", SurfaceNormals.MainNameOf("akrep_n"));
+        Assert.AreEqual("akrep_b", SurfaceNormals.MainNameOf("akrep_b"));
+    }
+
+    static string ResourcesFolder(string name) => Path.Combine(Application.dataPath, "Resources", name);
+
+    static Texture2D LoadPng(string path)
+    {
+        var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+        texture.LoadImage(File.ReadAllBytes(path));
+        return texture;
+    }
+
+    /// <summary>Her sprite'ın ve katmanlı şeridin aynı boyda "_n" normal map'i var (Tools/GeneratePixelArt.py --normals).</summary>
+    [Test]
+    public void EveryDrawingHasSameSizeNormalMap()
+    {
+        foreach (string folder in new[] { ResourcesFolder("Sprites"), ResourcesFolder("Stacks") })
+        {
+            foreach (string path in Directory.GetFiles(folder, "*.png"))
+            {
+                string name = Path.GetFileNameWithoutExtension(path);
+                if (SurfaceNormals.IsNormalMapName(name)) continue;
+                string normalPath = Path.Combine(folder, name + SurfaceNormals.OverrideSuffix + ".png");
+                Assert.IsTrue(File.Exists(normalPath), name + " için normal map yok: python Tools/GeneratePixelArt.py --normals");
+                Texture2D main = LoadPng(path), normal = LoadPng(normalPath);
+                Assert.AreEqual(main.width, normal.width, name);
+                Assert.AreEqual(main.height, normal.height, name);
+                Object.DestroyImmediate(main);
+                Object.DestroyImmediate(normal);
+            }
+        }
+    }
+
+    /// <summary>Üretici (Python) ve oyun içi hesap (NormalMapBuilder) aynı sonucu verir: biri değişip öbürü unutulmasın.</summary>
+    [TestCase("Stacks", "aslan", true)]
+    [TestCase("Stacks", "araba", true)]
+    [TestCase("Stacks", "char", true)]
+    [TestCase("Sprites", "aslan", false)]
+    [TestCase("Sprites", "t_adobe", false)]
+    public void GeneratedNormalMap_MatchesBuilder(string folder, string name, bool strip)
+    {
+        string path = Path.Combine(ResourcesFolder(folder), name + ".png");
+        if (!File.Exists(path)) Assert.Ignore(path + " yok");
+        Texture2D main = LoadPng(path);
+        Texture2D file = LoadPng(Path.Combine(ResourcesFolder(folder), name + SurfaceNormals.OverrideSuffix + ".png"));
+        Color32[] pixels = main.GetPixels32();
+        Color32[] expected = strip
+            ? NormalMapBuilder.FromStackStrip(pixels, main.width, main.height, main.height)
+            : NormalMapBuilder.FromHeight(pixels, main.width, main.height);
+        Color32[] actual = file.GetPixels32();
+        Assert.AreEqual(expected.Length, actual.Length);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            Assert.LessOrEqual(Mathf.Abs(expected[i].r - actual[i].r), 2, name + " piksel " + i);
+            Assert.LessOrEqual(Mathf.Abs(expected[i].g - actual[i].g), 2, name + " piksel " + i);
+            Assert.LessOrEqual(Mathf.Abs(expected[i].b - actual[i].b), 2, name + " piksel " + i);
+        }
+        Object.DestroyImmediate(main);
+        Object.DestroyImmediate(file);
     }
 
     [Test]

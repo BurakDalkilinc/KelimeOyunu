@@ -5,6 +5,9 @@ Kullanıcı ONAYLADI ("githuba salla"); doğrudan uygula, tekrar sorma. Açık s
 
 > **Durum (2026-12-08):** Aşama 1 uygulandı, kullanıcı Unity'de denedi ("hepsi oluyor"). Kullanıcı **Aşama 2a'yı (normal map) ONAYLADI** ("evet");
 > doğrudan uygula, tekrar sorma. **2b (kamera eğimi) ve 2c (ek animasyon kareleri) yapılmaz**, ayrı onay ister.
+> **Not (2026-12-08, sonra):** 2a plana göre uygulandı (`_n.png` dosyaları üreticiden, Unity'de otomatik bağlanır, Orta/Yüksek'te açık,
+> gölgedeki yüz için alt sınır). 2b ve 2c bu dosya güncellenmeden önce, kullanıcının "tamam aşama 2 yap" demesiyle commit 2a7d811'de yapılmıştı
+> (3/4 görünüm `GameConfig.stackTiltLayerScale` = 1 ile kapanır; 6 karelik yürüme `_c`.. `_f` kareleri silinirse 2 kareye döner).
 
 Karar: oyun **3D'ye geçmez**. Oyun mantığı, ağ ve kurallar değişmez; yalnızca görüntü güzelleşir. Dead Cells da aslında 2D'dir
 (3D modelden piksel sprite + normal map ışığı + atmosfer); aynı teknikleri kendi stilimizle uyguluyoruz.
@@ -42,7 +45,7 @@ hiçbir efektin altında kalmaz. Her efekt Ayarlar'daki **Grafik kalitesi** (Dü
 
 ## Aşama 2 — Hacim (2a onaylı; 2b ve 2c ayrı onay)
 
-### 2a. Normal map (ışığa göre gölgelenme) — ONAYLI, sıradaki iş
+### 2a. Normal map (ışığa göre gölgelenme) — UYGULANDI
 - Voxel modellerinden **normal map otomatik üretilir** (`GeneratePixelArt.py`'ye ekleme): her sprite ve katmanın `_n.png` eşi.
   Böylece karakterler/yaratıklar ışık kaynağına bakan tarafta aydınlanır, arka tarafta gölgelenir (Dead Cells'in "hacim" hissi).
 - Zemin karolarına da basit normal map (tahta oyukları, taş çatlakları).

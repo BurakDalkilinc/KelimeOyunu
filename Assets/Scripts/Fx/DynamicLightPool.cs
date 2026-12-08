@@ -66,7 +66,7 @@ public class DynamicLightPool : MonoBehaviour
 
         float time = Time.time;
         float darkness = AtmosphereDirector.Darkness;
-        bool normals = GraphicsQualityRules.NormalMaps(SettingsService.Graphics); // Yüksek'te ışığa bakan yüz aydınlanır
+        bool normals = GraphicsQualityRules.NormalMaps(SettingsService.Graphics); // Orta/Yüksek'te ışığa bakan yüz aydınlanır
         for (int i = 0; i < lights.Count; i++)
         {
             Light2D light = lights[i];

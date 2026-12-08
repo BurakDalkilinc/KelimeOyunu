@@ -1628,8 +1628,10 @@ public class GameConfig : ScriptableObject
     [Min(0)] public int graphicsAutoHighFromMb = 4096;
 
     [Header("Görsel derinlik Aşama 2 (normal map, 3/4 görünüm)")]
-    [Tooltip("Yüksek ayarda ışığın ne kadarı 'güneş'ten gelir (0 = hiç, düz görünüm). Güneşe bakan yanlar aydınlanır, arkası gölgede kalır.")]
+    [Tooltip("Orta/Yüksek ayarda ışığın ne kadarı 'güneş'ten gelir (0 = hiç, düz görünüm). Güneşe bakan yanlar aydınlanır, arkası gölgede kalır.")]
     [Range(0f, 0.8f)] public float sunShare = 0.4f;
+    [Tooltip("Okunabilirlik: güneşe arkası dönük (gölgedeki) yüzün en az ne kadar aydınlık kalacağı (düz zemine göre oran). Güneş payı buna göre kısılır; karakter rengi gölgede kaybolmaz.")]
+    [Range(0.2f, 1f)] public float normalMapMinBrightness = 0.65f;
     [Tooltip("Güneşin kameraya uzaklığı ve yerden yüksekliği (birim): yükseklik küçüldükçe yan yüzler daha belirgin ayrışır.")]
     [Min(1f)] public float sunDistance = 18f;
     [Min(0.5f)] public float sunHeight = 12f;

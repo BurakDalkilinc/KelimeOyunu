@@ -14,6 +14,13 @@ public static class SunMath
         return toward * Mathf.Max(0f, distance);
     }
 
+    /// <summary>
+    /// Işığın güneşe verilecek payı: istenen <paramref name="sunShare"/>, ama gölgedeki yüz (güneşten hiç almayan) düz zeminin en az
+    /// <paramref name="minBrightness"/> katı aydınlık kalacak kadar kısılır (okunabilirlik alt sınırı).
+    /// </summary>
+    public static float Share(float sunShare, float minBrightness) =>
+        Mathf.Clamp(sunShare, 0f, 1f - Mathf.Clamp01(minBrightness));
+
     /// <summary>Düz yüzeyin aldığı pay (ışığa bakış kosinüsü): yükseklik / ışığa uzaklık.</summary>
     public static float FlatFactor(float distance, float height)
     {

@@ -44,8 +44,8 @@ public static class GraphicsQualityRules
     /// <summary>Karakter ve yaratıkların altında yumuşak gölge: Düşük'te yok.</summary>
     public static bool SoftShadows(GraphicsQuality quality) => quality != GraphicsQuality.Low;
 
-    /// <summary>Normal map (ışığa bakan yüz aydınlanır, arkası gölgede) ve güneş ışığı: yalnızca Yüksek'te.</summary>
-    public static bool NormalMaps(GraphicsQuality quality) => quality == GraphicsQuality.High;
+    /// <summary>Normal map (ışığa bakan yüz aydınlanır, arkası gölgede) ve güneş ışığı: Orta ve Yüksek'te; Düşük'te eski düz görünüm.</summary>
+    public static bool NormalMaps(GraphicsQuality quality) => quality != GraphicsQuality.Low;
 
     /// <summary>
     /// Katmanlı çizimlerin (karakter, yaratık, araç) dilim kaymasının çarpanı: 3/4 görünüm için yığınlar biraz daha yüksek çizilir.
