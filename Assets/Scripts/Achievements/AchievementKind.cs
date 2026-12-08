@@ -31,10 +31,20 @@ public static class AchievementKind
     /// <summary>Ölü taklidi yaparken bir yaratık yanından geçip vurmadan gitti +1.</summary>
     public const string PlayDeadFooled = "play_dead_fooled";
 
+    /// <summary>Yerel oyuncu kendi kelimesiyle/silahıyla/aracıyla elendi +1 ("Kendi Kuyunu Kazdın").</summary>
+    public const string SelfElimination = "self_elimination";
+
+    /// <summary>Yerel oyuncu birini lava itti (itilen 3 sn içinde lavda öldü) +1 ("Nezaket").</summary>
+    public const string PushedIntoLava = "pushed_into_lava";
+
+    /// <summary>Yerel oyuncu maçın ilk turunda elendi +1 ("Çok Ani").</summary>
+    public const string FirstTurnElimination = "first_turn_elimination";
+
     /// <summary>Bilinen bütün türler (dosya doğrulaması için).</summary>
     public static readonly string[] All =
     {
         WordsWritten, MatchesPlayed, Wins, ThreatsSurvived, Revived, CollectionDiscovered, EmotesUsed, GroupDance, PlayDeadFooled,
+        SelfElimination, PushedIntoLava, FirstTurnElimination,
     };
 
     public static bool IsKnown(string kind) => System.Array.IndexOf(All, kind) >= 0;

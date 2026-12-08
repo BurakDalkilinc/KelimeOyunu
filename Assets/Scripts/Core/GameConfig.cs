@@ -1541,4 +1541,40 @@ public class GameConfig : ScriptableObject
     [Tooltip("Ölü taklidi yaparken zararlı yaratık bu kadar yaklaşıp (birim) sonra bu kadar uzaklaşırsa ve can gitmediyse başarım sayılır.")]
     [Min(0.1f)] public float playDeadNearRadius = 1.6f;
     [Min(0.1f)] public float playDeadLeaveRadius = 3.5f;
+
+    [Header("Ölüm tekrarı")]
+    [Tooltip("Biri seni itti/yumrukladı/fırlattıysa bu kadar saniye içinde lava, uçuruma ya da tehdide düşüp ölürsen ölüm ona yazılır.")]
+    [Min(0f)] public float pushCreditSeconds = 3f;
+    [Tooltip("Ekran kaydı halkasının tuttuğu süre (sn) ve saniyedeki kare sayısı. Bellek: kare sayısı × çözünürlük.")]
+    [Min(1f)] public float replayBufferSeconds = 4f;
+    [Range(5, 60)] public int replayFramesPerSecond = 20;
+    [Tooltip("Kaydedilen karenin ekrana oranı (0,33 = ekranın üçte biri).")]
+    [Range(0.1f, 1f)] public float replayResolutionScale = 0.333f;
+    [Tooltip("Tekrarın gösterdiği son kısım (sn) ve bunun son kaç saniyesinin ağır çekim oynayacağı.")]
+    [Min(0.5f)] public float replayShowSeconds = 3f;
+    [Min(0f)] public float replaySlowMotionSeconds = 1f;
+    [Tooltip("Ağır çekim hızı (0,35 = normal hızın %35'i).")]
+    [Range(0.05f, 1f)] public float replaySlowMotionSpeed = 0.35f;
+    [Tooltip("Elenince tekrardan önce ekranın kararma süresi (sn).")]
+    [Min(0f)] public float replayFadeSeconds = 0.3f;
+    [Tooltip("Tekrar bitince ölüm karesinde donup durma süresi (sn); sonra hayalet moduna geçilir.")]
+    [Min(0f)] public float replayFreezeSeconds = 2.2f;
+    [Tooltip("Donan karede yakınlaşma (1,15 = %15 büyür).")]
+    [Range(1f, 2f)] public float replayFreezeZoom = 1.15f;
+    [Tooltip("Ölüm kartının yazı boyu (1080p referans piksel).")]
+    [Min(8)] public int replayCardFontSize = 30;
+    public Color replayCardColor = new Color(0.08f, 0.06f, 0.1f, 0.9f);
+    public Color replayTagColor = new Color(0.95f, 0.2f, 0.2f, 1f);
+
+    [Header("Ölüm bildirimi (kill feed)")]
+    [Tooltip("Sağ üstteki her satırın ekranda kalma süresi (sn) ve en çok satır sayısı.")]
+    [Min(0.5f)] public float killFeedSeconds = 4f;
+    [Min(1)] public int killFeedMaxLines = 5;
+    [Min(8)] public int killFeedFontSize = 18;
+    [Tooltip("Satırların ekranın sağ üst köşesinden uzaklığı (1080p referans piksel).")]
+    public Vector2 killFeedMargin = new Vector2(24f, 150f);
+    public Color killFeedColor = new Color(1f, 1f, 1f, 0.95f);
+    [Tooltip("Senin öldürdüklerin bu renkte.")]
+    public Color killFeedOwnColor = new Color(1f, 0.85f, 0.25f, 1f);
+    public Color killFeedBackColor = new Color(0f, 0f, 0f, 0.45f);
 }

@@ -253,6 +253,9 @@ public class NetMatchSim : ICreatureWorld, ICreatureSink, IRefugeProvider, IRevi
         if (models.Exists(m => m.IsShuffler))
             extras = ShuffleRules.BuildExtras(Models(), ShufflePool, target, targetPosition, config, arena, random, Terrain?.Map);
 
+        foreach (CreatureModel model in models) model.SummonerId = writer.Id; // Ölüm nedeni: "Ahmet'in yazdığı Ejderha"
+        if (extras != null) foreach (CreatureModel extra in extras) extra.SummonerId = writer.Id;
+
         for (int i = 0; i < models.Count; i++)
             Add(models[i], models.Count == 1 || i == 0 ? CreatureLabel.NameToken : "", false); // Ad istemcide, kendi dilinde yazılır
         if (extras != null)

@@ -119,7 +119,7 @@ public class MazeEffect : IThreatEffect, IPathHint
         foreach (PlayerState player in context.World.Players)
         {
             if (!player.IsAlive || context.Zones.IsProtected(player.Id)) continue; // Kapıdan çıkan kurtuldu
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, context.Cause());
             Affected++;
         }
 

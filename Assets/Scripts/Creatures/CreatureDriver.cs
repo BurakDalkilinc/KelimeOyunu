@@ -28,6 +28,7 @@ public static class CreatureDriver
         {
             bool flying = !model.IsFinished;
             PlayerState shot = model.TickProjectile(dt, world, config.playerRadius, creatures);
+            if (shot != null) shot.Status.MarkPushed(model.Cause, config.pushCreditSeconds); // Vurulup lava düşen: ölüm atana
             if (shot != null && model.PlayerPushDistance > 0f) world.TryApplyKnockback(shot.Id, model.LastHit.Knockback); // Kutu silahı iter
             else if (shot != null && config.bulletHitPush > 0f && model.Velocity.sqrMagnitude > 0.0001f)
                 world.TryApplyKnockback(shot.Id, model.Velocity.normalized * config.bulletHitPush); // Vurulan atış yönünde biraz itilir
@@ -70,7 +71,7 @@ public static class CreatureDriver
         {
             hits.Clear();
             model.TickStrike(dt, world, config.playerRadius, hits);
-            Knock(world, hits);
+            Knock(world, hits, model.Cause, config);
             return;
         }
 
@@ -86,7 +87,7 @@ public static class CreatureDriver
         {
             hits.Clear();
             model.TickTrap(dt, world, config.playerRadius, hits);
-            Knock(world, hits);
+            Knock(world, hits, model.Cause, config);
             return;
         }
 
@@ -101,12 +102,18 @@ public static class CreatureDriver
         bool hitSomeone = model.Tick(dt, hasTarget ? targetPosition : model.Position, config.playerRadius, config.creatureHitCooldownSeconds);
 
         if (hitSomeone && model.LastHit.Knockback != Vector2.zero)
+        {
             world.TryApplyKnockback(model.LastHit.Player.Id, model.LastHit.Knockback);
+            model.LastHit.Player.Status.MarkPushed(model.Cause, config.pushCreditSeconds); // Fırlatılıp lava düşen: ölüm yazana
+        }
     }
 
-    static void Knock(ICreatureWorld world, List<CreatureHit> hits)
+    static void Knock(ICreatureWorld world, List<CreatureHit> hits, DamageCause cause, GameConfig config)
     {
         foreach (CreatureHit hit in hits)
+        {
             world.TryApplyKnockback(hit.Player.Id, hit.Knockback);
+            if (hit.Knockback != Vector2.zero) hit.Player.Status.MarkPushed(cause, config.pushCreditSeconds); // Fırlatılıp lava düşen: ölüm yazana
+        }
     }
 }

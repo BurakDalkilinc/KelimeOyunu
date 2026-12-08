@@ -315,6 +315,12 @@ public class StatusEffects
     /// </summary>
     public MeleeWindup Swing { get; } = new MeleeWindup();
 
+    /// <summary>Son itilme kaydı (kim itti, ne kadar geçerli): itilerek ölünce ölüm itene yazılır.</summary>
+    public PushCredit PushCredit { get; } = new PushCredit();
+
+    /// <summary>İtilmeyi kaydeder (<paramref name="seconds"/> boyunca geçerli; bkz. <see cref="GameConfig.pushCreditSeconds"/>).</summary>
+    public void MarkPushed(DamageCause pushedBy, float seconds) => PushCredit.Mark(pushedBy, seconds);
+
     /// <summary>Elinde kullanabileceği bir silah var mı (yakın dövüş ya da mermisi olan menzilli silah)?</summary>
     public bool HasWeapon => Inventory.ActiveUsable;
 
@@ -461,6 +467,7 @@ public class StatusEffects
         }
 
         Inventory.Tick(dt);
+        PushCredit.Tick(dt);
 
         if (flightTimeLeft > 0f)
         {
@@ -476,6 +483,7 @@ public class StatusEffects
     /// <summary>Tüm etkileri hemen kaldırır.</summary>
     public void Clear()
     {
+        PushCredit.Clear();
         slowTimeLeft = 0f;
         slowMultiplier = 1f;
         pullTimeLeft = 0f;

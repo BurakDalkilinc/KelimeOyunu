@@ -20,6 +20,8 @@ public static class SettingsText
     public static string MouseAim => Loc.T("settings.mouse_aim");
     public static string EmoteSounds => Loc.T("settings.emote_sounds");
     public static string EmoteWheelKey => Loc.T("settings.emote_wheel_key");
+    public static string DeathReplay => Loc.T("settings.death_replay");
+    public static string KillFeed => Loc.T("settings.kill_feed");
 
     public static string On => Loc.T("settings.on");
     public static string Off => Loc.T("settings.off");

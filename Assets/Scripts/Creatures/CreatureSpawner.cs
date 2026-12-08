@@ -150,6 +150,9 @@ public class CreatureSpawner : MonoBehaviour, ICreatureSink
         if (models.Exists(m => m.IsShuffler))
             extras = ShuffleRules.BuildExtras(Models(), ShufflePool, target, targetPosition, config, arena, random, bootstrap.Terrain?.Map);
 
+        foreach (CreatureModel model in models) model.SummonerId = writer.Id; // Ölüm nedeni: "Ahmet'in yazdığı Ejderha"
+        if (extras != null) foreach (CreatureModel extra in extras) extra.SummonerId = writer.Id;
+
         for (int i = 0; i < models.Count; i++)
             Create(models[i], attackColor, models.Count == 1 || i == 0 ? CreatureLabel.NameToken : string.Empty);
         if (extras != null)

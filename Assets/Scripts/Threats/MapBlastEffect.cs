@@ -24,8 +24,8 @@ public class MapBlastEffect : IThreatEffect
         {
             if (!player.IsAlive || context.Zones.IsProtected(player.Id)) continue;
 
-            if (fiery) player.TakeFireDamage(damage, context.Config); // Kalkan/dokunulmazlık TakeDamage içinden işler
-            else player.TakeDamage(damage);
+            if (fiery) player.TakeFireDamage(damage, context.Config, context.Cause()); // Kalkan/dokunulmazlık TakeDamage içinden işler
+            else player.TakeDamage(damage, context.Cause());
             Affected++;
         }
 

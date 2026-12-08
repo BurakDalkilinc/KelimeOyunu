@@ -50,6 +50,12 @@ public class GameSettings
 
     public const string DefaultEmoteWheelKey = "T";
 
+    /// <summary>Elenince son saniyelerin ağır çekim tekrarı ve ölüm kartı gösterilsin mi? (Kapalıyken ekran kaydı da yapılmaz.)</summary>
+    public bool deathReplay = true;
+
+    /// <summary>Sağ üstteki ölüm bildirimleri (kim kimi neyle eledi) gösterilsin mi?</summary>
+    public bool killFeed = true;
+
     /// <summary>Dil kodu: "tr" ya da "en" (bkz. <see cref="Language"/>). İlk açılışta sistem dilinden seçilir.</summary>
     public string language = DefaultLanguage;
 

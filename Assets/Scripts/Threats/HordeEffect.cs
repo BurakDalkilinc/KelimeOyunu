@@ -54,6 +54,7 @@ public class HordeEffect : IThreatEffect
             if (target == null) break;
 
             CreatureModel member = CreatureFactory.CreateAttack(context.Word, target, position, context.Config, context.Arena, i, count);
+            member.SummonerId = context.Writer != null ? context.Writer.Id : DamageCause.NoSource; // Ölüm nedeni
             member.Protection = context.Zones;       // İsteğe bağlı sığınakta (ev, mağara) olanlara vuramaz
             member.Locator = context.World;          // Hedefi ölünce ya da başkası yaklaşınca yeniden seçebilsin
             member.TargetsNearest = true;

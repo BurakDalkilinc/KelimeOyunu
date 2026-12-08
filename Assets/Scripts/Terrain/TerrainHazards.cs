@@ -65,7 +65,7 @@ public class TerrainHazards
                 if (!player.IsAlive) { player.Falling = FallKind.None; continue; }
 
                 t.DoomLeft -= dt;
-                if (t.DoomLeft <= 0f) player.Eliminate();
+                if (t.DoomLeft <= 0f) player.Eliminate(new DamageCause(player.Falling == FallKind.Chasm ? DamageKind.Chasm : DamageKind.Lava));
                 continue;
             }
 
@@ -108,7 +108,7 @@ public class TerrainHazards
         bool touching = config.cactusDamage > 0 && TryTouchCactus(position, out away);
         if (touching && !t.TouchingCactus && t.CactusCooldown <= 0f)
         {
-            player.TakeDamage(config.cactusDamage);
+            player.TakeDamage(config.cactusDamage, new DamageCause(DamageKind.Cactus));
             t.CactusCooldown = Mathf.Max(0.1f, config.cactusDamageCooldownSeconds);
 
             // Geri itme: yalnızca güvenli bir kareye (duvara, kuma, lava değil).
@@ -131,7 +131,7 @@ public class TerrainHazards
         left -= dt;
         if (left > 0f) return left;
 
-        player.TakeDamage(damage);
+        player.TakeDamage(damage, new DamageCause(DamageKind.Ground));
         return interval;
     }
 
@@ -170,14 +170,14 @@ public class TerrainHazards
         left -= dt;
         if (left > 0f) return left;
 
-        player.TakeFireDamage(config.terrainFireDamage, config);
+        player.TakeFireDamage(config.terrainFireDamage, config, new DamageCause(DamageKind.Fire));
         return Mathf.Max(0.1f, config.terrainFireDamageIntervalSeconds);
     }
 
     void Fall(PlayerState player, Vector2 position, PlayerTimers t, Action<int, Vector2> teleport)
     {
         t.FallCooldown = config.chasmFallCooldownSeconds;
-        player.TakeDamage(config.chasmFallDamage);
+        player.TakeDamage(config.chasmFallDamage, new DamageCause(DamageKind.Chasm));
 
         // Yanan karelere dönme: güvenli, yürünür ve yanmayan en yakın kare.
         Func<int, int, bool> burning = fire != null ? (Func<int, int, bool>)fire.IsBurning : null;
@@ -196,6 +196,7 @@ public class TerrainHazards
 
         player.Falling = kind;
         TimersOf(player.Id).DoomLeft = config.fallSeconds;
+        player.Status.PushCredit.KeepAlive(config.fallSeconds + 0.1f); // İtilip düşen: düşüş sürerken kredi bitmesin
     }
 
     PlayerTimers TimersOf(int id)

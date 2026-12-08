@@ -59,7 +59,12 @@ public static class MeleeRules
 
             count++;
             victims?.Add(other);
-            if (apply) other.TakeDamage(damage);
+            if (apply)
+            {
+                var cause = new DamageCause(DamageKind.Melee, weapon?.id, attacker.Id);
+                other.TakeDamage(damage, cause);
+                other.Status.MarkPushed(cause, config.pushCreditSeconds); // Kılıç darbesinden sonra lava düşen: ölüm saldırana
+            }
         }
         return count;
     }

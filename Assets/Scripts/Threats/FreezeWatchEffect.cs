@@ -161,7 +161,7 @@ public class FreezeWatchEffect : IThreatEffect, IGoalHint
             caughtThisRed.Add(player.Id);
             everCaught.Add(player.Id);
             Caught++;
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, context.Cause(DamageKind.RedLight));
             if (player.IsAlive) context.Teleport?.Invoke(player.Id, StartPointFor(now)); // En baştan başlar
         }
     }
@@ -221,7 +221,7 @@ public class FreezeWatchEffect : IThreatEffect, IGoalHint
         {
             PlayerState loser = ranking[ranking.Count - 1];
             LoserId = loser.Id;
-            loser.Eliminate(); // Sonuncu: canı ne olursa olsun elenir (kalkan korumaz)
+            loser.Eliminate(context.Cause(DamageKind.RedLight)); // Sonuncu: canı ne olursa olsun elenir (kalkan korumaz)
         }
 
         foreach (WallSegment wall in walls) wall.Collapse();

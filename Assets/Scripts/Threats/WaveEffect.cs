@@ -85,7 +85,7 @@ public class WaveEffect : IThreatEffect
             alreadyHit.Add(player.Id);
             if (context.Zones.IsProtected(player.Id)) continue;   // Kuledeki kurtulur
 
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, context.Cause());
             Affected++;
         }
     }

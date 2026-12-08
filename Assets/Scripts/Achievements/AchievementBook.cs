@@ -179,6 +179,15 @@ public class AchievementBook
         return unlocked;
     }
 
+    /// <summary>Şartsız tek olay (+1): ölüm başarımları (<see cref="AchievementKind.SelfElimination"/> gibi).</summary>
+    public List<AchievementDefinition> RecordEvent(string kind)
+    {
+        var unlocked = new List<AchievementDefinition>();
+        foreach (AchievementDefinition each in definitions)
+            if (each.kind == kind) Add(each, 1, unlocked);
+        return unlocked;
+    }
+
     // ---- Kayıt ----
 
     public AchievementSaveData ToSaveData()

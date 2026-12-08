@@ -64,7 +64,7 @@ public class LavaFloorEffect : IThreatEffect
             if (!player.IsAlive || player.Status.IsFlying) continue;     // Uçan lavın üstünden geçer
             if (context.Zones.IsProtected(player.Id)) continue;          // Eşyanın üstünde
 
-            player.TakeFireDamage(damage, context.Config);
+            player.TakeFireDamage(damage, context.Config, context.Cause());
             Burns++;
         }
     }

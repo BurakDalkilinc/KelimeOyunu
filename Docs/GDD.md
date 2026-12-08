@@ -199,9 +199,21 @@ Yalnızca görüntü ve ses; kural, hasar ve yapay zekâ değişmez. Karakterin 
 - **Ağ:** istemci yalnızca 1 bayt emote numarası yollar (`EmoteRpc`); host saniyede en çok 1 isteği kabul eder, kuralları işletir ve sonucu tek bir sayıyla herkese yayar (`EmoteNetCodec`: sıra, emote, cızırtı).
 - **Ses:** her emote'un kısa özgün sesi (`sfx_emote_*`), yakındakiler daha yüksek duyulur; Ayarlar'da "Emote sesleri" aç/kapa.
 
+## Ölüm tekrarı ve ölüm bildirimi
+Ölüm sinir bozucu değil komik ve öğretici olsun. Plan `Docs/OLUM_TEKRARI_PLAN.md`.
+- **Ölüm nedeni (host'ta):** her hasar nedeniyle gelir (`DamageCause`: tür, kelime, kelimeyi yazan/silahı kullanan oyuncu). Yaratık yazanı, mermi atanı, kılıç saldıranı, araç sürücüyü, tehdit yazanı bilir; lav, uçurum, yanan/hasarlı zemin, kaktüs ve kırmızı ışık kendi türüyle yazılır. Öldüren hasarın nedeni `PlayerState.LastDeathCause` olur.
+- **İtilerek ölüm:** biri seni itti, yumrukladı, kılıçla vurdu, mermiyle ya da yaratığıyla fırlattıysa ve **3 sn** (`pushCreditSeconds`) içinde lava, uçuruma, ateşe, hasarlı zemine, kaktüse ya da büyük tehdide düşüp öldüysen ölüm ona yazılır ("Mehmet seni nazikçe lava itti"). Lava düşme animasyonu sürerken kredi bitmez. Kendini itmek ve yaratığın/merminin doğrudan öldürmesi sayılmaz (onlar zaten kendi sahibine yazılır).
+- **Ağ:** eleme bildirimi nedeni taşır (`DeathRpc`: tür + itildi biti 1 bayt, kelime kimliği, kaynak oyuncu). İstemci yalnızca gösterir.
+- **Tekrar (yalnızca yerel oyuncu, her istemcide yerel):** oyun görüntüsü ekranın 1/3'ü çözünürlükte, saniyede 20 kare, son 4 sn bir halkaya kaydedilir (`ReplayRecorder`; 16 bit renk, ~40 MB). Elenince ekran 0,3 sn kararır, son 3 sn oynar, son 1 sn ağır çekim (×0,35); film şeridi, eski TV çizgileri, köşede kırmızı "TEKRAR". Sonunda ölüm karesi donar, öldürenin (oyuncu ya da en yakın aynı kelimeden yaratık) üstünde ok çıkar ve hafif yakınlaşır. Altta kart: komik cümle + kelimenin simgesi + "Yazan: Ahmet". Oyun arkada sürer; Boşluk/Esc/tık geçer; bitince hayalet olarak devam edilir. Botlarda yok.
+- **Ölüm cümleleri:** dil dosyasında `death.<grup>.0..2` (grup: `creature`, `bullet`, `melee`, `vehicle`, `explosion`, `threat`, `redlight`, `lava`, `chasm`, `fire`, `ground`, `cactus`, `pushed_lava`, `pushed_chasm`, `pushed`, `self`, `unknown`); `{0}` kaynak oyuncu, `{1}` kelime. Türkçe ekler bozulmasın diye adlara ek gelmez ("Ahmet yazdı, Ejderha seni kızarttı"). Seçim `DeathLineText`.
+- **Ölüm bildirimi (kill feed):** sağ üstte "Ahmet [simge] Ejderha » Ayşe"; çevre ölümlerinde yerin adı ("Lav"). 4 sn kalır, en çok 5 satır, senin öldürdüklerin sarı. Tekrar oynarken gizlenir.
+- **Başarımlar:** "Kendi Kuyunu Kazdın" (kendi kelimenle elen), "Nezaket" (birini lava it), "Çok Ani" (maçın ilk turunda elen).
+- **İleride:** maç sonu ünvanları ("En çok öldüren kelime", "Lav Elçisi"), tekrarı `F` ile kaydetme (GIF/PNG).
+- Sayılar `GameConfig` "Ölüm tekrarı" ve "Ölüm bildirimi (kill feed)". Ayarlar'da ikisi de kapatılabilir.
+
 ## Menü ve deneme araçları
 - **Ana menü:** "Host (oyunu kur)", "Katıl", "Tek kişilik oyna (botlarla)", "Defter", "Başarımlar" ve "Ayarlar". Tek kişilik oyun build'de de açılır.
-- **Esc:** defter açıksa defteri kapatır, değilse ayarlar ekranını açar/kapatır (menüde de maçta da). Tek kişilik maçtan ana menüye dönüş ayarlar ekranındaki "Ana menüye dön" düğmesiyledir.
+- **Esc:** ölüm tekrarı oynuyorsa geçer; defter açıksa defteri kapatır, değilse ayarlar ekranını açar/kapatır (menüde de maçta da). Tek kişilik maçtan ana menüye dönüş ayarlar ekranındaki "Ana menüye dön" düğmesiyledir.
 - **F1 deneme paneli:** yalnızca Unity Editor'da ve geliştirme (development) build'inde vardır; oyuncuya giden sürümde yoktur. Kelimeyi sırayı beklemeden "ben yazmış gibi" ya da "bot yazmış gibi" oynatır (kilitlemez); ölümsüzlük, zaman hızı, botları dondurma/yanına toplama, herkesi diriltme, yaratıkları ve kanı temizleme içerir.
 
 ## Ayarlar
@@ -210,6 +222,7 @@ Yalnızca görüntü ve ses; kural, hasar ve yapay zekâ değişmez. Karakterin 
 - **İsim etiketleri:** karakterlerin üstündeki adları gizler/gösterir (yalnızca bu bilgisayarda).
 - **Fareyle nişan:** açık (varsayılan) → silahla sol tık ateş, Boşluk itiş; kapalı → yalnızca klavye, Boşluk baktığın yöne ateş eder.
 - **Emote sesleri:** dans müziği, "na na na", gülme gibi emote seslerini açar/kapar. **Emote çarkı tuşu:** T, G, B, V, Z, X, C ya da Q (tıklayınca sıradaki).
+- **Ölüm tekrarı:** elenince ağır çekim tekrar ve ölüm kartı (kapalıyken ekran kaydı da yapılmaz). **Ölüm bildirimleri:** sağ üstteki kill feed.
 - **Dil:** Türkçe ↔ English düğmesi; değişince yazılar hemen değişir ve kaydedilir (bkz. "Dil").
 - Ayarlar açıkken oyun durmaz (çok oyunculu); yalnızca yazma, hareket, itiş ve hedef seçme girdisi oyuna gitmez.
 - Kayıt kişisel ve yerel: `persistentDataPath/settings.json`; bozuk ya da yoksa varsayılanlarla başlanır.
@@ -271,7 +284,7 @@ Oyuncunun maçlarda karşılaştığı kelimeleri topladığı kişisel defter. 
 ## Başarımlar
 Oyun içinde tutulur (Steam'e şimdilik bağlı değil; `IAchievementSink` ile sonradan bağlanır). Tanımlar `Resources/Data/achievements.json`, kayıt `persistentDataPath/achievements.json`.
 
-**Türler** (`kind`): `words_written` (yazdığın kelime; isteğe bağlı `tags` hepsi olmalı, `maxSeconds` yazma süresi sınırı), `matches_played` (`minPlayers`), `wins` (`maxHealth` maç sonu can sınırı, `flawless` hiç can kaybetmeden), `threats_survived` (`perMatch` tek maçtaki en yüksek, `tags` tehdidin kelimesinde olmalı, `unharmed` tehdit sürerken hiç can kaybedilmemeli), `revived`, `collection_discovered` (defterdeki keşif sayısı), `emotes_used` (yaptığın emote; `tags` emote kimlikleri, `perMatch` tek maçtaki sayı), `group_dance` (ortak dansa katılma), `play_dead_fooled` (ölü taklidi yaparken zararlı bir yaratık 1,6 birim yaklaşıp can almadan 3,5 birim uzaklaşırsa). `target` gereken sayı, `hidden` açılana kadar "???".
+**Türler** (`kind`): `words_written` (yazdığın kelime; isteğe bağlı `tags` hepsi olmalı, `maxSeconds` yazma süresi sınırı), `matches_played` (`minPlayers`), `wins` (`maxHealth` maç sonu can sınırı, `flawless` hiç can kaybetmeden), `threats_survived` (`perMatch` tek maçtaki en yüksek, `tags` tehdidin kelimesinde olmalı, `unharmed` tehdit sürerken hiç can kaybedilmemeli), `revived`, `collection_discovered` (defterdeki keşif sayısı), `emotes_used` (yaptığın emote; `tags` emote kimlikleri, `perMatch` tek maçtaki sayı), `group_dance` (ortak dansa katılma), `play_dead_fooled` (ölü taklidi yaparken zararlı bir yaratık 1,6 birim yaklaşıp can almadan 3,5 birim uzaklaşırsa), `self_elimination` (kendi kelimenle elenme), `pushed_into_lava` (ittiğin biri 3 sn içinde lavda ölür), `first_turn_elimination` (ilk turda elenme). `target` gereken sayı, `hidden` açılana kadar "???".
 
 **Sayma kuralları:** yalnızca bu bilgisayardaki oyuncunun yaptıkları sayılır. Yazma süresi zar animasyonundan sonra, yazma aşaması başlayınca başlar. Küresel tehditten sağ çıkmak: tehdidin uyarısı + süresi + 1 sn pay bittiğinde hayatta olmak (arada elenen, sonra canlansa da sayılmaz; maç tehdit sürerken biterse hayatta olan sayılır). Can kaybı iyileşmeyle silinmez.
 

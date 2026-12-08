@@ -109,12 +109,13 @@ public class SettingsScreen : MonoBehaviour
 
         UiDraw.Fill(new Rect(0, 0, width, height), config.collectionBackdropColor);
 
-        const int rowCount = 13;
+        const int rowCount = 15;
         float p = config.collectionPadding;
         float gap = config.collectionCardSpacing;
-        float row = config.settingsRowHeight;
+        float fixedHeight = 2 * p + config.collectionHeaderHeight * 0.6f + gap + config.collectionFooterHeight * 1.6f;
+        float row = Mathf.Min(config.settingsRowHeight, (height - 2 * config.collectionMargin - fixedHeight) / rowCount); // Ekrana sığsın
         float panelWidth = Mathf.Min(config.settingsPanelWidth, width - 2 * config.collectionMargin);
-        float panelHeight = 2 * p + config.collectionHeaderHeight * 0.6f + rowCount * row + gap + config.collectionFooterHeight * 1.6f;
+        float panelHeight = fixedHeight + rowCount * row;
         Rect panel = new Rect((width - panelWidth) * 0.5f, Mathf.Max(config.collectionMargin, (height - panelHeight) * 0.5f), panelWidth, panelHeight);
         UiDraw.Frame(panel, pageStyle, config.collectionPageColor, config.collectionFramePixelScale);
 
@@ -135,6 +136,8 @@ public class SettingsScreen : MonoBehaviour
         settings.mouseAim = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.MouseAim, settings.mouseAim); y += row;
         settings.emoteSounds = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.EmoteSounds, settings.emoteSounds); y += row;
         EmoteKeyRow(new Rect(inner.x, y, inner.width, row)); y += row;
+        settings.deathReplay = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.DeathReplay, settings.deathReplay); y += row;
+        settings.killFeed = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.KillFeed, settings.killFeed); y += row;
         LanguageRow(new Rect(inner.x, y, inner.width, row)); y += row;
 
         y += gap;

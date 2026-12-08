@@ -110,7 +110,7 @@ public static class VehicleRules
             if (!driver.Status.MarkVehicleHit(other.Id)) continue;
 
             int before = other.Health.Current;
-            other.TakeDamage(damage);
+            other.TakeDamage(damage, new DamageCause(DamageKind.Vehicle, vehicle?.id, driver.Id));
             victims?.Add(other);
             count++;
 
@@ -138,7 +138,8 @@ public static class VehicleRules
         driver.Status.Dismount();
         if (!Explodes(vehicle)) return false;
 
-        driver.Eliminate(); // Kalkan da kurtarmaz
+        var blast = new DamageCause(DamageKind.Explosion, vehicle?.id, driver.Id);
+        driver.Eliminate(blast); // Kalkan da kurtarmaz (kendi aracıyla ölür)
 
         float radius = config.vehicleCrashRadius;
         if (world != null)
@@ -152,7 +153,8 @@ public static class VehicleRules
                 float distance = delta.magnitude;
                 if (distance > radius + config.playerRadius) continue;
 
-                other.TakeFireDamage(config.vehicleCrashDamage, config); // Patlama: yanar ve kömürleşir
+                other.TakeFireDamage(config.vehicleCrashDamage, config, blast); // Patlama: yanar ve kömürleşir
+                other.Status.MarkPushed(blast, config.pushCreditSeconds); // Savrulup lava düşen: ölüm sürücüye
                 Vector2 away = distance > 0.0001f ? delta / distance : Vector2.up;
                 knockback?.Invoke(other.Id, away * config.shoveDistance);
             }

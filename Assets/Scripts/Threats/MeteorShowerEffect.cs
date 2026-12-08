@@ -70,6 +70,7 @@ public class MeteorShowerEffect : IThreatEffect
 
         Vector2 position = PickPosition();
         CreatureModel meteor = CreatureFactory.CreateAttack(context.Word, nominal, position, context.Config, context.Arena);
+        meteor.SummonerId = context.Writer != null ? context.Writer.Id : DamageCause.NoSource; // Ölüm nedeni
         meteor.PlaceAt(position); // Etiketlerin yerleşim ayarı ne olursa olsun, meteor seçilen noktaya düşer
 
         // Kelimenin süresi tüm yağmurun süresidir; tek bir meteor uyarı + kısa bir iz kadar yaşar.

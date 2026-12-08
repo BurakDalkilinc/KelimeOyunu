@@ -19,6 +19,16 @@ public class CreatureModel
     /// <summary>Yaratığı doğuran kelime; bilinmeyen kelimenin "???" yaratığında null.</summary>
     public WordEntry Word { get; }
 
+    /// <summary>Yaratığı doğuran kelimeyi yazan oyuncu (ölüm nedeni için); bilinmiyorsa <see cref="DamageCause.NoSource"/>.</summary>
+    public int SummonerId { get; set; } = DamageCause.NoSource;
+
+    /// <summary>
+    /// Bu yaratığın verdiği hasarın nedeni: mermide atan oyuncu ve silah, yaratıkta yazan oyuncu ve kelime.
+    /// </summary>
+    public DamageCause Cause => IsProjectile
+        ? new DamageCause(DamageKind.Bullet, Word?.id, Owner != null ? Owner.Id : SummonerId)
+        : new DamageCause(DamageKind.Creature, Word?.id, SummonerId);
+
     /// <summary>Kovaladığı oyuncu; "???" yaratığında null.</summary>
     public PlayerState Target { get; private set; }
 
@@ -707,7 +717,7 @@ public class CreatureModel
         if (Damage > 0)
         {
             int healthBefore = Target.Health.Current;
-            Target.TakeDamage(Damage);
+            Target.TakeDamage(Damage, Cause);
             // Sendeleme: hasar gerçekten işlediyse (kalkan yoksa) kısa süre yavaşlar, ikinci vuruş mümkün olur.
             if (HitSlowSeconds > 0f && Target.Health.Current < healthBefore) Target.Status.ApplySlow(HitSlowMultiplier, HitSlowSeconds);
         }
@@ -915,7 +925,7 @@ public class CreatureModel
         if (Damage <= 0) return;
 
         int healthBefore = player.Health.Current;
-        player.TakeDamage(Damage);
+        player.TakeDamage(Damage, Cause);
         if (HitIgnites && player.Health.Current < healthBefore) player.Status.Ignite(BurnSecondsOnHit, CharPerHit);
     }
 
@@ -925,7 +935,7 @@ public class CreatureModel
         if (nextBurnAt.TryGetValue(player.Id, out float readyAt) && areaClock < readyAt) return;
 
         int before = player.Health.Current;
-        player.TakeDamage(Damage);
+        player.TakeDamage(Damage, Cause);
         if (player.Health.Current < before) player.Status.Ignite(BurnSecondsOnHit, CharPerHit); // Ateş alanı tutuşturur
         nextBurnAt[player.Id] = areaClock + Mathf.Max(0.05f, AreaDamageIntervalSeconds);
     }

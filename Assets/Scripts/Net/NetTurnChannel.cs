@@ -188,6 +188,15 @@ public class NetTurnChannel : NetworkBehaviour, INetAvatars
         host.Turns.WordPlayed += Sim.OnWordPlayed;
         Sim.TargetingStarted += (writerId, seconds) => TargetingStartRpc(writerId, seconds);
         Sim.TargetingEnded += () => TargetingEndRpc();
+        foreach (PlayerState state in host.Match.Players)
+        {
+            PlayerState each = state;
+            each.Health.Died += () => // Eleme bildirimi nedeniyle gider (tür 1 bayt, kelime, kaynak); istemci yalnızca gösterir
+            {
+                DamageCause cause = each.LastDeathCause;
+                DeathRpc(each.Id, cause.PackKind(), cause.WordId ?? "", cause.SourceId);
+            };
+        }
 
         SpawnBotAvatars(roster);
 
@@ -608,6 +617,14 @@ public class NetTurnChannel : NetworkBehaviour, INetAvatars
         ThreatVersion++;
         TargetingWriterId = -1;
         TargetingTimeLeft = 0f;
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    void DeathRpc(int victimId, byte packedKind, string wordId, int sourceId)
+    {
+        DamageCause cause = DamageCause.Unpack(packedKind, wordId, sourceId);
+        if (Client.Players.TryGetValue(victimId, out PlayerState victim)) victim.SetDeathCause(cause);
+        DeathEvents.Raise(victimId, cause);
     }
 
     [Rpc(SendTo.ClientsAndHost)]

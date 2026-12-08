@@ -40,6 +40,10 @@ public class ThreatContext
     /// <summary>Ödül olarak verilebilecek menzilli silahlar (silah kutusu havuzu). Yoksa null.</summary>
     public System.Collections.Generic.IReadOnlyList<WordEntry> WeaponPool { get; set; }
 
+    /// <summary>Bu tehdidin verdiği hasarın nedeni (kelime ve yazan). Tür verilmezse <see cref="DamageKind.Threat"/>.</summary>
+    public DamageCause Cause(DamageKind kind = DamageKind.Threat) =>
+        new DamageCause(kind, Word?.id, Writer != null ? Writer.Id : DamageCause.NoSource);
+
     public ThreatContext(WordEntry word, PlayerState writer, GameConfig config, ArenaBounds arena,
                          IPlayerLocator world, System.Random random, SafeZoneField zones, ICreatureSink creatures = null,
                          System.Func<string, WordEntry> findWord = null)

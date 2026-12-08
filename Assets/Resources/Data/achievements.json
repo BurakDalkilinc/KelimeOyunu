@@ -27,6 +27,9 @@
     {"id": "kalabalik", "name": "Kalabalık", "nameEn": "Packed House", "description": "20 kişilik bir maçı bitir.", "descriptionEn": "Finish a 20-player match.", "icon": "karinca", "kind": "matches_played", "minPlayers": 20, "target": 1},
     {"id": "dans_pisti", "name": "Dans Pisti", "nameEn": "Dance Floor", "description": "Yakındakilerle aynı anda dans et (ortak dans).", "descriptionEn": "Dance together with someone nearby (group dance).", "icon": "emote_icon_dance", "kind": "group_dance", "target": 1},
     {"id": "olu_taklidi", "name": "Ölü Taklidi", "nameEn": "Playing Possum", "description": "Ölü taklidi yaparken bir yaratık yanından geçip vurmadan gitsin.", "descriptionEn": "Play dead while a creature passes right by without hitting you.", "icon": "emote_icon_play_dead", "kind": "play_dead_fooled", "target": 1},
-    {"id": "kibar", "name": "Kibar", "nameEn": "Polite", "description": "Bir maçta 10 kez el salla.", "descriptionEn": "Wave 10 times in one match.", "icon": "emote_icon_wave", "kind": "emotes_used", "tags": ["wave"], "perMatch": true, "target": 10}
+    {"id": "kibar", "name": "Kibar", "nameEn": "Polite", "description": "Bir maçta 10 kez el salla.", "descriptionEn": "Wave 10 times in one match.", "icon": "emote_icon_wave", "kind": "emotes_used", "tags": ["wave"], "perMatch": true, "target": 10},
+    {"id": "kendi_kuyunu_kazdin", "name": "Kendi Kuyunu Kazdın", "nameEn": "Dug Your Own Grave", "description": "Kendi yazdığın kelimeyle elen.", "descriptionEn": "Get eliminated by your own word.", "icon": "bomba", "kind": "self_elimination", "target": 1, "hidden": true},
+    {"id": "nezaket", "name": "Nezaket", "nameEn": "Courtesy", "description": "Birini lava it.", "descriptionEn": "Push someone into the lava.", "icon": "t_lava", "kind": "pushed_into_lava", "target": 1},
+    {"id": "cok_ani", "name": "Çok Ani", "nameEn": "Too Soon", "description": "Maçın ilk turunda elen.", "descriptionEn": "Get eliminated in the first turn of a match.", "icon": "ui_die_1", "kind": "first_turn_elimination", "target": 1, "hidden": true}
   ]
 }

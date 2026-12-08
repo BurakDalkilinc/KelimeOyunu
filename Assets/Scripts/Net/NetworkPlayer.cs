@@ -686,6 +686,7 @@ public class NetworkPlayer : NetworkBehaviour
         foreach (ShoveHit hit in shoveHits)
         {
             shoveAvatars[hit.Index].ApplyKnockback(hit.Push);
+            shoveStates[hit.Index]?.Status.MarkPushed(new DamageCause(DamageKind.Shove, null, me.Id), config.pushCreditSeconds);
             shoveStates[hit.Index]?.Emote.OnHit(); // Yumruk yiyen emote'u bırakır (dans eden: plak cızırtısı)
         }
         me.Emote.OnAction(); // Yumruk atan emote'u bırakır

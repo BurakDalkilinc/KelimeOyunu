@@ -218,6 +218,7 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
         foreach (ShoveHit hit in shoveHits)
         {
             TryApplyKnockback(shoveStates[hit.Index].Id, hit.Push);
+            shoveStates[hit.Index].Status.MarkPushed(new DamageCause(DamageKind.Shove, null, shover.Id), config.pushCreditSeconds);
             shoveStates[hit.Index].Emote.OnHit(); // Yumruk yiyen emote'u bırakır (dans eden: plak cızırtısı)
         }
         shover.Emote.OnAction(); // Yumruk atan emote'u bırakır
@@ -396,6 +397,11 @@ public class MatchBootstrap : MonoBehaviour, ICreatureWorld
             states.Add(new PlayerState(i, botNames[i - 1], config.startingHealth, isBot: true));
 
         Match = new MatchState(states);
+        foreach (PlayerState state in states)
+        {
+            PlayerState each = state;
+            each.Health.Died += () => DeathEvents.Raise(each.Id, each.LastDeathCause); // Ölüm tekrarı ve ölüm bildirimi dinler
+        }
         player.Bind(humanState);
         player.Bootstrap = this;
         player.Obstacles = Obstacles;

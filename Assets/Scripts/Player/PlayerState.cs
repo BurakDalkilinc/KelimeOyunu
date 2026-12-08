@@ -36,12 +36,34 @@ public class PlayerState
         Falling = FallKind.None;
     }
 
-    public int TakeDamage(int amount)
+    /// <summary>Nedeni bilinmeyen hasar (eski yol; yenileri <see cref="TakeDamage(int, DamageCause)"/> kullanır).</summary>
+    public int TakeDamage(int amount) => TakeDamage(amount, DamageCause.Unknown);
+
+    /// <summary>
+    /// Hasar alır; bu hasar öldürürse nedeni <see cref="LastDeathCause"/>'a yazılır (itilerek ölüm iten oyuncuya, bkz.
+    /// <see cref="DeathCauseRules.Resolve"/>). Kalkan, sığınak ve dokunulmazlık burada işler. Gerçekten düşen canı döndürür.
+    /// </summary>
+    public int TakeDamage(int amount, DamageCause cause)
     {
         if (amount <= 0 || !IsAlive || IsInvulnerable) return 0;
         if (Status.IsSanctuaried) return 0; // Sığınak yaratığının (kapibara) yanında hasar işlemez; kalkan da harcanmaz
         if (Status.TryAbsorbHit()) return 0;
+        if (amount >= Health.Current) RecordDeath(cause); // Ölüm olayı (Health.Died) tetiklenmeden önce yazılsın
         return Health.TakeDamage(amount);
+    }
+
+    /// <summary>
+    /// Son ölümün nedeni (kim, ne ile). Elenmediyse <see cref="DamageCause.Unknown"/>. Ağda istemci host'un bildirdiğini
+    /// <see cref="SetDeathCause"/> ile yazar. Maç sonu özeti ve başarımlar da okuyabilir.
+    /// </summary>
+    public DamageCause LastDeathCause { get; private set; } = DamageCause.Unknown;
+
+    /// <summary>Ölüm nedenini doğrudan yazar (istemci, host'tan gelen bilgiyle). Oyun mantığını değiştirmez.</summary>
+    public void SetDeathCause(DamageCause cause) => LastDeathCause = cause;
+
+    void RecordDeath(DamageCause cause)
+    {
+        LastDeathCause = DeathCauseRules.Resolve(cause, Status.PushCredit.Current, Id);
     }
 
     /// <summary>Lava ya da uçuruma düşüyor mu? Düşerken hareket edemez; animasyon bitince <see cref="Eliminate"/> çağrılır.</summary>
@@ -49,18 +71,26 @@ public class PlayerState
 
     /// <summary>Bütün canı anında alır (lava/uçuruma düşme). Kalkan da engelleyemez.</summary>
     /// <summary>Ateşten hasar: can gider (kalkan korur) ve hasar işlediyse karakter tutuşur, biraz kömürleşir.</summary>
-    public void TakeFireDamage(int amount, GameConfig config)
+    public void TakeFireDamage(int amount, GameConfig config) => TakeFireDamage(amount, config, new DamageCause(DamageKind.Fire));
+
+    /// <summary>Ateşten hasar, nedeniyle (yanan zemin, araç patlaması, yer lav tehdidi...).</summary>
+    public void TakeFireDamage(int amount, GameConfig config, DamageCause cause)
     {
         int before = Health.Current;
-        TakeDamage(amount);
+        TakeDamage(amount, cause);
         if (Health.Current < before && config != null) Status.Ignite(config.burnSeconds, config.charPerFireHit);
     }
 
-    public void Eliminate()
+    public void Eliminate() => Eliminate(DamageCause.Unknown);
+
+    /// <summary>Bütün canı anında alır, nedeniyle (lava/uçuruma düşme, kırmızı ışık sonuncusu, araç patlaması). Kalkan engelleyemez.</summary>
+    public void Eliminate(DamageCause cause)
     {
         Falling = FallKind.None;
         if (IsInvulnerable) return;
-        if (IsAlive) Health.TakeDamage(Health.Current);
+        if (!IsAlive) return;
+        RecordDeath(cause);
+        Health.TakeDamage(Health.Current);
     }
 
     /// <summary>Elendi mi? Elenenler hayalet olur: izlemeye devam eder, hiçbir şeyi etkilemez, hiçbir şey ona işlemez.</summary>
