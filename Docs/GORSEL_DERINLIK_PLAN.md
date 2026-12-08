@@ -3,6 +3,9 @@
 Kullanıcı ONAYLADI ("githuba salla"); doğrudan uygula, tekrar sorma. Açık soruların hepsinde parantez içindeki varsayılanlar geçerli:
 önce yalnızca **Aşama 1**; Aşama 2 için kullanıcıdan ayrıca onay al. Commit mesajına Claude imzası EKLEME.
 
+> **Durum (2026-12-08):** Aşama 1 uygulandı, kullanıcı Unity'de denedi ("hepsi oluyor"). Kullanıcı **Aşama 2a'yı (normal map) ONAYLADI** ("evet");
+> doğrudan uygula, tekrar sorma. **2b (kamera eğimi) ve 2c (ek animasyon kareleri) yapılmaz**, ayrı onay ister.
+
 Karar: oyun **3D'ye geçmez**. Oyun mantığı, ağ ve kurallar değişmez; yalnızca görüntü güzelleşir. Dead Cells da aslında 2D'dir
 (3D modelden piksel sprite + normal map ışığı + atmosfer); aynı teknikleri kendi stilimizle uyguluyoruz.
 
@@ -37,13 +40,18 @@ hiçbir efektin altında kalmaz. Her efekt Ayarlar'daki **Grafik kalitesi** (Dü
 - Ortam parçacıkları: havada toz zerreleri, lav üstünde kıvılcım ve ısı titremesi, yağmurda damlalar, gece ateş böcekleri.
 - Yerde **yumuşak gölge**: her karakter/yaratığın altında, ışık yönüne göre hafif uzayan gölge (şu anki düz gölgeyi değiştirir).
 
-## Aşama 2 — Hacim (Aşama 1 beğenilirse)
+## Aşama 2 — Hacim (2a onaylı; 2b ve 2c ayrı onay)
 
-### 2a. Normal map (ışığa göre gölgelenme)
+### 2a. Normal map (ışığa göre gölgelenme) — ONAYLI, sıradaki iş
 - Voxel modellerinden **normal map otomatik üretilir** (`GeneratePixelArt.py`'ye ekleme): her sprite ve katmanın `_n.png` eşi.
   Böylece karakterler/yaratıklar ışık kaynağına bakan tarafta aydınlanır, arka tarafta gölgelenir (Dead Cells'in "hacim" hissi).
 - Zemin karolarına da basit normal map (tahta oyukları, taş çatlakları).
 - Üretim tek komutla; 300 kelime için elle çizim yok.
+- Unity tarafı: `_n.png` dosyaları sprite'ların **Secondary Texture**'ı (`_NormalMap`) olarak otomatik bağlanır (import ayarı/editör betiği);
+  `Light2D` ışıklarında "Use Normal Map" açılır. Mevcut `Fx/Light2DNormals.cs` varsa ona bağlan, yeniden yazma.
+- Grafik kalitesi: Düşük'te normal map etkisiz (bugünkü görünüm), Orta/Yüksek'te açık.
+- Okunabilirlik: karanlık tarafta karakter rengi ve adı seçilmez hale gelmesin (en düşük aydınlık sınırı `GameConfig`'te).
+- Testler: üretilen normal map boyutu sprite ile aynı, düz alan (0.5, 0.5, 1) rengi, kenarlarda doğru yön; kalite → normal map açık/kapalı.
 
 ### 2b. Hafif kamera eğimi (3/4 görünüm)
 - Kamera yukarıdan bakmaya devam eder ama görüntü hafif eğik çizilir: katmanlı karakterler bu açıda daha "3D" görünür,
