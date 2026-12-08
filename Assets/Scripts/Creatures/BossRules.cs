@@ -3,8 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// Boss'a vurma kuralı: Boşluk'a basan oyuncunun önünde (itiş menzili + boss'un yarıçapı, itiş açısı içinde) duran
-/// bosslar 1 hasar alır; öldürülebilir sürü üyeleri ("killable": anahtar) tek vuruşta ölür. Boss'un içine girmiş oyuncu hangi yöne bakarsa baksın vurur. Boss'u bitiren ödül alır:
-/// canı eksikse +1 can, canı tamsa bir vuruşluk kalkan. Tek kişilik sahne ve ağ maçı aynı kuralı kullanır.
+/// bosslar <see cref="GameConfig.bossHitDamage"/> hasar alır (mermi de yarım hasarla işler); öldürülebilir sürü üyeleri ("killable": anahtar) tek vuruşta ölür. Boss'un içine girmiş oyuncu hangi yöne bakarsa baksın vurur. Boss'u bitiren ödül alır:
+/// canı eksikse <see cref="GameConfig.bossKillReward"/> can, canı tamsa bir vuruşluk kalkan. Boss zamanla da erir (ödülsüz). Tek kişilik sahne ve ağ maçı aynı kuralı kullanır.
 /// Düz C# sınıfı, test edilebilir.
 /// </summary>
 public static class BossRules
@@ -42,14 +42,16 @@ public static class BossRules
     }
 
     /// <summary>
-    /// Botun saldıracağı boss: menzildeki en yakın canlı boss. Botun canı azsa, uçuyorsa, düşüyorsa ya da silahı varsa
-    /// (silah boss'a işlemez, Boşluk ateş eder) null döner ve bot her zamanki gibi kaçar.
+    /// Botun saldıracağı boss: menzildeki en yakın canlı boss. Botun canı azsa, uçuyorsa, düşüyorsa ya da elinde yakın dövüş
+    /// silahı varsa null döner ve bot her zamanki gibi kaçar. Ateşli silahı olan bot da saldırır: uzakta durup ateş eder
+    /// (mermi boss'a yarım hasar verir, bkz. <see cref="ShootStandoff"/>).
     /// </summary>
     public static CreatureModel PickBossToAttack(IEnumerable<CreatureModel> creatures, PlayerState bot, Vector2 position, GameConfig config)
     {
         if (creatures == null || bot == null || config == null || !bot.IsAlive) return null;
         if (bot.Health.Current < config.botBossAttackMinHealth) return null;
-        if (bot.Status.IsFlying || bot.Status.HasWeapon || bot.Falling != FallKind.None) return null;
+        if (bot.Status.IsFlying || bot.Falling != FallKind.None) return null;
+        if (bot.Status.HasWeapon && MeleeRules.IsMelee(bot.Status.Weapon)) return null;
 
         CreatureModel best = null;
         float bestDistance = config.botBossAggroRange;
@@ -66,14 +68,29 @@ public static class BossRules
 
     /// <summary>
     /// Boss doğarken canını kalabalığa göre ayarlar: kelimenin canı + her ek canlı oyuncu için
-    /// <see cref="GameConfig.bossHealthPerExtraPlayer"/>. Boss değilse bir şey yapmaz.
+    /// <see cref="GameConfig.bossHealthPerExtraPlayer"/>, en çok kelimenin canının <see cref="GameConfig.bossHealthMaxMultiplier"/>
+    /// katı. Boss değilse bir şey yapmaz.
     /// </summary>
     public static void ScaleForPlayers(CreatureModel boss, int alivePlayers, GameConfig config)
     {
         if (boss == null || !boss.IsBoss || config == null) return;
-        int extra = Mathf.Max(0, alivePlayers - 1) * config.bossHealthPerExtraPlayer;
-        boss.MakeBoss(boss.BossMaxHealth + extra);
+        boss.MakeBoss(ScaledHealth(boss.BossMaxHealth, alivePlayers, config));
     }
+
+    /// <summary>Kalabalığa göre boss canı: taban + ek oyuncu başına ek, tabanın en çok <see cref="GameConfig.bossHealthMaxMultiplier"/> katı.</summary>
+    public static int ScaledHealth(int baseHealth, int alivePlayers, GameConfig config)
+    {
+        int extra = Mathf.Max(0, alivePlayers - 1) * config.bossHealthPerExtraPlayer;
+        int cap = Mathf.Max(baseHealth, Mathf.RoundToInt(baseHealth * config.bossHealthMaxMultiplier));
+        return Mathf.Min(baseHealth + extra, cap);
+    }
+
+    /// <summary>
+    /// Saldıran botun boss'un gövdesinden durduğu ek mesafe: ateşli silahı varsa <see cref="GameConfig.botBossShootStandoff"/>
+    /// (uzaktan ateş eder), yoksa 0 (yanına gidip yumruklar).
+    /// </summary>
+    public static float ShootStandoff(PlayerState bot, GameConfig config)
+        => bot != null && config != null && bot.Status.HasWeapon && !MeleeRules.IsMelee(bot.Status.Weapon) ? config.botBossShootStandoff : 0f;
 
     /// <summary>Boss'a vuruş sonrası bekleme: botlar daha seyrek vurur.</summary>
     public static float HitCooldown(PlayerState hitter, GameConfig config)

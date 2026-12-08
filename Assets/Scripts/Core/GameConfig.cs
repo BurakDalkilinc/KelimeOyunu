@@ -20,7 +20,7 @@ public class GameConfig : ScriptableObject
     [Tooltip("Can bu kadara (ya da altına) inince parçalanmış görünür: açık yara, kaburga, sarkan kol, kan izi, sinekler, ağır topallama.")]
     [Range(1, 100)] public int woundBrutalHealth = 25;
     [Tooltip("\"heal\" kelimesi kendi değerini yazmıyorsa verdiği can.")]
-    [Min(1)] public int defaultHealAmount = 34;
+    [Min(1)] public int defaultHealAmount = 30;
     [Tooltip("Yara eşiği geçilince yırtılma efektinde saçılan damla/yıldız sayısı (seviye başına).")]
     [Min(0)] public int woundTearDrops = 10;
     [Tooltip("Yırtılma sesi (yoksa sessiz).")]
@@ -65,7 +65,7 @@ public class GameConfig : ScriptableObject
     [Min(0.05f)] public float woundSpurtSeconds = 0.45f;
     [Min(0)] public int woundSpurtDrops = 3;
     [Tooltip("Can bu değere (ve altına) inince oyuncu kan kaybediyor: her aralıkta can azalır, iyileşmezse ölür (sunucuda; kalkan durdurmaz). 0 = kan kaybı yok.")]
-    [Range(0, 100)] public int woundBleedOutHealth = 9;
+    [Range(0, 100)] public int woundBleedOutHealth = 10;
     [Tooltip("Kan kaybında iki can düşüşü arası (sn).")]
     [Min(0.05f)] public float woundBleedOutSeconds = 1f;
     [Tooltip("Kan kaybında her seferinde düşen can.")]
@@ -119,7 +119,7 @@ public class GameConfig : ScriptableObject
     [Min(0.1f)] public float lavaDamageIntervalSeconds = 1f;
 
     [Tooltip("Uçuruma düşenin kaybettiği can (sonra en yakın güvenli kareye döner).")]
-    [Min(0)] public int chasmFallDamage = 10;
+    [Min(0)] public int chasmFallDamage = 25;
     [Min(0.1f)] public float chasmFallCooldownSeconds = 1.5f;
 
     [Header("Harita temaları (köy, karlı dağ, çöl)")]
@@ -221,8 +221,8 @@ public class GameConfig : ScriptableObject
     [Tooltip("Fırlatmanın kaç saniyeye yayılacağı. Ani ışınlanma olmasın diye kısa bir kayma süresi.")]
     [Min(0.05f)] public float knockbackSeconds = 0.25f;
 
-    [Tooltip("Boss kelimesi can yazmıyorsa boss'un canı (vuruş hasarı 10 iken 15 vuruşta ölür).")]
-    [Min(1)] public int bossDefaultHealth = 149;
+    [Tooltip("Boss kelimesi can yazmıyorsa boss'un canı (vuruş hasarı 10 iken 10 vuruşta ölür).")]
+    [Min(1)] public int bossDefaultHealth = 100;
 
     [Tooltip("Boşluk'la boss'a bir vuruşun verdiği hasar.")]
     [Min(1)] public int bossHitDamage = 10;
@@ -231,7 +231,7 @@ public class GameConfig : ScriptableObject
     [Min(0.1f)] public float bossHitCooldownSeconds = 0.5f;
 
     [Tooltip("Boss'u bitirenin kazandığı can (canı tamsa onun yerine bir vuruşluk kalkan alır).")]
-    [Min(0)] public int bossKillReward = 34;
+    [Min(0)] public int bossKillReward = 30;
 
     [Tooltip("Açıksa kovalayan yaratıklar tek kişiyi vurup kaybolmaz: hep en yakındakine geçer, süresi bitene kadar herkesi avlar.")]
     public bool creaturesHuntEveryone = true;
@@ -558,16 +558,28 @@ public class GameConfig : ScriptableObject
     [Min(0.1f)] public float vehicleCrashRadius = 2f;
 
     [Tooltip("Patlamanın çevredekilere verdiği hasar (sürücü her durumda ölür).")]
-    [Min(0)] public int vehicleCrashDamage = 15;
+    [Min(0)] public int vehicleCrashDamage = 40;
 
     [Tooltip("Boss'un canına, sahadaki her ek canlı oyuncu için eklenen can (kalabalık maçta boss hemen ölmesin).")]
-    [Min(0)] public int bossHealthPerExtraPlayer = 45;
+    [Min(0)] public int bossHealthPerExtraPlayer = 10;
+
+    [Tooltip("Kalabalık eki en çok buraya kadar büyütür: boss'un canı kelimenin canının bu katını geçmez (2 = en çok iki katı).")]
+    [Min(1f)] public float bossHealthMaxMultiplier = 2f;
+
+    [Tooltip("Mermi boss'a merminin hasarının bu katı kadar işler (0,5 = yarım hasar; yumruk hâlâ en etkili yol). Vurulabilir tehditlere (ejderha) tam işler.")]
+    [Range(0f, 1f)] public float bossBulletDamageFactor = 0.5f;
+
+    [Tooltip("Boss zamanla erir: kimse vurmasa da canı saniyede en çok canının bu yüzdesi kadar düşer (2 = ~50 sn'de biter). 0 = erimez. Eriyerek ölen boss ödül vermez.")]
+    [Range(0f, 100f)] public float bossDecayPercentPerSecond = 2f;
+
+    [Tooltip("Silahlı (yakın dövüş olmayan) bot boss'a saldırırken gövdesinden bu kadar uzakta durup ateş eder (birim). Silah menzilinden kısa olmalı.")]
+    [Min(0f)] public float botBossShootStandoff = 4f;
 
     [Tooltip("Botların boss'a iki vuruşu arasındaki bekleme (sn). Oyuncununkinden uzun: son vuruşu oyuncu da yapabilsin.")]
     [Min(0.1f)] public float botBossHitCooldownSeconds = 1.5f;
 
     [Tooltip("Bot en az bu kadar canı varsa boss'a saldırır; daha azsa ondan kaçar.")]
-    [Min(1)] public int botBossAttackMinHealth = 67;
+    [Min(1)] public int botBossAttackMinHealth = 50;
 
     [Tooltip("Bot bu mesafedeki (birim) boss'u fark edip saldırmaya gider.")]
     [Min(0f)] public float botBossAggroRange = 14f;

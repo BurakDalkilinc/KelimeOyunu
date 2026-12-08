@@ -55,7 +55,7 @@ public class MeleeWindupTests
     public void Sword_FromRealWords_Has2Damage_ShortReach_TwoSwings_10Seconds()
     {
         Assert.IsTrue(MeleeRules.IsMelee(sword));
-        Assert.AreEqual(15, MeleeRules.Damage(sword));
+        Assert.AreEqual(34, MeleeRules.Damage(sword));
         Assert.AreEqual(1.3f, MeleeRules.Reach(sword, config), 0.001f);
         Assert.AreEqual(2, sword.stats.count);
         Assert.AreEqual(10f, sword.stats.duration, 0.001f);
@@ -75,7 +75,7 @@ public class MeleeWindupTests
         Assert.AreEqual(100, front.Health.Current, "Hazırlıkta vurmaz");
 
         Assert.IsTrue(MeleeRules.TickSwing(me, config.swordWindupSeconds, world, config, victims));
-        Assert.AreEqual(85, front.Health.Current, "Hazırlık bitince 15 hasar");
+        Assert.AreEqual(66, front.Health.Current, "Hazırlık bitince 34 hasar");
         CollectionAssert.Contains(victims, front);
     }
 
@@ -111,7 +111,7 @@ public class MeleeWindupTests
         Assert.IsTrue(MeleeRules.TryBeginSwing(me, Vector2.right, config));
         MeleeRules.TickSwing(me, config.swordWindupSeconds + 0.01f, world, config, victims);
 
-        Assert.AreEqual(70, front.Health.Current, "İki vuruş da işler (2 × 15)");
+        Assert.AreEqual(32, front.Health.Current, "İki vuruş da işler (2 × 34)");
         Assert.IsTrue(me.Status.HasWeapon, "Kılıç vurdukça bitmez");
     }
 
@@ -125,7 +125,7 @@ public class MeleeWindupTests
         Assert.IsTrue(MeleeRules.TryBeginSwing(me, Vector2.right, config));
         Assert.IsTrue(me.Status.HasWeapon, "Yakın dövüş silahının mermisi yok, bitmez");
         Assert.IsTrue(MeleeRules.TickSwing(me, config.swordWindupSeconds + 0.01f, world, config, victims));
-        Assert.AreEqual(85, front.Health.Current);
+        Assert.AreEqual(66, front.Health.Current);
     }
 
     [Test]
@@ -138,14 +138,14 @@ public class MeleeWindupTests
         config.swordWindupSeconds = 0f;
         MeleeRules.TryBeginSwing(me, Vector2.right, config);
         Assert.IsTrue(MeleeRules.TickSwing(me, 0f, world, config, victims), "Hazırlık 0: hemen vurur");
-        Assert.AreEqual(85, front.Health.Current);
+        Assert.AreEqual(66, front.Health.Current);
 
         config.swordWindupSeconds = 0.2f;
         me.Status.Tick(5f);
         Assert.IsTrue(MeleeRules.TryBeginSwing(me, Vector2.right, config));
         me.Status.Clear(); // Elendi / etkiler silindi
         Assert.IsFalse(MeleeRules.TickSwing(me, 1f, world, config, victims));
-        Assert.AreEqual(85, front.Health.Current);
+        Assert.AreEqual(66, front.Health.Current);
     }
 
     [Test]

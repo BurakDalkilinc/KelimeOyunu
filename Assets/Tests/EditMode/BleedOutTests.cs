@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-/// <summary>Kan kaybı: can 9 ve altında her saniye 1 azalır, iyileşmezse ölür; kalkan durdurmaz, iyileşince durur.</summary>
+/// <summary>Kan kaybı: can 10 ve altında her saniye 1 azalır, iyileşmezse ölür; kalkan durdurmaz, iyileşince durur.</summary>
 public class BleedOutTests
 {
     GameConfig config;
@@ -40,11 +40,11 @@ public class BleedOutTests
     [Test]
     public void AboveThreshold_DoesNotBleed()
     {
-        PlayerState player = At(1, 10);
+        PlayerState player = At(1, 11);
         new BleedOut(config).Tick(30f, new List<PlayerState> { player });
-        Assert.AreEqual(10, player.Health.Current);
-        Assert.IsFalse(BleedOut.IsBleeding(10, config));
-        Assert.IsTrue(BleedOut.IsBleeding(9, config));
+        Assert.AreEqual(11, player.Health.Current);
+        Assert.IsFalse(BleedOut.IsBleeding(11, config));
+        Assert.IsTrue(BleedOut.IsBleeding(10, config));
         Assert.IsFalse(BleedOut.IsBleeding(0, config), "Hayalet kanamaz");
     }
 
@@ -92,11 +92,12 @@ public class BleedOutTests
         {
             if (word.tags == null || System.Array.IndexOf(word.tags, "boss") < 0) continue;
             bosses++;
-            Assert.AreEqual(15, Mathf.RoundToInt(word.stats.damage), word.id + ": boss ağır vurur");
-            Assert.GreaterOrEqual(word.stats.hp, 119, word.id);
+            Assert.AreEqual(40, Mathf.RoundToInt(word.stats.damage), word.id + ": boss ağır vurur");
+            Assert.GreaterOrEqual(word.stats.hp, 80, word.id);
+            Assert.AreEqual(0, word.stats.hp % config.bossHitDamage, word.id + ": boss canı vuruş sayısıyla yazılır");
         }
         Assert.Greater(bosses, 10);
-        Assert.AreEqual(149, config.bossDefaultHealth);
-        Assert.AreEqual(45, config.bossHealthPerExtraPlayer);
+        Assert.AreEqual(100, config.bossDefaultHealth);
+        Assert.AreEqual(10, config.bossHealthPerExtraPlayer);
     }
 }

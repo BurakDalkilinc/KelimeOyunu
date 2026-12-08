@@ -257,7 +257,7 @@ public class AreaTagTests
         Assert.IsTrue(bomba.IsStrike);
         Assert.IsFalse(bomba.IsArea);
         Assert.AreEqual(2.5f, bomba.Radius, 0.001f);
-        Assert.AreEqual(10, bomba.Damage);
+        Assert.AreEqual(50, bomba.Damage);
     }
 
     [Test]

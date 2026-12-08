@@ -774,7 +774,8 @@ public class NetworkPlayer : NetworkBehaviour
         CreatureModel boss = refuge.HasValue || sheltered ? null : BossRules.PickBossToAttack(sim.CreatureModels, state, at, config);
         if (boss != null)
         {
-            Vector2 move = botBrain.ThinkBossAttack(at, sim.Dangers, boss.Position, boss.Radius, out Vector2 face);
+            Vector2 move = botBrain.ThinkBossAttack(at, sim.Dangers, boss.Position, boss.Radius, out Vector2 face,
+                                                    BossRules.ShootStandoff(state, config));
             botBossFacing = face;
             return move;
         }

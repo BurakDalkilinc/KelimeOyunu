@@ -211,7 +211,7 @@ public class MemePackThreeTests
         Assert.AreEqual(100, lost.Health.Current, "Süre bitmeden hasar yok");
 
         threat.Tick(5.5f);
-        Assert.AreEqual(90, lost.Health.Current, "Kapıda olmayan 10 can kaybeder");
+        Assert.AreEqual(75, lost.Health.Current, "Kapıda olmayan 25 can kaybeder");
         Assert.AreEqual(100, saved.Health.Current, "Kapıdaki kurtulur");
         Assert.AreEqual(1, ((MazeEffect)threat.Effects[0]).Affected);
         Assert.IsTrue(threat.EffectsFinished);

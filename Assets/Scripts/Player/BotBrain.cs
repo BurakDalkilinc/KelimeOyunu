@@ -97,7 +97,7 @@ public class BotBrain
     /// yüzü hep boss'a döner (<paramref name="facing"/>). Saldırdığı boss'un tehlike alanından kaçmaz, başka tehlikelerden kaçar.
     /// </summary>
     public Vector2 ThinkBossAttack(Vector2 position, IReadOnlyList<DangerZone> dangers, Vector2 bossPosition, float bossRadius,
-                                   out Vector2 facing)
+                                   out Vector2 facing, float extraStandoff = 0f)
     {
         hasTarget = false;
         pauseLeft = 0f;
@@ -108,7 +108,7 @@ public class BotBrain
 
         if (TryFlee(position, dangers, out Vector2 flee, bossPosition, bossRadius)) return flee;
 
-        float stand = bossRadius + config.playerRadius + config.botBossStandoff;
+        float stand = bossRadius + config.playerRadius + config.botBossStandoff + Mathf.Max(0f, extraStandoff); // Silahlı bot uzakta durur
         if (distance > stand + 0.3f) return facing;                             // Yaklaş
         if (distance < stand - 0.4f) return SlideAlongWalls(position, -facing); // Çok yakın: geri çekil
         return Vector2.zero;                                                    // Menzilde: dur ve vur

@@ -87,7 +87,7 @@ public class BossTests
         BossRules.HitBosses(list, weak, Vector2.zero, Vector2.right, config, apply: true);
         Assert.IsTrue(boss.IsFinished, "can bitince ölür");
         Assert.AreEqual(weak, boss.LastBossHitter);
-        Assert.AreEqual(67, weak.Health.Current, "son vuran +34 can");
+        Assert.AreEqual(63, weak.Health.Current, "son vuran +30 can");
 
         CreatureModel second = Boss(10, new Vector2(1.5f, 0f), full);
         BossRules.HitBosses(new List<CreatureModel> { second }, full, Vector2.zero, Vector2.right, config, apply: true);
@@ -117,7 +117,7 @@ public class BossTests
     }
 
     [Test]
-    public void Bot_PicksNearestBoss_OnlyWhenHealthyUnarmedAndInRange()
+    public void Bot_PicksNearestBoss_OnlyWhenHealthyInRangeAndNotMelee()
     {
         var bot = new PlayerState(1, "bot", 100);
         CreatureModel far = Boss(5, new Vector2(10f, 0f), bot);
@@ -130,12 +130,72 @@ public class BossTests
         Assert.IsNull(BossRules.PickBossToAttack(list, bot, Vector2.zero, config), "menzil dışı");
         config.botBossAggroRange = 14f;
 
-        bot.TakeDamage(67);
+        bot.TakeDamage(100 - config.botBossAttackMinHealth + 1);
         Assert.IsNull(BossRules.PickBossToAttack(list, bot, Vector2.zero, config), "canı az: kaçar");
 
         var armed = new PlayerState(2, "b", 100);
         armed.Status.ArmWeapon(new WordEntry { id = "silah", display = "Silah", stats = new WordStats() }, 1, 10f);
-        Assert.IsNull(BossRules.PickBossToAttack(list, armed, Vector2.zero, config), "silahlı bot boss'a vurmaz");
+        Assert.AreSame(near, BossRules.PickBossToAttack(list, armed, Vector2.zero, config), "ateşli silahlı bot da saldırır");
+        Assert.AreEqual(config.botBossShootStandoff, BossRules.ShootStandoff(armed, config), "silahlı bot uzakta durup ateş eder");
+        Assert.AreEqual(0f, BossRules.ShootStandoff(bot, config), "silahsız yanına gider");
+
+        var melee = new PlayerState(3, "c", 100);
+        melee.Status.ArmWeapon(new WordEntry { id = "kilic", display = "Kılıç", tags = new[] { "weapon", "melee" }, stats = new WordStats() }, 1, 10f);
+        Assert.IsNull(BossRules.PickBossToAttack(list, melee, Vector2.zero, config), "yakın dövüş silahlı bot boss'a vurmaz");
+    }
+
+    [Test]
+    public void BossHealth_CapAt20Players_NeverAboveTwiceTheWord()
+    {
+        var target = new PlayerState(1, "a", 100);
+        foreach (int hp in new[] { 80, 100, 120, 220 })
+        {
+            CreatureModel boss = Boss(hp, Vector2.zero, target);
+            BossRules.ScaleForPlayers(boss, 20, config);
+            Assert.LessOrEqual(boss.BossMaxHealth, hp * 2, "20 kişide boss canı tavanı aşmaz");
+            Assert.Greater(boss.BossMaxHealth, hp, "kalabalıkta yine artar");
+        }
+        Assert.AreEqual(200, BossRules.ScaledHealth(100, 20, config), "Yeti 20 kişide 200 can = 20 vuruş");
+    }
+
+    [Test]
+    public void Bullet_HitsBoss_ForHalfDamage_AndStops()
+    {
+        var shooter = new PlayerState(1, "a", 100);
+        CreatureModel boss = Boss(100, new Vector2(3f, 0f), shooter);
+        var gun = new WordEntry { id = "tabanca", display = "Tabanca", tags = new[] { "weapon" }, stats = new WordStats { damage = 20, speed = 20f } };
+        CreatureModel bullet = WeaponFire.Build(shooter, gun, Vector2.zero, Vector2.right, config, arena);
+
+        for (int i = 0; i < 30 && !bullet.IsFinished; i++)
+            bullet.TickProjectile(0.02f, null, config.playerRadius, new List<CreatureModel> { boss });
+
+        Assert.IsTrue(bullet.IsFinished, "mermi boss'ta biter");
+        Assert.IsTrue(bullet.StruckCreature);
+        Assert.AreEqual(100 - Mathf.RoundToInt(20 * config.bossBulletDamageFactor), boss.BossHealth, "yarım hasar");
+        Assert.AreSame(shooter, boss.LastBossHitter);
+        Assert.IsTrue(WeaponFire.TryAimAtNearestKillable(new List<CreatureModel> { boss }, Vector2.zero, 10f, out _), "bot boss'a nişan alır");
+    }
+
+    [Test]
+    public void Boss_DecaysOverTime_WithoutReward()
+    {
+        var target = new PlayerState(1, "a", 100);
+        CreatureModel boss = Boss(100, Vector2.zero, target);
+        Assert.IsFalse(boss.DecayBoss(1f, config.bossDecayPercentPerSecond));
+        Assert.AreEqual(98, boss.BossHealth, "saniyede %2");
+
+        for (int i = 0; i < 4; i++) boss.DecayBoss(0.25f, config.bossDecayPercentPerSecond); // Kesirler birikir
+        Assert.AreEqual(96, boss.BossHealth);
+
+        bool died = false;
+        for (int i = 0; i < 60 && !died; i++) died = boss.DecayBoss(1f, config.bossDecayPercentPerSecond);
+        Assert.IsTrue(died, "kimse vurmasa da ~50 sn'de biter");
+        Assert.IsTrue(boss.IsFinished);
+        Assert.IsNull(boss.LastBossHitter, "eriyerek biten boss'un bitireni yok");
+
+        CreatureModel frozen = Boss(100, Vector2.zero, target);
+        Assert.IsFalse(frozen.DecayBoss(10f, 0f));
+        Assert.AreEqual(100, frozen.BossHealth, "0 = erimez");
     }
 
     [Test]
@@ -168,8 +228,12 @@ public class BossTests
         var target = new PlayerState(1, "a", 3);
         CreatureModel boss = Boss(12, Vector2.zero, target);
         BossRules.ScaleForPlayers(boss, 20, config);
-        Assert.AreEqual(12 + 19 * config.bossHealthPerExtraPlayer, boss.BossMaxHealth);
+        Assert.AreEqual(Mathf.Min(12 + 19 * config.bossHealthPerExtraPlayer, 24), boss.BossMaxHealth, "en çok iki katı");
         Assert.AreEqual(boss.BossMaxHealth, boss.BossHealth);
+
+        CreatureModel few = Boss(100, Vector2.zero, target);
+        BossRules.ScaleForPlayers(few, 3, config);
+        Assert.AreEqual(100 + 2 * config.bossHealthPerExtraPlayer, few.BossMaxHealth, "az kişide ek oyuncu başı bir vuruş");
 
         CreatureModel solo = Boss(12, Vector2.zero, target);
         BossRules.ScaleForPlayers(solo, 1, config);

@@ -426,6 +426,29 @@ public class CreatureModel
         return true;
     }
 
+    float bossDecayCarry;
+
+    /// <summary>
+    /// Boss zamanla erir (Brawl Stars "Big Game" gibi): canı saniyede en çok canının <paramref name="percentPerSecond"/>
+    /// yüzdesi kadar düşer, kesirler birikir. Eriyerek biterse kaybolur ve true döner (bitiren yok, ödül yok).
+    /// Yalnızca boss'lar erir; vurulabilir tehditlerin zaten süresi var.
+    /// </summary>
+    public bool DecayBoss(float deltaSeconds, float percentPerSecond)
+    {
+        if (!IsBoss || IsFinished || percentPerSecond <= 0f || deltaSeconds <= 0f) return false;
+
+        bossDecayCarry += BossMaxHealth * percentPerSecond / 100f * deltaSeconds;
+        int loss = Mathf.FloorToInt(bossDecayCarry);
+        if (loss <= 0) return false;
+
+        bossDecayCarry -= loss;
+        BossHealth = Mathf.Max(0, BossHealth - loss);
+        if (BossHealth > 0) return false;
+
+        IsFinished = true;
+        return true;
+    }
+
     // ---- Öldürülebilir sürü üyesi ("killable") ----
 
     /// <summary>Tek mermiyle ya da itişle ölen yaratık mı? ("killable" etiketi: anahtar istilasının anahtarları.)</summary>
@@ -474,6 +497,16 @@ public class CreatureModel
     /// </summary>
     public float PlayerPushDistance { get; set; }
 
+    /// <summary>Mermi boss'a hasarının bu katı kadar işler (<see cref="GameConfig.bossBulletDamageFactor"/>; mermiyi kuran doldurur).</summary>
+    public float BossBulletDamageFactor { get; set; } = 1f;
+
+    /// <summary>Merminin boss'a verdiği hasar: hasar × çarpan, yuvarlanır, en az 1 (çarpan 0 ise 0: işlemez).</summary>
+    public static int BossBulletDamage(int damage, float factor)
+    {
+        if (factor <= 0f || damage <= 0) return 0;
+        return Mathf.Max(1, Mathf.RoundToInt(damage * factor));
+    }
+
     /// <summary>Yaratığı mermiye çevirir: <paramref name="velocity"/> ile düz uçar, <paramref name="owner"/>'a değmez.</summary>
     public void MakeProjectile(PlayerState owner, Vector2 velocity)
     {
@@ -512,8 +545,11 @@ public class CreatureModel
             CreatureModel prey = FindKillableVictim(creatures);
             if (prey != null)
             {
-                // Vurulabilen tehdit (ejderha) merminin hasarı kadar can kaybeder; öldürülebilir sürü üyesi tek mermide ölür.
-                bool killed = prey.IsShootable ? prey.TakeBossHit(Owner, Mathf.Max(1, Damage)) : prey.Kill(Owner);
+                // Vurulabilen tehdit (ejderha) merminin hasarı kadar can kaybeder; boss bunun bir kısmını (yarısını) alır;
+                // öldürülebilir sürü üyesi tek mermide ölür.
+                bool killed = prey.IsShootable ? prey.TakeBossHit(Owner, Mathf.Max(1, Damage))
+                            : prey.IsBoss ? prey.TakeBossHit(Owner, BossBulletDamage(Damage, BossBulletDamageFactor))
+                            : prey.Kill(Owner);
                 if (killed) KilledCreature = prey;
                 StruckCreature = true;
                 IsFinished = true;
@@ -540,7 +576,7 @@ public class CreatureModel
 
         foreach (CreatureModel creature in creatures)
         {
-            if (creature == null || creature == this || !(creature.IsKillable || creature.IsShootable) || creature.IsFinished) continue;
+            if (creature == null || creature == this || !(creature.IsKillable || creature.HasHealthBar) || creature.IsFinished) continue;
             if ((creature.Position - Position).magnitude <= Radius + creature.Radius) return creature;
         }
         return null;

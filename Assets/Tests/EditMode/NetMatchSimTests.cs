@@ -424,7 +424,7 @@ public class NetMatchSimTests
 
         sim.OnWordPlayed(victim, Word("can"));
 
-        Assert.AreEqual(67, victim.Health.Current);
+        Assert.AreEqual(33 + 30, victim.Health.Current);
     }
 
     [Test]

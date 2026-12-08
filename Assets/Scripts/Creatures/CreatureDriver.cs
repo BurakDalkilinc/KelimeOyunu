@@ -33,9 +33,12 @@ public static class CreatureDriver
             else if (shot != null && config.bulletHitPush > 0f && model.Velocity.sqrMagnitude > 0.0001f)
                 world.TryApplyKnockback(shot.Id, model.Velocity.normalized * config.bulletHitPush); // Vurulan atış yönünde biraz itilir
             if (flying && (shot != null || model.StruckCreature) && model.Owner != null) ShotEvents.RaiseHit(model.Owner.Id); // Atanın nişangâhında X
-            if (model.KilledCreature != null && model.KilledCreature.IsShootable) BossRules.Reward(model.Owner, config); // Tehdidi bitiren ödül alır
+            if (model.KilledCreature != null && model.KilledCreature.HasHealthBar) BossRules.Reward(model.Owner, config); // Tehdidi/boss'u bitiren ödül alır
             return;
         }
+
+        // Boss zamanla erir: kimse vurmasa da sonsuza dek sürmez (eriyerek biterse ödül yok).
+        if (model.IsBoss && model.DecayBoss(dt, config.bossDecayPercentPerSecond)) return;
 
         // Casus kuş yaşadıkça herkesi açığa çıkarır (kendisi kovalamaya/gezinmeye devam eder).
         if (model.Reveals) model.RevealPlayers(world, config.revealLingerSeconds);

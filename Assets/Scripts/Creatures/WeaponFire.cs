@@ -73,8 +73,8 @@ public static class WeaponFire
     }
 
     /// <summary>
-    /// Botlar için nişan: <paramref name="range"/> içindeki en yakın öldürülebilir ("killable": anahtar) ya da vurulabilen
-    /// ("shootable": ejderha) yaratığa doğru birim yön. Bot önce tehdidi vurur. Kimse yoksa false.
+    /// Botlar için nişan: <paramref name="range"/> içindeki en yakın öldürülebilir ("killable": anahtar), vurulabilen
+    /// ("shootable": ejderha) ya da boss yaratığa doğru birim yön. Bot önce tehdidi vurur. Kimse yoksa false.
     /// </summary>
     public static bool TryAimAtNearestKillable(IEnumerable<CreatureModel> creatures, Vector2 from, float range, out Vector2 direction)
     {
@@ -93,7 +93,7 @@ public static class WeaponFire
         bool found = false;
         foreach (CreatureModel creature in creatures)
         {
-            if (creature == null || !(creature.IsKillable || creature.IsShootable) || creature.IsFinished) continue;
+            if (creature == null || !(creature.IsKillable || creature.HasHealthBar) || creature.IsFinished) continue;
 
             Vector2 delta = creature.Position - from;
             float distance = delta.sqrMagnitude;
@@ -141,6 +141,7 @@ public static class WeaponFire
 
         var model = new CreatureModel(weapon, null, from + dir * MuzzleOffset, speed, damage, radius, life, arena);
         model.MakeProjectile(shooter, dir * speed);
+        model.BossBulletDamageFactor = config.bossBulletDamageFactor; // Boss'a yarım hasar
         if (fromCrate) model.PlayerPushDistance = WeaponCrateRules.Push(dir, config).magnitude;
         return model;
     }

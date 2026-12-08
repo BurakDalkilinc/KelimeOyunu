@@ -99,7 +99,7 @@ public class HordeEffectTests
         {
             Assert.IsTrue(zombie.Persistent, "undead: kalıcı vuruş");
             Assert.AreEqual(2.5f, zombie.Speed, 0.001f);   // words.json: speed 2.5
-            Assert.AreEqual(10, zombie.Damage);
+            Assert.AreEqual(25, zombie.Damage);
             Assert.AreEqual(10f, zombie.LifeLeft, 0.001f); // words.json: duration 10
             Assert.IsNotNull(zombie.Target);
         }
@@ -270,7 +270,7 @@ public class HordeEffectTests
         fist.TickStrike(2f, world, 0.5f, new List<CreatureHit>());
 
         Assert.AreEqual(100, housed.Health.Current);
-        Assert.AreEqual(90, other.Health.Current);
+        Assert.AreEqual(75, other.Health.Current);
     }
 
     // ---- Süre ve bitiş ----

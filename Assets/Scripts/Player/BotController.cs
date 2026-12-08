@@ -286,7 +286,8 @@ public class BotController : MonoBehaviour, IKnockable, IFacing
 
         if (attackingBoss != null)
         {
-            direction = brain.ThinkBossAttack(transform.position, dangers, attackingBoss.Position, attackingBoss.Radius, out Vector2 face);
+            direction = brain.ThinkBossAttack(transform.position, dangers, attackingBoss.Position, attackingBoss.Radius, out Vector2 face,
+                                              BossRules.ShootStandoff(State, config));
             FacingDirection = face;
             Walk(direction);
             return;
