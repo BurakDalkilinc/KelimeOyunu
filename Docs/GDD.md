@@ -40,6 +40,7 @@
 - Zar sadece kimin yazacağını seçer; uzun süredir seçilmeyenin şansı artar (adalet için).
 - Bir kelime ve eş anlamlıları maçta bir kez kullanılır.
 - Global tehdit = haritada çözüm de çıkar.
+- **Yazan hasar almaz:** yazma aşaması süresince (kelimeyi gönderene ya da süre dolana kadar) yazan oyuncu dokunulmazdır: yaratık, mermi, tehdit, lav, uçurum, ateş hiçbiri işlemez, elenmez (yazarken kaçamadığı için). Zar aşamasında ve kelime gönderildikten sonra koruma yoktur. Host'ta `TurnManager` açıp kapatır (`PlayerState.IsWriting`).
 - Bilinmeyen kelime (sözlükte yok) kabul edilmez, sonuçlar host'ta hesaplanır:
   - Benzeri varsa (ad, eş anlamlı, İngilizce ad; Damerau-Levenshtein mesafesi; 3-4 harfte 1, 5-8 harfte 2, daha uzunda 3 hata; `GameConfig` "Kelime önerisi") kutuda "**Ejderha** mı demek istedin? (Enter: evet)" çıkar. Yazı değişmeden Enter → önerilen kelime gönderilir (host yine doğrular); bir harf yazılırsa öneri kaybolur. Bu maçta kullanılmış ya da yasaklı kelime önerilmez; eşitlikte az hata, sonra dosya sırası.
   - Benzeri yoksa kutu kırmızı sallanır: "Böyle bir kelime yok, tekrar yaz!"

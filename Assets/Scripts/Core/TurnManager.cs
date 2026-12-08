@@ -231,6 +231,8 @@ public class TurnManager : ITurnView
     {
         Phase = phase;
         PhaseTimeLeft = seconds;
+        foreach (PlayerState player in match.Players) // Yazan oyuncu yazarken hasar almaz
+            player.IsWriting = phase == TurnPhase.Typing && player == Writer;
         PhaseChanged?.Invoke(phase);
     }
 }

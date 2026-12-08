@@ -25,14 +25,23 @@ public class PlayerState
     /// </summary>
     /// <summary>
     /// Dokunulmaz: hiçbir hasar, düşme ya da eleme işlemez. Maç bitince kazanana verilir (maç bittikten sonra hâlâ dolaşan
-    /// yaratıklar, ateş ya da lav kazananı öldürüp "Kazanan: Sen" yazarken "Elendin" gösterilmesin).
+    /// yaratıklar, ateş ya da lav kazananı öldürüp "Kazanan: Sen" yazarken "Elendin" gösterilmesin). Yazma sırası
+    /// kendisindeyken de (<see cref="IsWriting"/>) dokunulmazdır.
     /// </summary>
-    public bool IsInvulnerable { get; private set; }
+    public bool IsInvulnerable => wonMatch || IsWriting;
 
-    /// <summary>Oyuncuyu dokunulmaz yapar (bkz. <see cref="IsInvulnerable"/>).</summary>
+    bool wonMatch;
+
+    /// <summary>
+    /// Şu an kelime yazıyor mu? Yazan oyuncu hasar almaz, düşmez, elenmez (yazarken kaçamaz). Tur yöneticisi
+    /// (<see cref="TurnManager"/>, host'ta) yazma aşaması başlayınca açar, bitince kapatır.
+    /// </summary>
+    public bool IsWriting { get; set; }
+
+    /// <summary>Oyuncuyu kalıcı olarak dokunulmaz yapar (maçı kazanan; bkz. <see cref="IsInvulnerable"/>).</summary>
     public void MakeInvulnerable()
     {
-        IsInvulnerable = true;
+        wonMatch = true;
         Falling = FallKind.None;
     }
 

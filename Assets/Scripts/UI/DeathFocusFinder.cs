@@ -41,7 +41,7 @@ public static class DeathFocusFinder
         position = Vector2.zero;
         float best = float.MaxValue;
 
-        foreach (CreatureView view in Object.FindObjectsByType<CreatureView>(FindObjectsSortMode.None))
+        foreach (CreatureView view in Object.FindObjectsByType<CreatureView>())
         {
             if (view == null || view.Model == null || view.Model.Word == null || view.Model.Word.id != wordId) continue;
             Consider(view.transform.position, near, ref best, ref position);

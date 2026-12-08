@@ -57,6 +57,38 @@ public class TurnManagerTests
 
     static void Kill(PlayerState player) => player.Health.TakeDamage(999);
 
+    // ---- Yazan hasar almaz ----
+
+    [Test]
+    public void Writer_TakesNoDamage_OnlyWhileTyping()
+    {
+        turns.Start();
+        PlayerState writer = turns.Writer;
+        Assert.IsFalse(writer.IsWriting, "Zar sırasında henüz yazmıyor");
+
+        turns.Tick(config.diceSeconds);
+        Assert.AreEqual(TurnPhase.Typing, turns.Phase);
+        Assert.IsTrue(writer.IsWriting);
+        Assert.AreEqual(0, writer.TakeDamage(999, new DamageCause(DamageKind.Creature, "kurt", 2)), "Yazarken hasar işlemez");
+        writer.Eliminate(new DamageCause(DamageKind.Lava));
+        Assert.IsTrue(writer.IsAlive, "Yazarken elenmez de");
+        foreach (PlayerState other in match.Players)
+            if (other != writer) Assert.IsFalse(other.IsWriting, "Yalnızca yazan korunur");
+
+        Assert.AreEqual(SubmitStatus.Accepted, turns.SubmitWord(writer.Id, "kurt"));
+        Assert.IsFalse(writer.IsWriting, "Kelime gönderilince koruma biter");
+        Assert.Greater(writer.TakeDamage(1), 0);
+    }
+
+    [Test]
+    public void Writer_LosesProtection_WhenTypingTimeRunsOut()
+    {
+        GoToTyping();
+        PlayerState writer = turns.Writer;
+        turns.Tick(config.typingSeconds + 0.01f);
+        Assert.IsFalse(writer.IsWriting);
+    }
+
     // ---- Deneme kancası: zorunlu yazan ----
 
     [Test]
