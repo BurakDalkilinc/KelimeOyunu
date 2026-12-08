@@ -38,6 +38,8 @@ public class CreatureView : MonoBehaviour
             wanderBrain = new BotBrain(config, arena, wanderRandom);
 
         BuildBody(color, model.Radius);
+        if (model.IsStrike || model.IsArea || model.IsTrap) UnlitSprite.Apply(bodyRenderer); // Uyarı alanı ışıktan bağımsız okunur
+        LightEmitter.AttachForWord(gameObject, model.Word); // Etiketinden ışık (ateş turuncu, iyileştirme yeşil...)
         BuildLabel(label, model.Radius);
         if (model.IsSanctuary) SanctuaryRingView.Attach(transform, model.SanctuaryRadius); // Kapibaranın güvenli alanı
         transform.position = model.Position;

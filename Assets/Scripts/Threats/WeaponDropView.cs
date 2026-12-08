@@ -40,6 +40,7 @@ public class WeaponDropView : MonoBehaviour
         sr.sprite = SpriteFactory.Circle();
         sr.color = ThreatText.GetZoneColor(isItem ? ThreatSpec.WeaponsType : type);
         sr.sortingOrder = 2;
+        UnlitSprite.Apply(sr); // Eşya alanı gece de okunur
 
         var iconObject = new GameObject("Simge");
         iconObject.transform.SetParent(parent, false);

@@ -31,6 +31,23 @@ public static class SettingsService
     /// <summary>İsim etiketleri gösterilsin mi (oyuncunun tercihi)?</summary>
     public static bool ShowNameTags => Current.showNameTags;
 
+    /// <summary>
+    /// Grafik kalitesi. Henüz seçilmediyse (ilk açılış) ekran kartına göre seçilir ve ayara yazılır (bir sonraki kayıtta diske gider).
+    /// </summary>
+    public static GraphicsQuality Graphics
+    {
+        get
+        {
+            GameSettings settings = Current;
+            if (settings.graphicsQuality == GraphicsQualityRules.Unset)
+            {
+                GraphicsQuality picked = GraphicsQualityRules.AutoPick(SystemInfo.graphicsMemorySize, SystemInfo.graphicsShaderLevel, GameConfigLoader.Get());
+                settings.graphicsQuality = (int)picked;
+            }
+            return GraphicsQualityRules.FromInt(settings.graphicsQuality);
+        }
+    }
+
     /// <summary>Ekran sarsıntısı çarpanı (kapalıysa 0, açıksa şiddet 0..1); kamera sarsıntısı ve itmesi bununla çarpılır.</summary>
     public static float ScreenShakeScale => HitFeelMath.ShakeScale(Current.screenShake, Current.screenShakeStrength);
 

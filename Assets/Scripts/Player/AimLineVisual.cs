@@ -39,6 +39,7 @@ public class AimLineVisual : MonoBehaviour
             renderers[i] = go.AddComponent<SpriteRenderer>();
             renderers[i].sprite = SpriteFactory.Square();
             renderers[i].sortingOrder = 4;
+            UnlitSprite.Apply(renderers[i]); // Nişan çizgisi karanlıkta da görünür
             dashes[i] = go.transform;
         }
         built = true;

@@ -4,6 +4,8 @@ using UnityEngine;
 /// <summary>
 /// Katmanlı (sprite stacking) nesnelerin dilimlerini yükler: <c>Resources/Stacks/&lt;ad&gt;.png</c> yatay bir şerittir
 /// (dilim boyu = resmin yüksekliği), soldan sağa en alttan en üste dilimler. Şerit yoksa null döner ve çağıran düz resme döner.
+/// Grafik kalitesi Yüksek'te dilimlere şeridin şeklinden hesaplanan normal map eklenir (<see cref="SurfaceNormals"/>).
+/// Kalite değişince <see cref="Clear"/> ile önbellek boşaltılır; yeni çizilen yığınlar yeni ayarla kesilir.
 /// </summary>
 public static class StackLibrary
 {
@@ -25,15 +27,21 @@ public static class StackLibrary
         {
             int size = sheet.height;
             int count = sheet.width / size;
+            // Yüksek kalitede dilimler normal map taşır (ışığa bakan yan aydınlanır); elle çizilmiş "_n" şeridi varsa o kullanılır.
+            Texture2D normal = SurfaceNormals.StripNormal(sheet, size, Resources.Load<Texture2D>(Folder + name + SurfaceNormals.OverrideSuffix));
+            SecondarySpriteTexture[] secondary = SurfaceNormals.Secondary(normal);
             slices = new Sprite[count];
             for (int i = 0; i < count; i++)
                 slices[i] = Sprite.Create(sheet, new Rect(i * size, 0, size, size), new Vector2(0.5f, 0.5f), PixelsPerUnit,
-                                          0, SpriteMeshType.FullRect);
+                                          0, SpriteMeshType.FullRect, Vector4.zero, false, secondary);
         }
 
         cache[name] = slices;
         return slices;
     }
+
+    /// <summary>Kesilmiş dilimleri unutur (grafik kalitesi değişti: normal map'li ya da normal map'siz yeniden kesilsin).</summary>
+    public static void Clear() => cache.Clear();
 
     /// <summary>
     /// Elde katmanlı çizim yokken düz bir resmi "kalınlaştırır": aynı resim <paramref name="layers"/> kez üst üste konur

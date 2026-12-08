@@ -31,6 +31,26 @@ public static class CameraFollowMath
         return Vector2.Lerp(current, target, t);
     }
 
+    /// <summary>
+    /// Konumu <paramref name="step"/> aralıklı ızgaraya yuvarlar (ekran pikseline oturtma: alt-piksel kayması ve kenar titremesi olmasın).
+    /// <paramref name="step"/> 0 ya da eksiyse konum değişmez.
+    /// </summary>
+    public static Vector2 SnapToGrid(Vector2 position, float step)
+    {
+        if (step <= 0f || float.IsNaN(step) || float.IsInfinity(step)) return position;
+        return new Vector2(Mathf.Round(position.x / step) * step, Mathf.Round(position.y / step) * step);
+    }
+
+    /// <summary>
+    /// Bir ekran pikselinin dünya birimi: sanat pikseli (1 / <paramref name="pixelsPerUnit"/>) bölü büyütme katı
+    /// (<paramref name="pixelRatio"/>, Pixel Perfect Camera'nın tam sayı ölçeği). Geçersiz değerde 0 (yuvarlama yok).
+    /// </summary>
+    public static float ScreenPixelStep(int pixelsPerUnit, int pixelRatio)
+    {
+        if (pixelsPerUnit <= 0) return 0f;
+        return 1f / (pixelsPerUnit * Mathf.Max(1, pixelRatio));
+    }
+
     /// <summary>Piksel referans çözünürlüğünden (ve piksel/birim oranından) görüşün yarı boyutu.</summary>
     public static Vector2 ViewHalf(int refWidth, int refHeight, int pixelsPerUnit)
     {

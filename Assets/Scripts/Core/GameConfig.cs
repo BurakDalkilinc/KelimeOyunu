@@ -1577,4 +1577,68 @@ public class GameConfig : ScriptableObject
     [Tooltip("Senin öldürdüklerin bu renkte.")]
     public Color killFeedOwnColor = new Color(1f, 0.85f, 0.25f, 1f);
     public Color killFeedBackColor = new Color(0f, 0f, 0f, 0.45f);
+
+    [Header("Işık ve atmosfer (yalnızca görüntü)")]
+    [Tooltip("Işık, ortam havası ve parçacık tanımlarının Resources yolu (lights.json).")]
+    public string lightsResourcePath = "Data/lights";
+    [Tooltip("Aynı anda yanabilecek en çok dinamik ışık: Yüksek ayarda ve Orta ayarda. Düşük ayarda hiç ışık yanmaz (eski düz görünüm).")]
+    [Min(0)] public int maxDynamicLights = 24;
+    [Min(0)] public int maxDynamicLightsMedium = 8;
+    [Tooltip("Görüş alanının bu kadar birim dışındaki ışıklar da yanabilir (kenardan taşan aydınlık kesilmesin).")]
+    [Min(0f)] public float lightCullMargin = 4f;
+    [Tooltip("Işığın tam parlak iç yarıçapının dış yarıçapa oranı ve kenara doğru sönme eğrisi (0..1).")]
+    [Range(0f, 1f)] public float lightInnerRadiusRatio = 0.15f;
+    [Range(0f, 1f)] public float lightFalloff = 0.6f;
+    [Tooltip("Global ışık hiçbir zaman bunun altına inmez: gece bile oyuncular, adlar ve uyarılar okunur.")]
+    [Range(0f, 1f)] public float nightMinGlobalIntensity = 0.4f;
+    [Tooltip("Global ışık bu değerin altına inince 'karanlık' başlar, ikinci değerde tam karanlıktır (oyuncu ışıkları, ateş böcekleri).")]
+    [Range(0f, 1.5f)] public float darkLightsFrom = 0.85f;
+    [Range(0f, 1.5f)] public float darkLightsFull = 0.5f;
+    [Tooltip("Ortam havasının yeni hedefe geçiş hızı (büyük = hızlı).")]
+    [Min(0.1f)] public float ambientBlendSpeed = 2.5f;
+    [Tooltip("Tehdidin etki anı global ışık parlamasının sönme süresi (sn).")]
+    [Min(0.05f)] public float ambientFlashSeconds = 1.2f;
+    [Tooltip("Floresan titremesinde global ışığın bir an ne kadar karardığı ve toparlanma hızı (1/sn).")]
+    [Range(0f, 1f)] public float ambientFlickerDim = 0.45f;
+    [Min(0.1f)] public float ambientFlickerRecover = 6f;
+    [Tooltip("Işıklandırma açıkken tehdit ekran tonunun çarpanı (havayı global ışık verdiği için ton hafifler).")]
+    [Range(0f, 1f)] public float threatOverlayWithLighting = 0.45f;
+    [Tooltip("Bloom (yalnızca Yüksek): şiddet, eşik (bunun üstündeki parlaklık parlar: lav, ateş, flaş) ve yayılma.")]
+    [Min(0f)] public float bloomIntensity = 0.6f;
+    [Min(0f)] public float bloomThreshold = 0.95f;
+    [Range(0f, 1f)] public float bloomScatter = 0.6f;
+    [Tooltip("Vinyet çarpanı (haritanın/olayın vinyeti bununla çarpılır; 0 = kapalı).")]
+    [Range(0f, 2f)] public float vignetteScale = 1f;
+    [Tooltip("Havada süzülen toz zerresi ve karanlıkta ateş böceği sayısı (saniyede, Yüksek ayarda) ve tozun saydamlığı.")]
+    [Min(0f)] public float ambientDustPerSecond = 5f;
+    [Min(0f)] public float ambientFirefliesPerSecond = 4f;
+    [Range(0f, 1f)] public float ambientDustAlpha = 0.35f;
+    [Tooltip("Ortam parçacığı çarpanı: Orta ve Düşük ayar (Düşük 0 = eski görünüm).")]
+    [Range(0f, 1f)] public float ambientParticleScaleMedium = 0.6f;
+    [Range(0f, 1f)] public float ambientParticleScaleLow = 0f;
+    [Tooltip("Aynı anda havada en çok kaç ortam parçacığı olabilir.")]
+    [Min(0)] public int maxAmbientMotes = 90;
+    [Tooltip("Yumuşak gölge: koyuluk, genişliğin sprite'a oranı, ışığın tersine uzama yönü ve uzunluğu (birim).")]
+    [Range(0f, 1f)] public float softShadowAlpha = 0.35f;
+    [Range(0.1f, 2f)] public float softShadowWidthRatio = 0.8f;
+    public Vector2 softShadowDirection = new Vector2(0.8f, -0.6f);
+    [Min(0f)] public float softShadowLength = 0.3f;
+    [Tooltip("İlk açılışta grafik kalitesi: ekran kartı belleği bunun altındaysa Düşük, ikincinin üstündeyse Yüksek (MB).")]
+    [Min(0)] public int graphicsAutoLowBelowMb = 1536;
+    [Min(0)] public int graphicsAutoHighFromMb = 4096;
+
+    [Header("Görsel derinlik Aşama 2 (normal map, 3/4 görünüm)")]
+    [Tooltip("Yüksek ayarda ışığın ne kadarı 'güneş'ten gelir (0 = hiç, düz görünüm). Güneşe bakan yanlar aydınlanır, arkası gölgede kalır.")]
+    [Range(0f, 0.8f)] public float sunShare = 0.4f;
+    [Tooltip("Güneşin kameraya uzaklığı ve yerden yüksekliği (birim): yükseklik küçüldükçe yan yüzler daha belirgin ayrışır.")]
+    [Min(1f)] public float sunDistance = 18f;
+    [Min(0.5f)] public float sunHeight = 12f;
+    [Tooltip("Güneş ışığının görüş alanının ötesine taşma payı (birim).")]
+    [Min(0f)] public float sunReach = 40f;
+    [Tooltip("Dinamik ışıkların (lav, ateş, patlama) normal map yüksekliği: küçük = yanlar daha keskin aydınlanır.")]
+    [Min(0.05f)] public float lightNormalHeight = 1.2f;
+    [Tooltip("3/4 görünüm: karakter, yaratık ve araç yığınlarının yükseklik çarpanı (Orta/Yüksek; 1 = kapalı). Yalnızca görüntü.")]
+    [Range(1f, 2f)] public float stackTiltLayerScale = 1.35f;
+    [Tooltip("3/4 görünümde isim etiketinin yükselmeyi ne kadar izlediği (0 = hiç, 1 = tamamen).")]
+    [Range(0f, 1f)] public float nameTagTiltFollow = 0.5f;
 }

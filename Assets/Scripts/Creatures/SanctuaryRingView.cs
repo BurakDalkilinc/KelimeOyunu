@@ -21,6 +21,7 @@ public class SanctuaryRingView : MonoBehaviour
         sr.sprite = SpriteFactory.Circle();
         sr.color = RingColor;
         sr.sortingOrder = 2; // Yerde, karakterlerin altında
+        UnlitSprite.Apply(sr); // Güvenli alan gece de okunur
 
         var view = go.AddComponent<SanctuaryRingView>();
         view.radius = Mathf.Max(0.1f, radius);

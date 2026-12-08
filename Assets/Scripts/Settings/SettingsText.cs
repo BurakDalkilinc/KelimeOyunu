@@ -22,6 +22,19 @@ public static class SettingsText
     public static string EmoteWheelKey => Loc.T("settings.emote_wheel_key");
     public static string DeathReplay => Loc.T("settings.death_replay");
     public static string KillFeed => Loc.T("settings.kill_feed");
+    public static string GraphicsQualityLabel => Loc.T("settings.graphics_quality");
+    public static string Bloom => Loc.T("settings.bloom");
+
+    /// <summary>Kalite seviyesinin adı: "Düşük", "Orta", "Yüksek".</summary>
+    public static string QualityName(GraphicsQuality quality)
+    {
+        switch (quality)
+        {
+            case GraphicsQuality.Low: return Loc.T("settings.quality_low");
+            case GraphicsQuality.High: return Loc.T("settings.quality_high");
+            default: return Loc.T("settings.quality_medium");
+        }
+    }
 
     public static string On => Loc.T("settings.on");
     public static string Off => Loc.T("settings.off");

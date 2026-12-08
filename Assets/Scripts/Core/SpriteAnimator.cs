@@ -58,10 +58,12 @@ public class SpriteAnimator : MonoBehaviour
 
         if (frames.Length < 2) return;
 
+        // Döngünün toplam süresi kare sayısından bağımsız: 6 karelik yürüyüş eski 2 karelik "nefes" kadar sürer, yalnızca akıcıdır.
+        float frameSeconds = frames.Length > 2 ? secondsPerFrame * 2f / frames.Length : secondsPerFrame;
         timer += Time.deltaTime;
-        if (timer < secondsPerFrame) return;
+        if (timer < frameSeconds) return;
 
-        timer -= secondsPerFrame;
+        timer -= frameSeconds;
         index = (index + 1) % frames.Length;
         target.sprite = frames[index];
     }

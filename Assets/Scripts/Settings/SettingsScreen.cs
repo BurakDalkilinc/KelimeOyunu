@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Ayarlar ekranı (IMGUI): ses kaydırıcıları, tam ekran, çözünürlük, VSync, isim etiketleri, ekran sarsıntısı, dil. Menüdeki "Ayarlar"
+/// Ayarlar ekranı (IMGUI): ses kaydırıcıları, tam ekran, çözünürlük, VSync, grafik kalitesi, parlama, isim etiketleri, ekran sarsıntısı, dil. Menüdeki "Ayarlar"
 /// düğmesiyle ya da maçta Esc ile açılır. Görünüşü koleksiyon defteriyle aynıdır (<see cref="UiDraw"/>).
 /// Ses, isim etiketi ve dil değişiklikleri hemen uygulanır; ekran ayarları "Uygula" ile. Kapanırken ayarlar kaydedilir.
 /// Açıkken oyunun kendisi durmaz (çok oyunculu), yalnızca yazma/hareket girdisi oyuna gitmez (bkz. <see cref="UiInputBlock"/>).
@@ -109,7 +109,7 @@ public class SettingsScreen : MonoBehaviour
 
         UiDraw.Fill(new Rect(0, 0, width, height), config.collectionBackdropColor);
 
-        const int rowCount = 15;
+        const int rowCount = 17;
         float p = config.collectionPadding;
         float gap = config.collectionCardSpacing;
         float fixedHeight = 2 * p + config.collectionHeaderHeight * 0.6f + gap + config.collectionFooterHeight * 1.6f;
@@ -130,6 +130,11 @@ public class SettingsScreen : MonoBehaviour
         display.fullscreen = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.Fullscreen, display.fullscreen); y += row;
         ResolutionRow(new Rect(inner.x, y, inner.width, row)); y += row;
         display.vSync = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.VSync, display.vSync); y += row;
+        GraphicsRow(new Rect(inner.x, y, inner.width, row)); y += row;
+        bool bloomMatters = SettingsService.Graphics == GraphicsQuality.High; // Bloom yalnızca Yüksek'te
+        GUI.enabled = bloomMatters;
+        settings.bloom = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.Bloom, settings.bloom); y += row;
+        GUI.enabled = true;
         settings.showNameTags = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.NameTags, settings.showNameTags); y += row;
         settings.screenShake = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.ScreenShake, settings.screenShake); y += row;
         PercentRow(new Rect(inner.x, y, inner.width, row), SettingsText.ScreenShakeStrength, ref settings.screenShakeStrength, settings.screenShake); y += row;
@@ -248,6 +253,18 @@ public class SettingsScreen : MonoBehaviour
         Vector2Int size = resolutions.Sizes[resolutionIndex];
         display.resolutionWidth = size.x;
         display.resolutionHeight = size.y;
+    }
+
+    /// <summary>Grafik kalitesi düğmesi: basınca Düşük → Orta → Yüksek sırayla değişir ve hemen uygulanır (ışık, gölge, post-processing).</summary>
+    void GraphicsRow(Rect area)
+    {
+        SplitRow(area, out Rect label, out Rect control, out Rect _);
+        GUI.Label(label, SettingsText.GraphicsQualityLabel, labelStyle);
+        Rect button = new Rect(control.x, control.y + control.height * 0.12f, control.width, control.height * 0.76f);
+        GraphicsQuality quality = SettingsService.Graphics;
+        if (!GUI.Button(button, SettingsText.QualityName(quality), buttonStyle)) return;
+        GameAudio.Click();
+        settings.graphicsQuality = (int)GraphicsQualityRules.Next(quality);
     }
 
     /// <summary>Dil düğmesi: basınca sıradaki dile geçer (Türkçe ↔ English); yazılar hemen değişir ve kaydedilir.</summary>

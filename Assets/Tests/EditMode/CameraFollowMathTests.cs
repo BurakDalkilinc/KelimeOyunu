@@ -110,4 +110,30 @@ public class CameraFollowMathTests
         Assert.LessOrEqual(Mathf.Abs(player.x - camera.x), ViewHalf.x);
         Assert.LessOrEqual(Mathf.Abs(player.y - camera.y), ViewHalf.y);
     }
+
+    [Test]
+    public void SnapToGrid_RoundsToScreenPixels()
+    {
+        Vector2 snapped = CameraFollowMath.SnapToGrid(new Vector2(1.013f, -2.49f), 0.0125f);
+
+        Assert.AreEqual(1.0125f, snapped.x, 0.00001f);
+        Assert.AreEqual(-2.4875f, snapped.y, 0.00001f);
+    }
+
+    [Test]
+    public void SnapToGrid_InvalidStepLeavesPositionAlone()
+    {
+        Vector2 p = new Vector2(1.234f, 5.678f);
+
+        Assert.AreEqual(p, CameraFollowMath.SnapToGrid(p, 0f));
+        Assert.AreEqual(p, CameraFollowMath.SnapToGrid(p, -1f));
+    }
+
+    [Test]
+    public void ScreenPixelStep_ArtPixelDividedByZoom()
+    {
+        Assert.AreEqual(1f / 80f, CameraFollowMath.ScreenPixelStep(16, 5), 0.000001f); // 384x216 → 1920x1080: 5 kat
+        Assert.AreEqual(1f / 16f, CameraFollowMath.ScreenPixelStep(16, 0), 0.000001f); // Geçersiz kat → 1
+        Assert.AreEqual(0f, CameraFollowMath.ScreenPixelStep(0, 5), 0.000001f);
+    }
 }

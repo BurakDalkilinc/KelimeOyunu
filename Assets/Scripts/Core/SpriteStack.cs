@@ -24,11 +24,25 @@ public class SpriteStack : MonoBehaviour
     /// <summary>Son verilen renk (<see cref="SetTint"/>).</summary>
     public Color Tint => tint;
 
+    /// <summary>
+    /// 3/4 görünüm çarpanı (<see cref="GraphicsQualityRules.StackTilt"/>): <see cref="Tilted"/> yığınların dilim kayması bununla çarpılır,
+    /// yığın daha yüksek görünür ve arkasındakini biraz örter. Yalnızca görüntü. Ortam yönetmeni her kare yazar.
+    /// </summary>
+    public static float TiltScale { get; set; } = 1f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => TiltScale = 1f;
+
+    /// <summary>Bu yığın 3/4 görünümde yükselsin mi (karakter, yaratık, araç evet; ev duvarı ve çatı hayır: çatı hizası bozulmasın)?</summary>
+    public bool Tilted { get; set; }
+
+    float LayerScale => Tilted ? Mathf.Max(1f, TiltScale) : 1f;
+
     /// <summary>Dünyadaki yönü (derece, 0 = sağa). Dilimler bu açıyla döner; yığın ekranda hep yukarı doğru yükselir.</summary>
     public float Angle { get; set; }
 
     /// <summary>Yığının yüksekliği (birim): dilim sayısı x dilim başına kayma.</summary>
-    public float Height => layers == null ? 0f : (layers.Length - 1) * pixelsPerLayer * worldPixel;
+    public float Height => layers == null ? 0f : (layers.Length - 1) * pixelsPerLayer * worldPixel * LayerScale;
 
     /// <summary>
     /// <paramref name="parent"/> altına bir yığın kurar. <paramref name="worldSize"/> bir dilimin dünyadaki genişliği (birim),
@@ -137,15 +151,18 @@ public class SpriteStack : MonoBehaviour
     void LateUpdate() => Place();
 
     float placedAngle = float.NaN;
+    float placedScale = float.NaN;
 
     void Place()
     {
         if (layers == null) return;
-        if (placedAngle == Angle) return; // Değişen bir şey yok (ev duvarı, çatı): her karede yeniden yazma
+        float scale = LayerScale;
+        if (placedAngle == Angle && placedScale == scale) return; // Değişen bir şey yok (ev duvarı, çatı): her karede yeniden yazma
         placedAngle = Angle;
+        placedScale = scale;
 
         // Dilimler yığının çocuğudur: kayma yerel birimde, resmin bir pikseli kadar (büyütülmüş boss'ta kendiliğinden büyür).
-        float step = pixelsPerLayer * worldPixel;
+        float step = pixelsPerLayer * worldPixel * scale;
         Quaternion rotation = Quaternion.Euler(0f, 0f, Angle);
 
         for (int i = 0; i < layers.Length; i++)

@@ -15,6 +15,8 @@ public class CharacterStackVisual : MonoBehaviour
     const float AimTurnDegreesPerSecond = 2160f; // Nişanda gövde fareyi neredeyse anında izler
     const float BobHeight = 0.06f;
     const float BobSpeed = 14f;
+    const string NightLightEvent = "player_night";
+    const float NightLightMinAlpha = 0.9f;
 
     SpriteRenderer body;
     SpriteStack stack;
@@ -22,6 +24,7 @@ public class CharacterStackVisual : MonoBehaviour
     DisguiseVisual disguise;
     CharacterArmsVisual arms;
     EmotePlayer mood;
+    LightEmitter nightLight;
     Vector3 lastPosition;
     float angle = -90f; // Başta kameraya (aşağı) bakar
     float bobPhase;
@@ -75,9 +78,12 @@ public class CharacterStackVisual : MonoBehaviour
         if (body == null || slices == null) return;
 
         stack = SpriteStack.Create(transform, "Gövde (katmanlı)", slices, body.sortingOrder, 1.1f, 1f, 0.7f);
+        stack.Tilted = true; // 3/4 görünümde gövde biraz yükselir
         arms = CharacterArmsVisual.Attach(gameObject);
         arms.Build(stack); // Kollar gövdenin içinde: onunla döner, zıplar, gizlenir
         mood = EmotePlayer.Attach(gameObject); // Bekleme animasyonu ve emote pozu
+        SoftShadow.Attach(gameObject); // Yerde yumuşak gölge (grafik kalitesi Düşük'te yok)
+        nightLight = LightEmitter.AttachEvent(gameObject, NightLightEvent); // Gece olaylarında çevresinde küçük ışık: karanlıkta da okunur
     }
 
     void LateUpdate()
@@ -92,6 +98,8 @@ public class CharacterStackVisual : MonoBehaviour
         bool visible = body.enabled && !driving && !disguised;
         body.forceRenderingOff = true; // Düz resim hep gizli: yerine katmanlı gövde (ya da araç) çizilir
         if (stack.gameObject.activeSelf != visible) stack.gameObject.SetActive(visible);
+        // Görünmez (saydam: hayalet, görünmezlik) karakterin ışığı yanmaz; yoksa yerini ele verir.
+        if (nightLight != null) nightLight.enabled = visible && body.color.a >= NightLightMinAlpha;
         if (!visible) { lastPosition = transform.position; if (mood != null) mood.Hidden(); return; }
 
         stack.SortingOrder = body.sortingOrder;

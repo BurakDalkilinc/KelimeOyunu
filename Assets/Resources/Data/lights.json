@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "tags": [
+    { "id": "fire",      "color": "#FF8A2A", "radius": 3.0, "intensity": 1.2, "flicker": 0.35, "sparks": 2.0 },
+    { "id": "ignite",    "color": "#FF7A20", "radius": 2.0, "intensity": 0.9, "flicker": 0.3,  "sparks": 1.0 },
+    { "id": "shuffle",   "color": "#B060FF", "radius": 2.2, "intensity": 0.8, "pulse": 1.5 },
+    { "id": "revive",    "color": "#FFE070", "radius": 2.2, "intensity": 0.9, "pulse": 0.6 },
+    { "id": "heal",      "color": "#5CFF8A", "radius": 2.0, "intensity": 0.8, "pulse": 0.8 },
+    { "id": "shield",    "color": "#70C8FF", "radius": 1.8, "intensity": 0.7, "pulse": 0.5 },
+    { "id": "sanctuary", "color": "#FFE9A0", "radius": 2.5, "intensity": 0.6 },
+    { "id": "reveal",    "color": "#FFFFFF", "radius": 2.0, "intensity": 0.6 },
+    { "id": "explosive", "color": "#FF5030", "radius": 1.2, "intensity": 0.6, "pulse": 2.0 },
+    { "id": "undead",    "color": "#8CFF6A", "radius": 1.4, "intensity": 0.5, "flicker": 0.2 },
+    { "id": "water",     "color": "#60A8FF", "radius": 1.5, "intensity": 0.4 }
+  ],
+  "events": [
+    { "id": "explosion",    "color": "#FFC060", "radius": 4.0, "intensity": 3.0, "seconds": 0.45 },
+    { "id": "muzzle",       "color": "#FFD080", "radius": 2.0, "intensity": 2.0, "seconds": 0.08 },
+    { "id": "spell",        "color": "#FFFFFF", "radius": 3.0, "intensity": 1.5, "seconds": 0.3 },
+    { "id": "lava_tile",    "color": "#FF5A1A", "radius": 2.6, "intensity": 1.1, "pulse": 0.5, "flicker": 0.15, "sparks": 0.25 },
+    { "id": "fire_tile",    "color": "#FF8A2A", "radius": 2.2, "intensity": 1.1, "flicker": 0.4, "sparks": 0.6 },
+    { "id": "red_light",    "color": "#FF3030", "radius": 5.0, "intensity": 1.2 },
+    { "id": "player_night", "color": "#FFE2B0", "radius": 2.4, "intensity": 0.9, "onlyInDark": true },
+    { "id": "firefly",      "color": "#C8FF6A" }
+  ],
+  "maps": [
+    { "id": "koy", "color": "#FFF2DC", "intensity": 1.0,  "filter": "#FFF6EA", "saturation": 8,  "contrast": 6, "vignette": 0.18 },
+    { "id": "kar", "color": "#E4F0FF", "intensity": 1.0,  "filter": "#EEF6FF", "saturation": -6, "contrast": 4, "vignette": 0.2 },
+    { "id": "col", "color": "#FFE8C8", "intensity": 1.05, "filter": "#FFF0DA", "saturation": 10, "contrast": 8, "vignette": 0.22 }
+  ],
+  "threats": [
+    { "id": "nuke",      "color": "#FFB070", "intensity": 0.85, "filter": "#FFD8A8", "saturation": -25, "contrast": 10, "vignette": 0.35, "bloom": 1.4, "flash": "#FFFFFF", "flashIntensity": 2.5 },
+    { "id": "solar",     "color": "#FFF0A0", "intensity": 1.25, "filter": "#FFF4C0", "saturation": 5,   "contrast": 8,  "vignette": 0.3,  "bloom": 1.6, "flash": "#FFFFFF", "flashIntensity": 1.5 },
+    { "id": "ice",       "color": "#9CCBFF", "intensity": 0.85, "filter": "#CFE6FF", "saturation": -20, "contrast": 5,  "vignette": 0.35, "flash": "#DDF0FF", "flashIntensity": 0.8 },
+    { "id": "toxic",     "color": "#9CFF70", "intensity": 0.8,  "filter": "#D8FFC8", "saturation": -10, "contrast": 5,  "vignette": 0.35, "flash": "#A0FF80", "flashIntensity": 0.8 },
+    { "id": "lava",      "color": "#FF6A3A", "intensity": 0.8,  "filter": "#FFD0B8", "saturation": 10,  "contrast": 10, "vignette": 0.35, "bloom": 1.4, "flash": "#FFA060", "flashIntensity": 1.0 },
+    { "id": "flood",     "color": "#8AB0FF", "intensity": 0.75, "filter": "#C8D8FF", "saturation": -15, "contrast": 0,  "vignette": 0.35, "flash": "#C8E0FF", "flashIntensity": 0.6 },
+    { "id": "night",     "color": "#6E78C8", "intensity": 0.42, "filter": "#C8C8FF", "saturation": -25, "contrast": 8,  "vignette": 0.45, "bloom": 1.2, "flash": "#FF5060", "flashIntensity": 0.6 },
+    { "id": "war",       "color": "#FF9A70", "intensity": 0.8,  "filter": "#F0C8B0", "saturation": -20, "contrast": 12, "vignette": 0.4,  "flash": "#FFD090", "flashIntensity": 1.0 },
+    { "id": "dust",      "color": "#E8C090", "intensity": 0.85, "filter": "#F0D8B0", "saturation": -10, "contrast": 4,  "vignette": 0.35, "flash": "#FFE8C0", "flashIntensity": 0.5 },
+    { "id": "ohio",      "color": "#C08AFF", "intensity": 0.9,  "filter": "#E8D0FF", "saturation": 15,  "contrast": 8,  "vignette": 0.3,  "flash": "#80FF90", "flashIntensity": 0.6 },
+    { "id": "backrooms", "color": "#FFF0A0", "intensity": 0.8,  "filter": "#FFF2B0", "saturation": -20, "contrast": 4,  "vignette": 0.4,  "flicker": 1.6 }
+  ]
+}

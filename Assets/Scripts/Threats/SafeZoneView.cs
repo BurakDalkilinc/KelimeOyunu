@@ -22,6 +22,7 @@ public class SafeZoneView : MonoBehaviour
         sr.sprite = SpriteFactory.Circle();
         sr.color = ThreatText.GetZoneColor(zone.Type);
         sr.sortingOrder = 2;
+        UnlitSprite.Apply(sr); // Çözüm alanı gece de okunur
 
         Sprite icon = ZoneIcon.For(zone.Type, zone.Position); // Eşyada kanepe/masa/sandalye yerden seçilir
         if (icon != null)

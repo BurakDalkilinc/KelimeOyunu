@@ -27,13 +27,29 @@ public static class SpriteLibrary
         return sprite;
     }
 
-    /// <summary>Animasyon kareleri: "ad" (+ varsa "ad_b"). Hiç sprite yoksa boş dizi.</summary>
+    /// <summary>
+    /// Yürüme döngüsünün ek kareleri (Aşama 2, <c>Tools/GenerateWalkFrames.py</c>): "_c" öne eğik, "_d" öne eğik + aşağıda,
+    /// "_e" geriye eğik + aşağıda, "_f" geriye eğik. Hepsi varsa döngü 6 karedir: a → c → d → b → e → f.
+    /// </summary>
+    public static readonly string[] WalkSuffixes = { "_c", "_d", "_e", "_f" };
+
+    /// <summary>
+    /// Animasyon kareleri: "ad" (+ varsa "ad_b"); yürüme ek kareleri de varsa 6 karelik döngü (<see cref="WalkSuffixes"/>).
+    /// Hiç sprite yoksa boş dizi.
+    /// </summary>
     public static Sprite[] GetFrames(string spriteName)
     {
         Sprite a = Get(spriteName);
         if (a == null) return System.Array.Empty<Sprite>();
         Sprite b = Get(spriteName + "_b");
-        return b == null ? new[] { a } : new[] { a, b };
+        if (b == null) return new[] { a };
+
+        Sprite c = Get(spriteName + WalkSuffixes[0]);
+        Sprite d = Get(spriteName + WalkSuffixes[1]);
+        Sprite e = Get(spriteName + WalkSuffixes[2]);
+        Sprite f = Get(spriteName + WalkSuffixes[3]);
+        if (c == null || d == null || e == null || f == null) return new[] { a, b };
+        return new[] { a, c, d, b, e, f };
     }
 
     /// <summary>Saldırı karesi ("ad_atk"); yoksa null (çağıran normal kareyle devam eder).</summary>

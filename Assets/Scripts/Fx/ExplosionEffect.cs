@@ -56,6 +56,7 @@ public class ExplosionEffect : MonoBehaviour
         Gore.RegisterStain(scorch);
 
         effect.Apply();
+        LightEmitter.Flash(at, "explosion", Mathf.Max(1f, radius)); // Etrafı anlık parlak aydınlatır
         GameAudio.Play(SoundId.Explosion);
 
         // Vuruş hissi: sarsıntı ve kameranın patlamadan dışarı doğru itilmesi (uzaktaysa azalır).

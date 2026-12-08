@@ -7,6 +7,7 @@ using UnityEngine.Rendering.Universal;
 /// normalde yakın (oyuncu büyük görünür, arenanın yalnızca bir kısmı), hedef seçerken ya da sığınak çıkınca
 /// ("genel bakış") tüm arena görünür. Hesap <see cref="CameraFollowMath"/>'tedir; burası yalnızca kamera bağlantısıdır.
 /// Hedefi ve "genel bakış istendi mi" bilgisini tek kişilik ve ağ sahnesindeki küçük bağlayıcılar verir.
+/// Yazılan konum ekran pikseline yuvarlanır (takip yumuşak kalır, görüntü titremez). Kameraya ortam havası da eklenir.
 /// </summary>
 [DefaultExecutionOrder(100)] // Karakterler hareket ettikten sonra
 public class CameraFollow : MonoBehaviour
@@ -73,7 +74,17 @@ public class CameraFollow : MonoBehaviour
         if (!held) position = placed ? CameraFollowMath.Smooth(position, wanted, Time.unscaledDeltaTime, followSharpness) : wanted;
         placed = true;
 
-        transform.position = new Vector3(position.x, position.y, -10f);
+        // Kamera ekran pikseline oturur: sprite'lar zaten piksel ızgarasına yaslı (Pixel Snapping), aradaki alt-piksel kayması titretmesin.
+        Vector2 shown = CameraFollowMath.SnapToGrid(position, PixelStep());
+        transform.position = new Vector3(shown.x, shown.y, -10f);
+    }
+
+    /// <summary>Bir ekran pikselinin dünya birimi (sarsıntı da bununla ızgaraya oturur).</summary>
+    public float PixelStep() => pixelPerfect != null ? CameraFollowMath.ScreenPixelStep(pixelPerfect.assetsPPU, pixelPerfect.pixelRatio) : 0f;
+
+    void Awake()
+    {
+        AtmosphereDirector.Ensure(gameObject); // Işık, ortam havası ve ışık havuzu bu kamerada
     }
 
     void ApplyView(bool overview)

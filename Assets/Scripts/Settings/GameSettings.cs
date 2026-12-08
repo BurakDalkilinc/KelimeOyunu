@@ -56,6 +56,15 @@ public class GameSettings
     /// <summary>Sağ üstteki ölüm bildirimleri (kim kimi neyle eledi) gösterilsin mi?</summary>
     public bool killFeed = true;
 
+    /// <summary>
+    /// Grafik kalitesi (<see cref="GraphicsQuality"/>: 0 Düşük, 1 Orta, 2 Yüksek). -1 = henüz seçilmedi: ilk açılışta ekran kartına göre
+    /// otomatik seçilir (<see cref="GraphicsQualityRules.AutoPick"/>).
+    /// </summary>
+    public int graphicsQuality = GraphicsQualityRules.Unset;
+
+    /// <summary>Parlama (bloom) açık mı? Yalnızca Yüksek kalitede etkilidir.</summary>
+    public bool bloom = true;
+
     /// <summary>Dil kodu: "tr" ya da "en" (bkz. <see cref="Language"/>). İlk açılışta sistem dilinden seçilir.</summary>
     public string language = DefaultLanguage;
 
@@ -69,6 +78,7 @@ public class GameSettings
         language = Language.Normalize(language) ?? DefaultLanguage;
         screenShakeStrength = ClampVolume(screenShakeStrength);
         if (!EmoteInput.IsValidWheelKey(emoteWheelKey)) emoteWheelKey = DefaultEmoteWheelKey;
+        if (graphicsQuality < GraphicsQualityRules.Unset || graphicsQuality > (int)GraphicsQuality.High) graphicsQuality = GraphicsQualityRules.Unset;
         version = CurrentVersion;
     }
 

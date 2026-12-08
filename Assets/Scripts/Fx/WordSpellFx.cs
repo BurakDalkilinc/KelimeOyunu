@@ -201,6 +201,7 @@ public class WordSpellFx : MonoBehaviour
         if (!spell.HasWorldTarget) return;
 
         CreatureFx.Flash(spell.TargetWorld);
+        LightEmitter.Flash(spell.TargetWorld, "spell"); // Büyü varınca çevre bir an parlar
         Camera cam = Camera.main;
         if (cam == null) return;
         Vector3 viewport = cam.WorldToViewportPoint(spell.TargetWorld);

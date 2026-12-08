@@ -165,7 +165,7 @@ public class CharacterArmsVisual : MonoBehaviour
 
     void Place(SpriteStack piece, Vector2 offset, int order, Color tint)
     {
-        piece.transform.localPosition = new Vector3(offset.x, offset.y + Lift, 0f);
+        piece.transform.localPosition = new Vector3(offset.x, offset.y + Lift * SpriteStack.TiltScale, 0f); // 3/4 görünümde gövdeyle yükselir
         piece.Angle = angle;
         piece.SortingOrder = order;
         piece.SetTint(tint);
@@ -174,7 +174,7 @@ public class CharacterArmsVisual : MonoBehaviour
     void PlaceWeapon(Vector2 fist, Vector2 forward, int order, Color tint)
     {
         Vector2 at = fist + forward * WeaponForward;
-        weapon.transform.localPosition = new Vector3(at.x, at.y + Lift + WeaponLift, 0f);
+        weapon.transform.localPosition = new Vector3(at.x, at.y + (Lift + WeaponLift) * SpriteStack.TiltScale, 0f);
         weapon.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
         weapon.flipY = forward.x < 0f; // Sola bakarken baş aşağı durmasın
         weapon.sortingOrder = order;

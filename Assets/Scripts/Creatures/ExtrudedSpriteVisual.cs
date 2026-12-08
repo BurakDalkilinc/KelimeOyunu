@@ -98,6 +98,7 @@ public class ExtrudedSpriteVisual : MonoBehaviour
 
     void Build()
     {
+        if (FlipWithMovement) SoftShadow.Attach(gameObject); // Koşan yaratığın altında yumuşak gölge (alan simgesinde yok)
         Sprite sprite = source.sprite;
         float width = sprite.rect.width / sprite.pixelsPerUnit;
         lastPosition = transform.parent != null ? transform.parent.position : transform.position;
@@ -108,9 +109,14 @@ public class ExtrudedSpriteVisual : MonoBehaviour
         {
             shownSprite = sprite.name;
             stack = SpriteStack.Create(transform, "Voxel model", model, source.sortingOrder, width, 1f, 0.85f);
+            stack.Tilted = true; // 3/4 görünümde biraz yükselir
             stack.Angle = angle;
         }
-        else stack = SpriteStack.Create(transform, "Kalınlık", StackLibrary.Extrude(sprite, layerCount), source.sortingOrder, width, 1f, 0.68f);
+        else
+        {
+            stack = SpriteStack.Create(transform, "Kalınlık", StackLibrary.Extrude(sprite, layerCount), source.sortingOrder, width, 1f, 0.68f);
+            stack.Tilted = FlipWithMovement; // Alan simgesi yerde kalır
+        }
     }
 
     void OnDisable()

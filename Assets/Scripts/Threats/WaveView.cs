@@ -23,6 +23,7 @@ public class WaveView : MonoBehaviour
         sr.sprite = SpriteFactory.Square();
         sr.color = new Color(0.25f, 0.55f, 1f, 0.5f);
         sr.sortingOrder = 12;
+        UnlitSprite.Apply(sr); // Tehlike bandı ışıktan bağımsız okunur
 
         Place();
     }

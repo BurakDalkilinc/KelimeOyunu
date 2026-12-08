@@ -65,6 +65,7 @@ public class WeaponCrateView : MonoBehaviour
         ringRenderer.sprite = SpriteFactory.Circle();
         ringRenderer.color = ThreatText.GetZoneColor(ThreatSpec.CratesType);
         ringRenderer.sortingOrder = 2;
+        UnlitSprite.Apply(ringRenderer); // İniş alanı gece de okunur
 
         crate = new GameObject("Kutu").transform;
         crate.SetParent(transform, false);

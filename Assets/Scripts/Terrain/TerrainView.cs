@@ -33,6 +33,13 @@ public class TerrainView : MonoBehaviour
     const int LavaDepth = 3;
     const float Pixel = 1f / 16f;
 
+    /// <summary>Lav karosu ve yanan karo ışıklarının olay adları (lights.json "events").</summary>
+    const string LavaLightEvent = "lava_tile";
+    const string FireLightEvent = "fire_tile";
+
+    /// <summary>Lav ışıkları kaç karede bir konur (her iki eksende).</summary>
+    const int LavaLightSpacing = 2;
+
     /// <summary>
     /// Çatı karakterlerle aynı sıradadır; her evin çatısı evin güney kenarında duran tek bir grup olarak ekrandaki yüksekliğe göre
     /// sıralanır: evin önündekiler çatının önünde, içindekiler ve arkasındakiler çatının arkasında (görünmez) kalır.
@@ -71,6 +78,9 @@ public class TerrainView : MonoBehaviour
 
     /// <summary>Harita gizli mi (kırmızı ışık yarışında pist çizilirken arazi görünmez)?</summary>
     public bool Hidden { get; private set; }
+
+    /// <summary>Çizilen haritanın tema kimliği ("koy", "kar", "col"); harita yoksa null (ortam havası buna göre seçilir).</summary>
+    public string ThemeId => map != null ? map.Theme.Id : null;
 
     /// <summary>Haritanın bütün çizimlerini gizler ya da geri gösterir (karolar, evler, çatılar, alevler).</summary>
     public void SetHidden(bool hidden)
@@ -187,10 +197,11 @@ public class TerrainView : MonoBehaviour
     }
 
     /// <summary>Temanın resmi; yoksa köy temasındaki karşılığı (resim çizilmeden önce de oyun çökmeden çalışsın).</summary>
+    /// <summary>Resim (yoksa yedeği); Yüksek kalitede parlaklıktan hesaplanan normal map'iyle (tahta oyukları, taş çatlakları).</summary>
     static Sprite SpriteOr(string spriteName, string fallbackName)
     {
         Sprite sprite = SpriteLibrary.Get(spriteName);
-        return sprite != null ? sprite : SpriteLibrary.Get(fallbackName);
+        return SurfaceNormals.Lit(sprite != null ? sprite : SpriteLibrary.Get(fallbackName));
     }
 
     /// <summary>Animasyon kareleri; yoksa yedek resmin kareleri.</summary>
@@ -533,6 +544,7 @@ public class TerrainView : MonoBehaviour
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sortingOrder = FireOrder;
         go.AddComponent<SpriteAnimator>().SetFrames(SpriteLibrary.GetFrames("t_fire"));
+        LightEmitter.AttachEvent(go, FireLightEvent); // Yanan karo turuncu aydınlatır (alev sönünce kapanır)
         return go;
     }
 
@@ -549,6 +561,11 @@ public class TerrainView : MonoBehaviour
         var old = sr.GetComponent<SpriteAnimator>();
         if (old != null) Destroy(old);
 
+        // Lav havuzu ışık yayar (seyrek: her karede değil, bir atlayarak; havuz yine de bütünüyle aydınlanır).
+        bool lit = type == TileType.Lava && (x + y) % LavaLightSpacing == 0 && x % LavaLightSpacing == 0;
+        LightEmitter.Attach(sr.gameObject, lit ? LightCatalog.Rules.Event(LavaLightEvent) : null);
+
+        bool animated = false;
         switch (type)
         {
             case TileType.Path: sr.sprite = SpriteOr(theme.PathSprite, village.PathSprite); break;
@@ -569,12 +586,15 @@ public class TerrainView : MonoBehaviour
                 break;
             case TileType.Lava:
                 sr.gameObject.AddComponent<SpriteAnimator>().SetFrames(SpriteLibrary.GetFrames("t_lava"));
+                animated = true;
                 break;
             case TileType.FreezingWater:
                 sr.gameObject.AddComponent<SpriteAnimator>().SetFrames(FramesOr("t_water", "t_lava"));
+                animated = true;
                 break;
             case TileType.Quicksand:
                 sr.gameObject.AddComponent<SpriteAnimator>().SetFrames(FramesOr("t_quicksand", "t_lava"));
+                animated = true;
                 break;
             default:
                 bool alt = (x * 7 + y * 13) % 3 == 0;
@@ -582,6 +602,7 @@ public class TerrainView : MonoBehaviour
                 break;
         }
 
+        if (!animated) sr.sprite = SurfaceNormals.Lit(sr.sprite); // Yüksek kalitede kabartma (animasyonlu sıvılar hariç)
         ApplyDoorSprite(sr, x, y, type, theme);
         RefreshCliff(x, y); // Karonun resmi belli olduktan sonra: uçurum yüzü o resimden yapılır
     }

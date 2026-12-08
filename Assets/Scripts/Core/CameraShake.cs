@@ -17,6 +17,7 @@ public class CameraShake : MonoBehaviour
     float seed;
     Vector3 lastWritten;
     Vector3 lastOffset;
+    CameraFollow follow;
 
     /// <summary>Şu anki travma (0..1; deneme ve test için).</summary>
     public float TraumaValue => trauma.Value;
@@ -103,6 +104,8 @@ public class CameraShake : MonoBehaviour
         Vector2 offset = trauma.Offset(Time.unscaledTime, seed, config.cameraShakeFrequency, config.cameraShakeMaxOffset);
         offset += Vector2.ClampMagnitude(new Vector2(kickX.Value, kickY.Value), config.cameraKickMax);
         offset *= SettingsService.ScreenShakeScale;
+        if (follow == null) follow = GetComponent<CameraFollow>();
+        if (follow != null) offset = CameraFollowMath.SnapToGrid(offset, follow.PixelStep()); // Sarsıntı da ekran pikseline oturur
 
         lastOffset = new Vector3(offset.x, offset.y, 0f);
         lastWritten = basePosition + lastOffset;

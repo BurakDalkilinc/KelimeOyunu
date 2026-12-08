@@ -59,6 +59,7 @@ public class VehicleVisual : MonoBehaviour
             {
                 stack = SpriteStack.Create(transform, "Araç (katmanlı)", slices, body != null ? body.sortingOrder : CreatureSpriteScale.EntityOrder,
                                            WorldSize * 1.1f / parentScale);
+                stack.Tilted = true; // 3/4 görünümde biraz yükselir
                 car.sprite = null;
             }
             else car.sprite = string.IsNullOrEmpty(shownName) ? null : SpriteLibrary.Get(shownName);

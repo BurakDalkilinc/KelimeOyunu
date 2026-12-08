@@ -183,6 +183,7 @@ public class NetCreatureRenderer : MonoBehaviour
             view.Body.sprite = SpriteFactory.Circle();
             body.transform.localScale = Vector3.one * (s.Radius * 2f);
             view.Body.color = ZoneColor(s.Kind);
+            UnlitSprite.Apply(view.Body); // Uyarı alanı ışıktan bağımsız okunur
 
             if (frames.Length > 0)
             {
@@ -194,6 +195,8 @@ public class NetCreatureRenderer : MonoBehaviour
                 ExtrudedSpriteVisual.Attach(icon, 3, flipWithMovement: false); // Simge de kalın
             }
         }
+
+        LightEmitter.AttachForWord(view.Root, word); // Etiketinden ışık (ateş turuncu, iyileştirme yeşil...)
 
         if (s.Kind == CreatureKind.Sanctuary) // Kapibaranın güvenli alanı (yarıçap kelimeden, host ile aynı hesap)
             SanctuaryRingView.Attach(view.Root.transform, SanctuaryTag.RadiusFor(word, GameConfigLoader.Get()));

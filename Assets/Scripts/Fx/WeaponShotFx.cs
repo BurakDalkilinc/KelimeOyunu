@@ -29,6 +29,7 @@ public static class WeaponShotFx
         {
             PulseSprite.Spawn(muzzle, config.muzzleFlashColor, config.muzzleFlashSize * 0.5f, config.muzzleFlashSize * FlashGrowth,
                               FlashLife, Gore.AirOrder + 3);
+            LightEmitter.Flash(muzzle, "muzzle"); // Namlu alevi çevreyi bir an aydınlatır
             if (config.casingSize > 0f) EjectedCasing.Spawn(from, dir, config.casingSize);
         }
 

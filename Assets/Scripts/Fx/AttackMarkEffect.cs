@@ -72,6 +72,7 @@ public class AttackMarkEffect : MonoBehaviour
         mark.spriteRenderer.sprite = frames[0];
         mark.spriteRenderer.flipX = flip;
         mark.spriteRenderer.sortingOrder = Gore.AirOrder + 2; // Karakterlerin ve yaratıkların üstünde
+        UnlitSprite.Apply(mark.spriteRenderer); // Vuruş izi karanlıkta da görünür
         return mark;
     }
 

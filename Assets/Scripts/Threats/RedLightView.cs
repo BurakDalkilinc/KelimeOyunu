@@ -24,6 +24,7 @@ public class RedLightView : MonoBehaviour
     SpriteRenderer background, track, startLine, line, robot, glow;
     readonly List<SpriteRenderer> lanes = new List<SpriteRenderer>();
     LightPhase phase = LightPhase.None;
+    LightEmitter lampLight;
     bool visible;
     GUIStyle textStyle;
     Texture2D white;
@@ -52,6 +53,8 @@ public class RedLightView : MonoBehaviour
         if (tile != null) line.drawMode = SpriteDrawMode.Tiled;
 
         glow = Piece("Lamba ışığı", SpriteFactory.Circle(), 14, Color.clear);
+        lampLight = LightEmitter.AttachEvent(glow.gameObject, "red_light"); // Lamba yeşil/sarı/kırmızı yansır
+        if (lampLight != null) lampLight.enabled = false;
         robot = Piece("Lamba-robot", SpriteFactory.Square(), 15, Color.white);
 
         white = new Texture2D(1, 1);
@@ -97,6 +100,7 @@ public class RedLightView : MonoBehaviour
         Color color = ColorOf(light);
         float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * (light == LightPhase.Yellow ? 30f : 6f));
         glow.color = new Color(color.r, color.g, color.b, 0.45f * pulse);
+        if (lampLight != null) lampLight.ColorOverride = color;
     }
 
     void SetVisible(bool show)
@@ -104,6 +108,7 @@ public class RedLightView : MonoBehaviour
         if (show != visible) TerrainView.Active?.SetHidden(show); // Pist açıkken harita görünmez
         visible = show;
         foreach (SpriteRenderer piece in pieces) piece.enabled = show;
+        if (lampLight != null) lampLight.enabled = show;
     }
 
     void Place(RaceTrack raceTrack)

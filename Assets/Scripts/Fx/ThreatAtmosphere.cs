@@ -4,6 +4,8 @@ using UnityEngine;
 /// Büyük tehdidin "havası": uyarı süresince ekran giderek temanın rengine döner ve temaya uygun parçacıklar çıkar (kar, kül,
 /// kıvılcım, sis, kor); etki anında temanın renginde güçlü bir parlama ve kamera sarsıntısı olur, ton yavaşça söner.
 /// Tek kişilikte <see cref="ThreatDirector"/>, ağda <see cref="NetThreatRenderer"/> her kare durumu bildirir. Yalnızca görüntüdür.
+/// Işıklandırma açıkken (grafik kalitesi Orta/Yüksek) temanın asıl havasını <see cref="AtmosphereDirector"/> global ışıkla verir;
+/// o zaman ekran tonu hafifler (<see cref="GameConfig.threatOverlayWithLighting"/>). Ton katmanı ışıktan etkilenmez.
 /// </summary>
 public class ThreatAtmosphere : MonoBehaviour
 {
@@ -60,10 +62,17 @@ public class ThreatAtmosphere : MonoBehaviour
         flash = 0.9f;
         if (p != null) tint = Mathf.Max(tint, p.MaxTint);
         CameraShake.Shake(0.45f, 0.6f);
+        AtmosphereDirector.Instance?.Impact(fx); // Global ışık da temanın renginde parlar (Düşük ayarda etkisiz)
     }
 
     /// <summary>Etki parlamasının rengi (ekran arayüzündeki parlama bunu kullanır).</summary>
     public Color FlashColor => flashColor;
+
+    /// <summary>Süren (ya da sönmekte olan) tehdidin teması; yoksa null. Ortam havası bunu okur.</summary>
+    public string AmbientFx => preset != null && tint > 0.001f ? preset.Name : null;
+
+    /// <summary>Tehdit havasının ağırlığı (0..1): uyarı ilerledikçe artar, etkiden sonra yavaşça söner.</summary>
+    public float AmbientWeight => preset != null && preset.MaxTint > 0f ? Mathf.Clamp01(tint / preset.MaxTint) : 0f;
 
     void LateUpdate()
     {
@@ -87,16 +96,30 @@ public class ThreatAtmosphere : MonoBehaviour
             dim = FlickerDim * Random.Range(0.6f, 1f);
         dim = Mathf.MoveTowards(dim, 0f, FlickerRecover * Time.deltaTime);
 
+        // Işıklandırma açıksa havayı global ışık verir: ekran tonu ve titreme kararması hafifler (iki kez boyanmasın).
+        float overlayScale = OverlayScale();
+        float shownTint = tint * overlayScale;
+        float shownDim = dim * overlayScale;
+
         // Ton + parlama birlikte; parlama baskın.
         Color c = preset != null ? preset.Tint : Color.white;
         c = Color.Lerp(c, flashColor, flash);
-        c = Color.Lerp(c, Color.black, dim / Mathf.Max(0.01f, Mathf.Max(tint, flash) + dim));
-        c.a = Mathf.Clamp01(Mathf.Max(tint, flash) + dim);
+        c = Color.Lerp(c, Color.black, shownDim / Mathf.Max(0.01f, Mathf.Max(shownTint, flash) + shownDim));
+        c.a = Mathf.Clamp01(Mathf.Max(shownTint, flash) + shownDim);
         overlay.color = c;
         overlay.enabled = c.a > 0.003f;
 
         FitOverlay();
         if (reported && preset != null) SpawnParticles();
+    }
+
+    /// <summary>Ekran tonunun çarpanı: ışıklandırma açık ve temanın ortam havası tanımlıysa azalır, değilse 1.</summary>
+    float OverlayScale()
+    {
+        if (preset == null || !GraphicsQualityRules.Lighting(SettingsService.Graphics)) return 1f;
+        if (LightCatalog.Rules.ThreatAmbient(preset.Name) == null) return 1f;
+        GameConfig config = GameConfigLoader.Get();
+        return config != null ? Mathf.Clamp01(config.threatOverlayWithLighting) : 1f;
     }
 
     void BuildOverlay()
@@ -106,6 +129,7 @@ public class ThreatAtmosphere : MonoBehaviour
         overlay = go.AddComponent<SpriteRenderer>();
         overlay.sprite = SpriteFactory.Square();
         overlay.sortingOrder = OverlayOrder;
+        UnlitSprite.Apply(overlay); // Ton katmanı ışıktan etkilenmez (gece kendi rengini korur)
         overlay.enabled = false;
     }
 

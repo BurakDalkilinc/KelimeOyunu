@@ -70,7 +70,9 @@ public class NameTagView : MonoBehaviour
 
         // Yazı tipi pikselinin ızgarasına oturt: karakter yumuşak kayarken harfler yarım piksele düşüp titremesin.
         float pixel = config.nameTagPixelSize;
-        Vector3 at = transform.position + Vector3.up * config.nameTagHeight;
+        // 3/4 görünümde gövde yükselir: etiket de biraz yukarı kalkar, başın üstünde kalsın.
+        float tiltLift = 1f + (SpriteStack.TiltScale - 1f) * config.nameTagTiltFollow;
+        Vector3 at = transform.position + Vector3.up * (config.nameTagHeight * tiltLift);
         root.transform.position = new Vector3(Mathf.Round(at.x / pixel) * pixel, Mathf.Round(at.y / pixel) * pixel, 0f);
     }
 
