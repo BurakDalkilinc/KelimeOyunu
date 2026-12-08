@@ -14,7 +14,7 @@ public class BrutalPackTests
 
         public PlayerState Add(int id, Vector2 position)
         {
-            var player = new PlayerState(id, "P" + id, 3);
+            var player = new PlayerState(id, "P" + id, 100);
             players.Add(player);
             positions[id] = position;
             return player;
@@ -58,7 +58,7 @@ public class BrutalPackTests
         Assert.IsTrue(MeleeRules.IsMelee(bat));
         Assert.IsFalse(MeleeRules.IsMelee(pistol));
         Assert.Greater(pistol.stats.count, 1, "tabanca birkaç mermili");
-        Assert.AreEqual(1, MeleeRules.Damage(pistol));
+        Assert.AreEqual(34, MeleeRules.Damage(pistol));
     }
 
     [Test]
@@ -78,7 +78,7 @@ public class BrutalPackTests
         Assert.IsTrue(front.IsAlive, "apply false vurmaz");
 
         MeleeRules.Strike(me, Vector2.zero, Vector2.right, sword, world, config, true, victims);
-        Assert.AreEqual(1, front.Health.Current, "tek vuruş 2 hasar: 3 canlı oyuncu ayakta kalır");
+        Assert.AreEqual(33, front.Health.Current, "tek vuruş 67 hasar: 100 canlı oyuncu ayakta kalır");
         MeleeRules.Strike(me, Vector2.zero, Vector2.right, sword, world, config, true, victims);
         Assert.IsFalse(front.IsAlive, "ikinci vuruşta elenir");
         Assert.IsTrue(behind.IsAlive);
@@ -149,12 +149,12 @@ public class BrutalPackTests
         var world = new FakeWorld();
         PlayerState first = world.Add(1, new Vector2(1f, 0f));
         PlayerState second = world.Add(2, new Vector2(4f, 0f));
-        first.TakeDamage(2); // tek can kaldı
+        first.TakeDamage(67); // tek vuruşluk can kaldı
 
         var word = new WordEntry
         {
             id = "kurt", display = "Kurt", category = WordEntry.CategoryAttack, scope = WordEntry.ScopeTarget,
-            tags = new string[0], stats = new WordStats { damage = 1, speed = 4f, duration = 20f, radius = 0.4f },
+            tags = new string[0], stats = new WordStats { damage = 34, speed = 4f, duration = 20f, radius = 0.4f },
         };
         CreatureModel wolf = CreatureFactory.CreateAttack(word, first, Vector2.zero, config, arena, 0, 1);
         wolf.Locator = world;
@@ -162,11 +162,11 @@ public class BrutalPackTests
         Assert.IsTrue(wolf.Persistent && wolf.TargetsNearest && wolf.RetargetsWhenTargetDies);
 
         var hits = new List<CreatureHit>();
-        for (int i = 0; i < 600 && second.Health.Current == 3; i++)
+        for (int i = 0; i < 600 && second.Health.Current == 100; i++)
             CreatureDriver.Advance(wolf, 1f / 60f, world, config, hits, null);
 
         Assert.IsFalse(first.IsAlive, "ilk kurban elendi");
-        Assert.Less(second.Health.Current, 3, "sonra sıradakine geçip ona da saldırdı");
+        Assert.Less(second.Health.Current, 100, "sonra sıradakine geçip ona da saldırdı");
         Assert.IsFalse(wolf.IsFinished);
     }
 

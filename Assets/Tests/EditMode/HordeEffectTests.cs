@@ -99,7 +99,7 @@ public class HordeEffectTests
         {
             Assert.IsTrue(zombie.Persistent, "undead: kalıcı vuruş");
             Assert.AreEqual(2.5f, zombie.Speed, 0.001f);   // words.json: speed 2.5
-            Assert.AreEqual(1, zombie.Damage);
+            Assert.AreEqual(34, zombie.Damage);
             Assert.AreEqual(10f, zombie.LifeLeft, 0.001f); // words.json: duration 10
             Assert.IsNotNull(zombie.Target);
         }
@@ -259,8 +259,8 @@ public class HordeEffectTests
     public void Strike_AndTrap_AlsoSkipProtectedPlayers()
     {
         var world = new FakeWorld();
-        var housed = world.Add(1, Vector2.zero);
-        var other = world.Add(2, new Vector2(0.5f, 0f));
+        var housed = world.Add(1, Vector2.zero, health: 100);
+        var other = world.Add(2, new Vector2(0.5f, 0f), health: 100);
         var protection = new FakeProtection();
         protection.Protected.Add(housed.Id);
 
@@ -269,8 +269,8 @@ public class HordeEffectTests
         fist.Protection = protection;
         fist.TickStrike(2f, world, 0.5f, new List<CreatureHit>());
 
-        Assert.AreEqual(3, housed.Health.Current);
-        Assert.AreEqual(2, other.Health.Current);
+        Assert.AreEqual(100, housed.Health.Current);
+        Assert.AreEqual(66, other.Health.Current);
     }
 
     // ---- Süre ve bitiş ----

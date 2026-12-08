@@ -10,6 +10,7 @@ Vuruş izi efektleri: fx_<claw|bite|slash|punch|stomp|hit>_0..3.png (4 kare, dü
 Çalıştırma (proje klasöründen):
     python Tools/GeneratePixelArt.py              (her şey + normal map'ler)
     python Tools/GeneratePixelArt.py --normals    (yalnızca normal map'ler: elle çizim ekledikten sonra)
+    python Tools/GeneratePixelArt.py --wounds     (yalnızca karakter yaraları: Stacks/char_wound_*.png)
 Her PNG'nin ışık için "_n.png" normal map eşi de üretilir (Görsel derinlik Aşama 2a); elle düzenleme gerekmez.
 
 Çıktı: Assets/Resources/Sprites/*.png
@@ -4989,6 +4990,8 @@ def save_normal_maps():
         for file in sorted(os.listdir(folder)):
             if not file.endswith(".png") or is_normal_map(file):
                 continue
+            if file.startswith("char_wound_"):
+                continue                    # Yaraların normal map'i gövdeninkinden (save_wound_stacks)
             img = Image.open(os.path.join(folder, file)).convert("RGBA")
             rows = _rows_bottom_up(img)
             if strip:
@@ -5000,6 +5003,162 @@ def save_normal_maps():
             _save_rows(normals, os.path.join(folder, file[:-4] + NORMAL_SUFFIX + ".png"))
             made += 1
     return made
+
+
+# ================= Yaralar (karakterin üstüne binen katmanlar) =================
+# Karakterin katmanlı gövdesiyle (make_char_stack) aynı 8 dilim, aynı 16x16 tuval. Yalnızca yara pikselleri dolu, gerisi saydam;
+# oyunda her dilimin hemen üstüne boyanmadan çizilir (SpriteStack.SetOverlay), karakterin rengi ve adı okunur kalır.
+# Seviye 1 (can 75-51) hafif, 2 (50-26) kötü, 3 (25-1) çizgi film tarzı parçalanma. "c" ekli olanlar "Kan ve yaralar: Çizgi film"
+# ayarı içindir: kan yok, organ yok; yama, yara bandı, dikiş ve yırtık. "bandage" iyileşince kısa süre görünen sargıdır.
+# Açılar gövde merkezinden derece: 0 = ön (gözler), +90 / -90 = yanlar, 180 = arka. Resim y'si aşağı doğrudur.
+CHAR_SLICE_R = [5.0, 5.4, 5.8, 5.8, 5.8, 5.4, 4.6, 3.2]
+CHAR_EYES = {(11, 4), (12, 4), (11, 5), (12, 5), (11, 6), (12, 6), (11, 9), (12, 9), (11, 10), (12, 10), (11, 11), (12, 11),
+             (13, 5), (13, 6), (13, 9), (13, 10)}
+BONE = (246, 240, 222)
+GUT = (238, 132, 150)
+GUT_D = (196, 82, 108)
+BRUISE = (122, 74, 140)
+BAND = (240, 196, 150)
+BAND_D = (205, 150, 108)
+WOUND_IN = (74, 14, 22)
+
+
+def _wound_slices():
+    return [Canvas() for _ in CHAR_SLICE_R]
+
+
+def _w_put(cvs, i, x, y_, c, rim=None):
+    """Dilimin gövdesi içindeyse boyar (gözlerin üstüne yara konmaz). rim verilirse yalnızca kenardan o kadar içerisi."""
+    if not (0 <= i < len(cvs)) or not (0 <= x < 16 and 0 <= y_ < 16):
+        return
+    d = math.hypot(x - 7.5, y_ - 7.5)
+    r_ = CHAR_SLICE_R[i]
+    if d > r_ + 0.15 or (rim is not None and d < r_ - rim):
+        return
+    if 3 <= i <= 4 and (x, y_) in CHAR_EYES:
+        return
+    cvs[i].set(x, y_, c)
+
+
+def _w_arc(cvs, i, a0, a1, c, rim=1.2, every=1, phase=0):
+    """Dilimin kenarında a0..a1 derece arasındaki pikseller (every > 1 ise aralıklı: kaburga, dikiş)."""
+    k = 0
+    for y_ in range(16):
+        for x in range(16):
+            a = math.degrees(math.atan2(y_ - 7.5, x - 7.5))
+            if a0 <= a <= a1 or a0 <= a + 360 <= a1:
+                if (k + phase) % every == 0:
+                    _w_put(cvs, i, x, y_, c, rim)
+                k += 1
+
+
+def _w_line(cvs, i, pts, c):
+    for x, y_ in pts:
+        _w_put(cvs, i, x, y_, c)
+
+
+def _wound_light(cvs, cartoon):
+    if cartoon:
+        _w_line(cvs, 6, [(4, 6), (5, 5)], g)                        # Toz izi
+        _w_line(cvs, 7, [(6, 8)], g)
+    else:
+        _w_line(cvs, 6, [(4, 7), (5, 6), (6, 5)], r)                # Tepede çizik
+        _w_line(cvs, 7, [(7, 9), (8, 8)], r)
+        _w_arc(cvs, 5, 100, 118, r)                                 # Yanda çizik
+        _w_arc(cvs, 4, -30, -12, r, every=2)                        # Önde çizik
+        _w_arc(cvs, 2, -140, -118, BRUISE)                          # Morluk
+        _w_arc(cvs, 3, -136, -122, BRUISE)
+    _w_arc(cvs, 3, 52, 72, BAND)                                    # Yanakta yara bandı
+    _w_arc(cvs, 4, 52, 72, BAND)
+    _w_arc(cvs, 3, 60, 64, BAND_D)
+
+
+def _wound_bad(cvs, cartoon):
+    _wound_light(cvs, cartoon)
+    _w_arc(cvs, 2, -42, -18, BRUISE)                                # Gözün altı mor
+    if not cartoon:
+        _w_arc(cvs, 2, 18, 42, BRUISE)
+    for i in (1, 2):                                                # Sargı (arka yanda)
+        _w_arc(cvs, i, 130, 215, W)
+    if cartoon:
+        _w_line(cvs, 6, [(9, 4), (10, 4), (9, 5), (10, 5)], B)      # Yama + dikiş köşeleri
+        _w_line(cvs, 6, [(9, 4), (10, 5)], K)
+        _w_arc(cvs, 5, -100, -60, K, every=2)                       # Yırtık kumaş (zikzak)
+        _w_arc(cvs, 4, -96, -64, K, every=2, phase=1)
+    else:
+        _w_arc(cvs, 1, 150, 175, R, every=2)                        # Sargıdan kan sızar
+        _w_arc(cvs, 2, 160, 190, R, every=3)
+        _w_line(cvs, 7, [(6, 9), (7, 8), (8, 7), (9, 6)], WOUND_IN)  # Yırtık (tepeden yana)
+        _w_line(cvs, 7, [(6, 8), (7, 7), (8, 6)], R)
+        _w_line(cvs, 6, [(5, 10), (4, 11), (10, 5), (11, 4)], R)
+        _w_arc(cvs, 5, 20, 45, WOUND_IN)                            # Yanda yırtık
+        _w_arc(cvs, 4, 22, 43, R)
+        _w_arc(cvs, 5, -100, -60, R, every=2)                       # Kan lekeleri
+        _w_arc(cvs, 4, -96, -64, r, every=3)
+
+
+def _wound_brutal(cvs, cartoon):
+    _wound_bad(cvs, cartoon)
+    if cartoon:
+        for i in (1, 2, 3, 4):                                      # Büyük dikişli yama (organ yok)
+            _w_arc(cvs, i, 62, 112, Y if i % 2 else O)
+            _w_arc(cvs, i, 70, 104, K, every=3, phase=i)            # X dikişler
+        _w_line(cvs, 7, [(6, 6), (8, 8), (8, 6), (6, 8)], K)        # Tepede çapraz yara bandı
+        _w_line(cvs, 7, [(7, 7)], BAND)
+        _w_arc(cvs, 6, 150, 210, K, every=2)                        # Daha çok yırtık
+        return
+    for i in (1, 2, 3, 4, 5):                                       # Açık yara: kenar kan, içi koyu (yandan bakınca kocaman)
+        _w_arc(cvs, i, 40, 140, R, rim=1.8)
+        _w_arc(cvs, i, 48, 132, WOUND_IN, rim=2.6)
+    _w_arc(cvs, 6, 55, 125, R, rim=1.4)                             # Yara tepeden de görünsün
+    _w_arc(cvs, 6, 65, 115, WOUND_IN, rim=1.0)
+    for i in (2, 4):                                                # Kaburgalar (çizgi film: bembeyaz, abartılı)
+        _w_arc(cvs, i, 52, 128, BONE, rim=1.6)
+        _w_arc(cvs, i, 60, 120, W, rim=1.0, every=3)
+    for i in (1, 3, 5):                                             # Bağırsak (pembe kıvrım)
+        _w_arc(cvs, i, 55, 125, GUT, rim=1.6)
+        _w_arc(cvs, i, 58, 122, GUT_D, rim=1.6, every=2, phase=i)
+    _w_arc(cvs, 0, 60, 120, GUT, rim=1.6)                           # Sarkan bağırsak ucu
+    _w_arc(cvs, 0, 75, 105, GUT_D, rim=1.0)
+    for i in range(1, 6):                                           # Tepeden süzülen kan
+        _w_arc(cvs, i, -158, -148, R)
+    _w_line(cvs, 7, [(6, 6), (7, 6), (8, 7), (8, 8)], WOUND_IN)     # Tepede derin yarık
+    _w_line(cvs, 6, [(4, 9), (5, 9), (10, 4), (11, 5)], R)
+
+
+def _bandage(cvs):
+    for i in (5, 6):                                                # Başı saran sargı
+        _w_arc(cvs, i, -180, 180, W, rim=1.0)
+    _w_arc(cvs, 5, 140, 160, w)
+    _w_line(cvs, 6, [(3, 8)], P)                                    # Çengelli iğne
+
+
+def save_wound_stacks():
+    """Yara katmanlarını (char_wound_1..3, çizgi film 1c..3c, sargı) ve normal map'lerini (gövdeninkinden) yazar."""
+    made = {}
+    for level, fn in ((1, _wound_light), (2, _wound_bad), (3, _wound_brutal)):
+        for cartoon in (False, True):
+            cvs = _wound_slices()
+            fn(cvs, cartoon)
+            made["char_wound_%d%s" % (level, "c" if cartoon else "")] = cvs
+    cvs = _wound_slices()
+    _bandage(cvs)
+    made["char_wound_bandage"] = cvs
+    body_normal = os.path.join(STACK_OUT, "char" + NORMAL_SUFFIX + ".png")
+    body_n = Image.open(body_normal).convert("RGBA") if os.path.exists(body_normal) else None
+    for name, slices in made.items():
+        save_stack(slices, name)
+        if body_n is None:
+            continue
+        # Normal map: yara gövdenin yüzeyinde durur, ışığı gövdeyle aynı alsın (gövdenin normal map'inden, yara pikselleriyle sınırlı).
+        img = Image.open(os.path.join(STACK_OUT, name + ".png")).convert("RGBA")
+        out = Image.new("RGBA", img.size, (128, 128, 255, 255))
+        for yy in range(img.height):
+            for xx in range(img.width):
+                if img.getpixel((xx, yy))[3] > 0 and xx < body_n.width:
+                    out.putpixel((xx, yy), body_n.getpixel((xx, yy)))
+        out.save(os.path.join(STACK_OUT, name + NORMAL_SUFFIX + ".png"))
+    return len(made)
 
 
 def main():
@@ -5113,11 +5272,14 @@ def main():
         voxels += 4
     print("Üretildi:", len(animated) * 2 + len(attack_frames) * 2 + len(static) + len(FX) * 4, "PNG ->", OUT, "+", len(stacks) + voxels, "katmanlı nesne ->", STACK_OUT)
     print("Normal map:", save_normal_maps(), "dosya (_n.png)")
+    print("Yara katmanı:", save_wound_stacks())
 
 
 if __name__ == "__main__":
     import sys
-    if "--normals" in sys.argv:
+    if "--wounds" in sys.argv:
+        print("Yara katmanı:", save_wound_stacks())                # Yalnızca karakter yaraları (char_wound_*)
+    elif "--normals" in sys.argv:
         print("Normal map:", save_normal_maps(), "dosya (_n.png)")   # Yalnızca normal map'ler (çizimlere dokunmaz)
     else:
         main()

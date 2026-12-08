@@ -24,6 +24,18 @@ public static class SettingsText
     public static string KillFeed => Loc.T("settings.kill_feed");
     public static string GraphicsQualityLabel => Loc.T("settings.graphics_quality");
     public static string Bloom => Loc.T("settings.bloom");
+    public static string BloodLabel => Loc.T("settings.blood");
+
+    /// <summary>Kan ayarının adı: "Tam", "Çizgi film", "Kapalı".</summary>
+    public static string BloodName(BloodMode mode)
+    {
+        switch (mode)
+        {
+            case BloodMode.Cartoon: return Loc.T("settings.blood_cartoon");
+            case BloodMode.Off: return Loc.T("settings.blood_off");
+            default: return Loc.T("settings.blood_full");
+        }
+    }
 
     /// <summary>Kalite seviyesinin adı: "Düşük", "Orta", "Yüksek".</summary>
     public static string QualityName(GraphicsQuality quality)

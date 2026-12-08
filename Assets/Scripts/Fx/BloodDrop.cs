@@ -17,12 +17,24 @@ public class BloodDrop : MonoBehaviour
     bool leavesStain = true;
 
     /// <summary>
-    /// Damla fırlatır. <paramref name="color"/> verilirse kan yerine o renktir (kıvılcım, duman);
+    /// Damla fırlatır. <paramref name="color"/> verilirse kan yerine o renktir (kıvılcım, duman); verilmezse kandır ve
+    /// "Kan ve yaralar" ayarına uyar (Kapalı'da damla çıkmaz, null döner).
     /// <paramref name="stain"/> false ise yere değince leke bırakmadan kaybolur.
     /// </summary>
     public static BloodDrop Spawn(Vector2 at, Vector2 velocity, float height, float upSpeed, float size = 0f,
                                   Color? color = null, bool stain = true)
     {
+        if (color == null) // Kan: "Kan ve yaralar" ayarı (Çizgi film'de leke bırakmayan yıldız, Kapalı'da hiç)
+        {
+            BloodMode mode = SettingsService.Blood;
+            if (mode == BloodMode.Off) return null;
+            if (mode == BloodMode.Cartoon)
+            {
+                color = Color.Lerp(GameConfigLoader.Get().woundStarColor, Color.white, Random.value * 0.4f);
+                stain = false;
+            }
+        }
+
         var go = new GameObject("Kan");
         var drop = go.AddComponent<BloodDrop>();
         drop.ground = at;

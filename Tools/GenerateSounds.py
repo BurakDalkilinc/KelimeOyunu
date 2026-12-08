@@ -5,7 +5,7 @@ Yalnizca Python standart kutuphanesiyle (wave, struct, math, random, array) efek
 44100 Hz 16-bit mono WAV olarak Assets/Resources/Audio/ altina yazar. Internetten hicbir sey indirmez.
 Sabit random seed kullanir: tekrar calistirinca birebir ayni dosyalar cikar.
 
-Kullanim (proje klasorunde):  python Tools/GenerateSounds.py
+Kullanim (proje klasorunde):  python Tools/GenerateSounds.py   (tek ses: --only sfx_wound_tear)
 Bir sesi begenmezsen ayni adli WAV dosyasini kendi sesinle degistirebilirsin; oyun ada gore yukler.
 """
 
@@ -549,6 +549,20 @@ def sfx_hitmarker(rng):
     return buf
 
 
+def sfx_wound_tear(rng):
+    """Yara esigi gecildi: kumas yirtilir gibi kesik kesik 'cirrt' + cizgi film 'vicik' (asagi kayan boguk ton)."""
+    buf = silence(0.32)
+    t = 0
+    for k in range(9):                                   # Yirtilma: kisa, giderek seyrelen gurultu patlamalari
+        dur = 0.012 + rng.uniform(0.0, 0.012)
+        mix_into(buf, noise(dur, rng, attack=0.001, release=dur * 0.6, cutoff=2600 + k * 250, hold=2, gain=0.9 - k * 0.06), t)
+        t += seconds(dur + 0.006 + k * 0.002)
+    squelch = seconds(0.06)
+    mix_into(buf, tone(260, 0.2, "sine", attack=0.003, release=0.16, slide_to=70, gain=0.7), squelch)        # vicik
+    mix_into(buf, tone(520, 0.06, "triangle", attack=0.002, release=0.05, slide_to=180, gain=0.25), squelch)
+    return buf
+
+
 EFFECTS = [
     ("sfx_dice_roll", sfx_dice_roll), ("sfx_dice_land", sfx_dice_land), ("sfx_key", sfx_key),
     ("sfx_word_ok", sfx_word_ok), ("sfx_word_bad", sfx_word_bad), ("sfx_spawn", sfx_spawn),
@@ -559,7 +573,7 @@ EFFECTS = [
     ("sfx_eliminated", sfx_eliminated), ("sfx_victory", sfx_victory), ("sfx_defeat", sfx_defeat),
     ("sfx_ui_click", sfx_ui_click), ("sfx_book_page", sfx_book_page),
     ("sfx_shot", sfx_shot), ("sfx_shot_bow", sfx_shot_bow), ("sfx_shot_throw", sfx_shot_throw), ("sfx_shot_zap", sfx_shot_zap),
-    ("sfx_hitmarker", sfx_hitmarker),
+    ("sfx_hitmarker", sfx_hitmarker), ("sfx_wound_tear", sfx_wound_tear),
 ]
 
 
@@ -817,8 +831,13 @@ def music_threat(rng):
 MUSIC = [("music_menu", music_menu), ("music_match", music_match), ("music_threat", music_threat)]
 
 
-def main():
+def main(only=None):
     os.makedirs(OUT_DIR, exist_ok=True)
+    if only:                                             # Yalnizca bir ses: python Tools/GenerateSounds.py --only sfx_wound_tear
+        for name, make in EFFECTS + EMOTE_EFFECTS:
+            if name == only:
+                write_wav(name, make(random.Random(f"{SEED}-{name}")))
+        return
     for name, make in EFFECTS + EMOTE_EFFECTS:
         # Kenney "Digital Audio" (CC0) .ogg ile değiştirilen sesler yeniden üretilmez:
         # aynı adda .wav olursa Resources.Load hangisini alacağını bilemez.
@@ -830,4 +849,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None)

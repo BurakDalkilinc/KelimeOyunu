@@ -102,9 +102,9 @@ public class WeaponCrateTests
         }
     }
 
-    [TestCase("ejderha", 12)]
-    [TestCase("anka_kusu", 8)]
-    [TestCase("ates_devi", 15)]
+    [TestCase("ejderha", 400)]
+    [TestCase("anka_kusu", 267)]
+    [TestCase("ates_devi", 500)]
     public void Words_SingleCreatureThreats_AreShootable_WithHealth_AndDropCrates(string id, int hp)
     {
         WordEntry word = words.FindById(id);
@@ -318,13 +318,13 @@ public class WeaponCrateTests
     {
         var world = new FakeWorld();
         PlayerState shooter = world.Add(1, Vector2.zero);
-        PlayerState target = world.Add(2, new Vector2(4f, 0f));
+        PlayerState target = world.Add(2, new Vector2(4f, 0f), health: 100);
 
         CreatureModel bullet = WeaponFire.Build(shooter, words.FindById("tufek"), Vector2.zero, Vector2.right, config, arena);
         var hits = new List<CreatureHit>();
         for (int i = 0; i < 120 && !bullet.IsFinished; i++) CreatureDriver.Advance(bullet, 1f / 60f, world, config, hits, null);
 
-        Assert.AreEqual(1, target.Health.Current, "Tüfek 2 hasar verir");
+        Assert.AreEqual(33, target.Health.Current, "Tüfek 67 hasar verir");
         Assert.AreEqual(1, world.Pushes.Count, "Normal mermi de vurduğunu hafifçe iter");
         Assert.AreEqual(config.bulletHitPush, world.Pushes[0].magnitude, 0.001f, "Kutu silahının itişi değil, yalnızca isabet itişi");
     }
@@ -343,8 +343,8 @@ public class WeaponCrateTests
         Assert.IsTrue(dragon.IsShootable);
         Assert.IsFalse(dragon.IsBoss);
         Assert.IsTrue(dragon.HasHealthBar);
-        Assert.AreEqual(12, dragon.BossMaxHealth);
-        StringAssert.EndsWith("12/12", BossRules.Label(dragon));
+        Assert.AreEqual(400, dragon.BossMaxHealth);
+        StringAssert.EndsWith("400/400", BossRules.Label(dragon));
     }
 
     [Test]
@@ -360,7 +360,7 @@ public class WeaponCrateTests
         var hits = new List<CreatureHit>();
         for (int i = 0; i < 120 && !bullet.IsFinished; i++) CreatureDriver.Advance(bullet, 1f / 60f, world, config, hits, null, creatures);
 
-        Assert.AreEqual(10, dragon.BossHealth, "Tüfek tehdide tam hasar (2) verir");
+        Assert.AreEqual(333, dragon.BossHealth, "Tüfek tehdide tam hasar (67) verir");
         Assert.IsFalse(dragon.IsFinished);
         Assert.IsNull(bullet.KilledCreature);
         Assert.AreEqual(0, world.Pushes.Count, "Mermi ejderhada durur");
@@ -393,7 +393,7 @@ public class WeaponCrateTests
         PlayerState hitter = world.Add(1, Vector2.zero);
         CreatureModel dragon = Dragon(hitter, new Vector2(config.shoveRange * 0.5f, 0f));
         Assert.AreEqual(0, BossRules.HitBosses(new[] { dragon }, hitter, Vector2.zero, Vector2.right, config, apply: true));
-        Assert.AreEqual(12, dragon.BossHealth);
+        Assert.AreEqual(400, dragon.BossHealth);
     }
 
     // ---- Botlar ----

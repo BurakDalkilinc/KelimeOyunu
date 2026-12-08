@@ -2,11 +2,9 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Ekranın sol üstünde bu bilgisayardaki oyuncunun canını yazar ("Can: 3 / 3").
-/// Yalnızca gösterir; can hesabı <see cref="Health"/> sınıfındadır. Oyuncu ağda maç başlayınca belli olur,
-/// bu yüzden her karede okunur. Vuruş hissi: yerel oyuncu vurulunca yazı kısa süre sallanıp kırmızı yanar, can düşükken
-/// kalp atışıyla kırmızıya nabız atar (zamanlama <see cref="HitFeelDirector"/>'de).
-/// Sol üst piksel gösterge (<see cref="PlayerHud"/>) açıkken gizlenir; o zaman can kalplerle gösterilir. Yedek olarak durur.
+/// Eski düz yazı göstergesi (yedek): can sayısı gösterilmez (ne kadar yaralı olduğun karakterin üstünden anlaşılır,
+/// <see cref="WoundVisual"/>); yalnızca elenince "Elendin: hayalet olarak izliyorsun" yazar. Can düşükken yazı kalp atışıyla
+/// kırmızıya nabız atar (zamanlama <see cref="HitFeelDirector"/>'de). Sol üst piksel gösterge (<see cref="PlayerHud"/>) açıkken gizlenir.
 /// </summary>
 public class HealthDisplay : MonoBehaviour
 {
@@ -46,7 +44,7 @@ public class HealthDisplay : MonoBehaviour
         }
 
         Health health = player.Health;
-        label.text = health.Current > 0 ? Loc.F("health.value", health.Current, health.Max) : Loc.T("health.ghost");
+        label.text = health.Current > 0 ? string.Empty : Loc.T("health.ghost"); // Can sayısı hiçbir yerde yazmaz
         ApplyHurtFeel();
     }
 

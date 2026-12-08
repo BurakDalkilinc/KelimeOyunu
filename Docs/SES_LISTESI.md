@@ -69,3 +69,4 @@ Kısa tut: 1-3 sn ideal.
 | 58 | Emote: ağla (hıçkırık) | cartoon sob | `sfx_emote_cry` | ✅ sfx_emote_cry (üretilmiş) |
 | 59 | Emote: ölü taklidi (düşen düdük + pof) | slide whistle fall | `sfx_emote_play_dead` | ✅ sfx_emote_play_dead (üretilmiş) |
 | 60 | Dans yumrukla kesilince plak cızırtısı | record scratch | `sfx_record_scratch` | ✅ sfx_record_scratch (üretilmiş) |
+| 61 | Yara eşiği geçilince yırtılma (yırtık + vıcık) | flesh tear, squelch | `sfx_wound_tear` | ✅ sfx_wound_tear (üretilmiş) |

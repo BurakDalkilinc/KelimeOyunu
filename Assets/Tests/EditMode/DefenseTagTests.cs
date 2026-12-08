@@ -159,16 +159,16 @@ public class DefenseTagTests
     public void Strike_AbsorbedByShield_ForShieldedPlayersOnly()
     {
         var world = new FakeWorld();
-        var shielded = world.Add(1, new Vector2(1f, 0f));
-        var plain = world.Add(2, new Vector2(-1f, 0f));
+        var shielded = world.Add(1, new Vector2(1f, 0f), health: 100);
+        var plain = world.Add(2, new Vector2(-1f, 0f), health: 100);
         shielded.Status.ApplyShield(1, 30f);
         var fist = CreatureFactory.CreateAttack(Real("yumruk"), shielded, Vector2.zero, config, arena);
         fist.PlaceAt(Vector2.zero);
 
         fist.TickStrike(1.5f, world, PlayerRadius, new List<CreatureHit>());
 
-        Assert.AreEqual(3, shielded.Health.Current);
-        Assert.AreEqual(2, plain.Health.Current);
+        Assert.AreEqual(100, shielded.Health.Current);
+        Assert.AreEqual(66, plain.Health.Current);
     }
 
     [Test]
@@ -188,17 +188,17 @@ public class DefenseTagTests
     [Test]
     public void Can_FromRealWords_HealsOneAndNeverAboveMax()
     {
-        var writer = NewPlayer(health: 3);
+        var writer = NewPlayer(health: 100);
         ApplyWord("can", writer);
-        Assert.AreEqual(3, writer.Health.Current, "Zaten tam can");
+        Assert.AreEqual(100, writer.Health.Current, "Zaten tam can");
 
-        writer.Health.TakeDamage(2);
+        writer.Health.TakeDamage(67);
         ApplyWord("can", writer);
-        Assert.AreEqual(2, writer.Health.Current);
+        Assert.AreEqual(67, writer.Health.Current);
 
         ApplyWord("can", writer);
         ApplyWord("can", writer);
-        Assert.AreEqual(3, writer.Health.Current);
+        Assert.AreEqual(100, writer.Health.Current);
     }
 
     [Test]
@@ -335,13 +335,13 @@ public class DefenseTagTests
     [Test]
     public void FlyingCreature_HitsAFlyingPlayer()
     {
-        var target = NewPlayer();
+        var target = NewPlayer(health: 100);
         target.Status.ApplyFlight(5f, 1.2f);
         var ari = CreatureFactory.CreateAttack(Real("ari"), target, new Vector2(4f, 0f), config, arena);
 
         Assert.IsTrue(ari.IsFlying);
         Assert.IsTrue(ari.Tick(0.1f, new Vector2(4f, 0f), PlayerRadius, 1f));
-        Assert.AreEqual(2, target.Health.Current);
+        Assert.AreEqual(66, target.Health.Current);
     }
 
     [Test]

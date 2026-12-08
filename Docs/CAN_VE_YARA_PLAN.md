@@ -1,5 +1,7 @@
 # 100 Can ve Karakter Üstünde Yara — Onaylı Plan (2026-12-08)
 
+**Durum: uygulandı (2026-12-08).** Ayrıntı: `Docs/YOL_HARITASI.md` "100 can ve yaralar". Steam içerik anketinde "çizgi film tarzı kan ve şiddet" işaretlenmeli.
+
 Kullanıcı ONAYLADI ("githuba salla"); doğrudan uygula, tekrar sorma. Açık soruların hepsinde parantez içindeki varsayılanlar geçerli.
 Commit mesajına Claude imzası EKLEME.
 

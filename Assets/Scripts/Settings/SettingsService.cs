@@ -49,6 +49,9 @@ public static class SettingsService
     }
 
     /// <summary>Ekran sarsıntısı çarpanı (kapalıysa 0, açıksa şiddet 0..1); kamera sarsıntısı ve itmesi bununla çarpılır.</summary>
+    /// <summary>Kan ve yaralar ayarı (Tam / Çizgi film / Kapalı).</summary>
+    public static BloodMode Blood => WoundRules.ModeFrom(Current.bloodMode);
+
     public static float ScreenShakeScale => HitFeelMath.ShakeScale(Current.screenShake, Current.screenShakeStrength);
 
     /// <summary>Ekran parlamalarının çarpanı: sarsıntı kapalıyken yumuşar (bkz. <see cref="GameConfig.reducedScreenFlashFactor"/>).</summary>

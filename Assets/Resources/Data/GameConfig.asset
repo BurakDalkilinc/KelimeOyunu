@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f3e63e610a86824fa00ba718406062b, type: 3}
   m_Name: GameConfig
   m_EditorClassIdentifier: Assembly-CSharp::GameConfig
-  startingHealth: 3
+  startingHealth: 100
   minPlayers: 4
   maxPlayers: 20
   diceSeconds: 2

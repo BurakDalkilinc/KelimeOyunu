@@ -68,7 +68,7 @@ public class StrikeAndKnockbackTests
         Assert.IsTrue(fist.IsStrike);
         Assert.AreEqual(1.5f, fist.StrikeWarningSeconds, 0.001f); // words.json: warningSeconds 1.5
         Assert.AreEqual(1.5f, fist.Radius, 0.001f);               // words.json: radius 1.5
-        Assert.AreEqual(1, fist.Damage);
+        Assert.AreEqual(34, fist.Damage);
         Assert.AreEqual(config.knockbackDistance, fist.KnockbackDistance, 0.001f);
         Assert.GreaterOrEqual(fist.LifeLeft, 1.5f + config.strikeLingerSeconds - 0.001f);
     }
@@ -91,15 +91,15 @@ public class StrikeAndKnockbackTests
     [Test]
     public void Strike_WhenWarningEnds_HitsEveryoneInsideTheArea()
     {
-        var target = world.Add(1, new Vector2(3f, 0f));
-        var bystander = world.Add(2, new Vector2(3.8f, 0.5f));
+        var target = world.Add(1, new Vector2(3f, 0f), health: 100);
+        var bystander = world.Add(2, new Vector2(3.8f, 0.5f), health: 100);
         var fist = Fist(target, new Vector2(3f, 0f));
 
         int affected = fist.TickStrike(1.5f, world, PlayerRadius, hits);
 
         Assert.AreEqual(2, affected);
-        Assert.AreEqual(2, target.Health.Current);
-        Assert.AreEqual(2, bystander.Health.Current, "Alandaki başkaları da vurulur");
+        Assert.AreEqual(66, target.Health.Current);
+        Assert.AreEqual(66, bystander.Health.Current, "Alandaki başkaları da vurulur");
         Assert.IsTrue(fist.HasStruck);
         Assert.IsFalse(fist.IsDangerous, "Vurduktan sonra artık tehlike değil");
         Assert.AreEqual(1f, fist.StrikeProgress, 0.0001f);
@@ -108,14 +108,14 @@ public class StrikeAndKnockbackTests
     [Test]
     public void Strike_DoesNotHitPlayersOutsideTheArea()
     {
-        var target = world.Add(1, new Vector2(3f, 0f));
+        var target = world.Add(1, new Vector2(3f, 0f), health: 100);
         var far = world.Add(2, new Vector2(8f, 0f));
         var justOutside = world.Add(3, new Vector2(3f + 1.5f + PlayerRadius + 0.2f, 0f));
         var fist = Fist(target, new Vector2(3f, 0f));
 
         fist.TickStrike(1.5f, world, PlayerRadius, hits);
 
-        Assert.AreEqual(2, target.Health.Current);
+        Assert.AreEqual(66, target.Health.Current);
         Assert.AreEqual(3, far.Health.Current);
         Assert.AreEqual(3, justOutside.Health.Current);
     }
@@ -152,14 +152,14 @@ public class StrikeAndKnockbackTests
     [Test]
     public void Strike_HitsOnlyOnce()
     {
-        var target = world.Add(1, new Vector2(3f, 0f), health: 10);
+        var target = world.Add(1, new Vector2(3f, 0f), health: 100);
         var fist = Fist(target, new Vector2(3f, 0f));
 
         fist.TickStrike(1.5f, world, PlayerRadius, hits);
         int second = fist.TickStrike(0.1f, world, PlayerRadius, hits);
 
         Assert.AreEqual(0, second);
-        Assert.AreEqual(9, target.Health.Current);
+        Assert.AreEqual(66, target.Health.Current);
     }
 
     [Test]
@@ -178,13 +178,13 @@ public class StrikeAndKnockbackTests
     [Test]
     public void Strike_HugeTimeStep_StillStrikes()
     {
-        var target = world.Add(1, new Vector2(3f, 0f));
+        var target = world.Add(1, new Vector2(3f, 0f), health: 100);
         var fist = Fist(target, new Vector2(3f, 0f));
 
         fist.TickStrike(100f, world, PlayerRadius, hits);
 
         Assert.IsTrue(fist.HasStruck);
-        Assert.AreEqual(2, target.Health.Current);
+        Assert.AreEqual(66, target.Health.Current);
         Assert.IsTrue(fist.IsFinished);
     }
 

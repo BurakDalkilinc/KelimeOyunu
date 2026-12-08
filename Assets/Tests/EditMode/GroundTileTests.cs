@@ -280,7 +280,7 @@ public class GroundTileTests
         var map = new TerrainMap(12, 12);
         for (int y = 2; y <= 9; y++) map.Set(5, y, TileType.Cactus);
         TerrainHazards hazards = Hazards(map);
-        var player = new PlayerState(1, "A", 10);
+        var player = new PlayerState(1, "A", 100);
         var players = new List<PlayerState> { player };
         float x = map.CellCenter(5, 5).x + 1.0f;
 
@@ -289,7 +289,7 @@ public class GroundTileTests
             float y = map.CellCenter(5, 2).y + Mathf.PingPong(time * 3f, 7f);
             hazards.Tick(0.05f, players, _ => new Vector2(x, y), null);
         }
-        Assert.GreaterOrEqual(player.Health.Current, 9, "Sürtünerek yürümek en çok bir kez batar");
+        Assert.GreaterOrEqual(player.Health.Current, 66, "Sürtünerek yürümek en çok bir kez batar");
     }
 
     [Test]

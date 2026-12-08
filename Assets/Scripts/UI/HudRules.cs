@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Sol üst göstergenin (<see cref="PlayerHud"/>) düz hesapları: kalp dizilimi (tam/yarım/boş), tam sayı piksel ölçeği,
-/// bekleme oranı, etki simgelerinin sırası, bitmek üzere olan simgenin yanıp sönmesi, kırılan kalbin parça yolu.
+/// Sol üst göstergenin (<see cref="PlayerHud"/>) düz hesapları: tam sayı piksel ölçeği,
+/// bekleme oranı, etki simgelerinin sırası, bitmek üzere olan simgenin yanıp sönmesi.
 /// Unity sahnesine bağlı değildir, EditMode testleriyle denenir.
 /// </summary>
 public static class HudRules
@@ -14,45 +14,6 @@ public static class HudRules
         HudStatusKind.Shield, HudStatusKind.Weapon, HudStatusKind.Vehicle, HudStatusKind.Flight,
         HudStatusKind.Disguise, HudStatusKind.Stealth, HudStatusKind.Burn, HudStatusKind.Slow, HudStatusKind.Pull,
     };
-
-    // ---- Kalpler ----
-
-    /// <summary>Gereken kalp sayısı: en yüksek can kalp başına cana bölünüp yukarı yuvarlanır (en az 1).</summary>
-    public static int HeartCount(int maxHealth, int healthPerHeart)
-    {
-        int per = Mathf.Max(1, healthPerHeart);
-        return Mathf.Max(1, (Mathf.Max(1, maxHealth) + per - 1) / per);
-    }
-
-    /// <summary>
-    /// <paramref name="index"/>. kalbin doluluğu. Kalp başına 1 canda kalpler yalnızca tam/boş olur; 2 ve üstünde
-    /// kalbin canının en az yarısı varsa yarım, tamamı varsa tam sayılır.
-    /// </summary>
-    public static HeartFill HeartAt(int index, int health, int healthPerHeart)
-    {
-        int per = Mathf.Max(1, healthPerHeart);
-        int inThisHeart = Mathf.Clamp(health - index * per, 0, per);
-        if (inThisHeart >= per) return HeartFill.Full;
-        if (inThisHeart <= 0) return HeartFill.Empty;
-        return inThisHeart * 2 >= per ? HeartFill.Half : HeartFill.Empty;
-    }
-
-    /// <summary>Tüm kalplerin doluluğu, soldan sağa.</summary>
-    public static HeartFill[] Hearts(int health, int maxHealth, int healthPerHeart)
-    {
-        var hearts = new HeartFill[HeartCount(maxHealth, healthPerHeart)];
-        for (int i = 0; i < hearts.Length; i++) hearts[i] = HeartAt(i, health, healthPerHeart);
-        return hearts;
-    }
-
-    /// <summary>Düşük canda atan kalp: dolu (tam ya da yarım) olan en sağdaki kalp; hiç dolu yoksa -1.</summary>
-    public static int LastFilledHeart(HeartFill[] hearts)
-    {
-        if (hearts == null) return -1;
-        for (int i = hearts.Length - 1; i >= 0; i--)
-            if (hearts[i] != HeartFill.Empty) return i;
-        return -1;
-    }
 
     // ---- Piksel ölçeği ----
 
@@ -141,30 +102,5 @@ public static class HudRules
             case HudStatusKind.Pull: return "ui_status_pull";
             default: return null;
         }
-    }
-
-    // ---- Kırılan kalp ----
-
-    /// <summary>Kırılma karesi (0..frameCount-1); kırılma bittiyse -1.</summary>
-    public static int BreakFrame(float age, float seconds, int frameCount)
-    {
-        if (frameCount <= 0 || seconds <= 0f || age < 0f || age >= seconds) return -1;
-        return Mathf.Clamp(Mathf.FloorToInt(age / seconds * frameCount), 0, frameCount - 1);
-    }
-
-    /// <summary>
-    /// Kırılan kalpten fırlayan <paramref name="shard"/>. parçanın kalp ortasına göre konumu (resim pikseli, y aşağı):
-    /// yelpaze gibi yukarı-yana fırlar, yerçekimiyle düşer.
-    /// </summary>
-    public static Vector2 ShardOffset(int shard, int shardCount, float age, float speed, float gravity)
-    {
-        int n = Mathf.Max(1, shardCount);
-        float t = Mathf.Max(0f, age);
-        // -60°..+60° arası yelpaze (0° = dümdüz yukarı).
-        float spread = n == 1 ? 0f : Mathf.Lerp(-60f, 60f, shard / (float)(n - 1));
-        float rad = spread * Mathf.Deg2Rad;
-        float vx = Mathf.Sin(rad) * speed;
-        float vy = -Mathf.Cos(rad) * speed;
-        return new Vector2(vx * t, vy * t + 0.5f * gravity * t * t);
     }
 }

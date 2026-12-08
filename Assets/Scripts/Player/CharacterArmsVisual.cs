@@ -33,6 +33,9 @@ public class CharacterArmsVisual : MonoBehaviour
     const float WeaponLift = 0.06f;
     const float ArmShade = 0.9f;            // Kol gövdeden bir tık koyu: yumrukla gövde arasında ayrılsın
     const float BottomShade = 0.7f;
+    const float DroopForward = -0.04f;      // Parçalanmışken sol kol sarkar: biraz geride, dışarıda ve aşağıda, sallanmaz
+    const float DroopSide = 0.47f;
+    const float DroopDrop = -0.07f;
 
     readonly Hand[] hands = new Hand[2];
     GameConfig config;
@@ -54,6 +57,9 @@ public class CharacterArmsVisual : MonoBehaviour
         if (arms == null) arms = target.AddComponent<CharacterArmsVisual>();
         return arms;
     }
+
+    /// <summary>Sol kol sarksın mı (ağır yaralı, <see cref="WoundVisual"/>)? Yumruk atarken ve emote pozunda sarkmaz.</summary>
+    public bool DroopArm { get; set; }
 
     /// <summary>Elde tutulan silahın resim adı (boş = silah yok). Sahibi (oyuncu, bot, ağ) her kare söyler.</summary>
     public string HeldWeaponSprite { get; set; }
@@ -140,6 +146,12 @@ public class CharacterArmsVisual : MonoBehaviour
                 along = posed.Forward;
                 across = posed.Side;
                 raise = posed.Lift;
+            }
+            else if (DroopArm && i == PunchAnimation.LeftHand && !holds && !punching)
+            {
+                along = DroopForward;
+                across = DroopSide;
+                raise = DroopDrop;
             }
             if (punching)
             {

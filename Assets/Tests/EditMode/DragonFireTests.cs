@@ -13,7 +13,7 @@ public class DragonFireTests
 
         public IReadOnlyList<PlayerState> Players => players;
 
-        public PlayerState Add(int id, Vector2 position, int health = 3)
+        public PlayerState Add(int id, Vector2 position, int health = 100)
         {
             var player = new PlayerState(id, "P" + id, health);
             players.Add(player);
@@ -86,7 +86,7 @@ public class DragonFireTests
         Assert.AreEqual(2f, dragon.Radius, 0.001f);     // words.json: radius 2.0
         Assert.AreEqual(3.6f, dragon.Speed, 0.001f);    // words.json: speed 3.6 (oyuncudan belirgin yavaş)
         Assert.Less(dragon.Speed, config.playerMoveSpeed * 0.8f, "Koşan oyuncu ejderhadan uzaklaşabilmeli");
-        Assert.AreEqual(1, dragon.Damage);
+        Assert.AreEqual(34, dragon.Damage);
         Assert.AreEqual(10f, dragon.LifeLeft, 0.001f);  // words.json: duration 10
         Assert.AreEqual(config.fireDamageIntervalSeconds, dragon.AreaDamageIntervalSeconds, 0.001f);
         Assert.IsTrue(dragon.IsHarmful, "Botlar ejderhadan kaçar");
@@ -96,17 +96,17 @@ public class DragonFireTests
     public void Fire_BurnsOncePerInterval_NotEveryFrame()
     {
         var world = new FakeWorld();
-        var victim = world.Add(1, new Vector2(0f, 0f), health: 10);
+        var victim = world.Add(1, new Vector2(0f, 0f), health: 340);
         var dragon = Dragon(victim, Vector2.zero);
 
         dragon.TickArea(0.1f, world, PlayerRadius);
-        Assert.AreEqual(9, victim.Health.Current, "İlk yanma hemen");
+        Assert.AreEqual(306, victim.Health.Current, "İlk yanma hemen");
 
         for (int i = 0; i < 9; i++) dragon.TickArea(0.1f, world, PlayerRadius); // 1.0 sn'ye kadar
-        Assert.AreEqual(9, victim.Health.Current, "Aralık dolana kadar tekrar yanmaz");
+        Assert.AreEqual(306, victim.Health.Current, "Aralık dolana kadar tekrar yanmaz");
 
         dragon.TickArea(0.2f, world, PlayerRadius);
-        Assert.AreEqual(8, victim.Health.Current, "1 sn sonra ikinci yanma");
+        Assert.AreEqual(272, victim.Health.Current, "1 sn sonra ikinci yanma");
     }
 
     [Test]
@@ -121,9 +121,9 @@ public class DragonFireTests
         int inside = dragon.TickArea(0.1f, world, PlayerRadius);
 
         Assert.AreEqual(2, inside);
-        Assert.AreEqual(2, target.Health.Current);
-        Assert.AreEqual(2, bystander.Health.Current);
-        Assert.AreEqual(3, outsider.Health.Current);
+        Assert.AreEqual(66, target.Health.Current);
+        Assert.AreEqual(66, bystander.Health.Current);
+        Assert.AreEqual(100, outsider.Health.Current);
     }
 
     [Test]
@@ -139,8 +139,8 @@ public class DragonFireTests
 
         dragon.TickArea(0.1f, world, PlayerRadius);
 
-        Assert.AreEqual(3, cave.Health.Current);
-        Assert.AreEqual(2, exposed.Health.Current);
+        Assert.AreEqual(100, cave.Health.Current);
+        Assert.AreEqual(66, exposed.Health.Current);
     }
 
     [Test]
@@ -155,8 +155,8 @@ public class DragonFireTests
 
         dragon.TickArea(0.1f, world, PlayerRadius);
 
-        Assert.AreEqual(2, flyer.Health.Current, "Ateş yerdeki temas değil, uçmak korumaz");
-        Assert.AreEqual(3, shielded.Health.Current);
+        Assert.AreEqual(66, flyer.Health.Current, "Ateş yerdeki temas değil, uçmak korumaz");
+        Assert.AreEqual(100, shielded.Health.Current);
         Assert.IsFalse(shielded.Status.HasShield);
     }
 
@@ -186,16 +186,16 @@ public class DragonFireTests
         var far = world.Add(3, new Vector2(8f, 0f));
         var dragon = Dragon(first, Vector2.zero);
 
-        first.Health.TakeDamage(99);
+        first.Health.TakeDamage(999);
         dragon.TickArea(0.1f, world, PlayerRadius);
         Assert.AreSame(near, dragon.Target, "En yakın hayattakine geçti");
         Assert.IsFalse(dragon.IsFinished);
 
-        near.Health.TakeDamage(99);
+        near.Health.TakeDamage(999);
         dragon.TickArea(0.1f, world, PlayerRadius);
         Assert.AreSame(far, dragon.Target);
 
-        far.Health.TakeDamage(99);
+        far.Health.TakeDamage(999);
         dragon.TickArea(0.1f, world, PlayerRadius);
         Assert.IsTrue(dragon.IsFinished);
     }
@@ -210,7 +210,7 @@ public class DragonFireTests
         var visible = world.Add(3, new Vector2(7f, 0f));
         var dragon = Dragon(first, Vector2.zero);
 
-        first.Health.TakeDamage(99);
+        first.Health.TakeDamage(999);
         dragon.TickArea(0.1f, world, PlayerRadius);
 
         Assert.AreSame(visible, dragon.Target);
@@ -223,7 +223,7 @@ public class DragonFireTests
         var target = world.Add(1, Vector2.zero);
         world.Add(2, new Vector2(3f, 0f));
         var cloud = CreatureFactory.CreateAttack(WordDatabase.LoadFromResources(50).Lookup("bulut").Entry, target, Vector2.zero, config, arena);
-        target.Health.TakeDamage(99);
+        target.Health.TakeDamage(999);
 
         cloud.TickArea(0.1f, world, PlayerRadius);
 

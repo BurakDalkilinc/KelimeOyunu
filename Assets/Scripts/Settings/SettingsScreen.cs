@@ -109,7 +109,7 @@ public class SettingsScreen : MonoBehaviour
 
         UiDraw.Fill(new Rect(0, 0, width, height), config.collectionBackdropColor);
 
-        const int rowCount = 17;
+        const int rowCount = 18;
         float p = config.collectionPadding;
         float gap = config.collectionCardSpacing;
         float fixedHeight = 2 * p + config.collectionHeaderHeight * 0.6f + gap + config.collectionFooterHeight * 1.6f;
@@ -143,6 +143,7 @@ public class SettingsScreen : MonoBehaviour
         EmoteKeyRow(new Rect(inner.x, y, inner.width, row)); y += row;
         settings.deathReplay = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.DeathReplay, settings.deathReplay); y += row;
         settings.killFeed = ToggleRow(new Rect(inner.x, y, inner.width, row), SettingsText.KillFeed, settings.killFeed); y += row;
+        BloodRow(new Rect(inner.x, y, inner.width, row)); y += row;
         LanguageRow(new Rect(inner.x, y, inner.width, row)); y += row;
 
         y += gap;
@@ -265,6 +266,18 @@ public class SettingsScreen : MonoBehaviour
         if (!GUI.Button(button, SettingsText.QualityName(quality), buttonStyle)) return;
         GameAudio.Click();
         settings.graphicsQuality = (int)GraphicsQualityRules.Next(quality);
+    }
+
+    /// <summary>Kan ve yaralar düğmesi: basınca Tam → Çizgi film → Kapalı sırayla değişir; karakterlerin yaraları hemen yenilenir.</summary>
+    void BloodRow(Rect area)
+    {
+        SplitRow(area, out Rect label, out Rect control, out Rect _);
+        GUI.Label(label, SettingsText.BloodLabel, labelStyle);
+        Rect button = new Rect(control.x, control.y + control.height * 0.12f, control.width, control.height * 0.76f);
+        BloodMode mode = WoundRules.ModeFrom(settings.bloodMode);
+        if (!GUI.Button(button, SettingsText.BloodName(mode), buttonStyle)) return;
+        GameAudio.Click();
+        settings.bloodMode = (int)WoundRules.Next(mode);
     }
 
     /// <summary>Dil düğmesi: basınca sıradaki dile geçer (Türkçe ↔ English); yazılar hemen değişir ve kaydedilir.</summary>

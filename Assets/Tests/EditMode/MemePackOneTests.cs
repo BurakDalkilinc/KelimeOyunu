@@ -124,9 +124,9 @@ public class MemePackOneTests
     public void LavaFloor_BurnsOnlyThoseOnTheFloor_EverySecond()
     {
         var world = new FakeWorld();
-        PlayerState floor = world.Add(1, new Vector2(-12f, -8f), 20);
-        PlayerState safe = world.Add(2, new Vector2(12f, 8f), 20);
-        PlayerState flyer = world.Add(3, new Vector2(-12f, 8f), 20);
+        PlayerState floor = world.Add(1, new Vector2(-12f, -8f), 680);
+        PlayerState safe = world.Add(2, new Vector2(12f, 8f), 680);
+        PlayerState flyer = world.Add(3, new Vector2(-12f, 8f), 680);
 
         var threat = new GlobalThreat(words.FindById("yer_lav"), null, config, arena, world, new Random(5));
         world.Move(safe.Id, threat.Zones.Zones[0].Position); // Eşyanın üstüne çıktı
@@ -134,16 +134,16 @@ public class MemePackOneTests
 
         Step(threat, 5.1f); // Uyarı biter, lav başlar
         Assert.AreEqual(ThreatPhase.Active, threat.Phase);
-        Assert.AreEqual(20, floor.Health.Current, "İlk saniye dolmadan yakmaz");
+        Assert.AreEqual(680, floor.Health.Current, "İlk saniye dolmadan yakmaz");
 
         Step(threat, 10.4f);
-        Assert.AreEqual(10, floor.Health.Current, "10 sn boyunca saniyede 1 can");
+        Assert.AreEqual(340, floor.Health.Current, "10 sn boyunca saniyede 34 can");
         Assert.IsTrue(floor.Status.CharLevel > 0f, "Lav ateş hasarıdır: kömürleştirir");
-        Assert.AreEqual(20, safe.Health.Current, "Eşyanın üstündeki yanmaz");
-        Assert.AreEqual(20, flyer.Health.Current, "Uçan lavın üstünden geçer");
+        Assert.AreEqual(680, safe.Health.Current, "Eşyanın üstündeki yanmaz");
+        Assert.AreEqual(680, flyer.Health.Current, "Uçan lavın üstünden geçer");
 
         Step(threat, 5f);
-        Assert.AreEqual(10, floor.Health.Current, "Süre bitince yakmaz");
+        Assert.AreEqual(340, floor.Health.Current, "Süre bitince yakmaz");
     }
 
     [Test]

@@ -235,8 +235,8 @@ public class PredatorSwarmTests
     [Test]
     public void Swarm_FiveBeesOnOneTarget_DoNotKillInstantly()
     {
-        // 3 canlı hedefe 5 arı: ilk vuruşlar 0.8 sn arayla geldiği için ilk 1 saniyede en çok 2 hasar.
-        var victim = new PlayerState(50, "Kurban", 3);
+        // 100 canlı hedefe 5 arı (vuruşu 34): ilk vuruşlar 0.8 sn arayla geldiği için ilk 1 saniyede en çok 2 vuruş.
+        var victim = new PlayerState(50, "Kurban", 100);
         var ari = Real("ari");
         var targetPosition = new Vector2(4f, 0f);
         var bees = new CreatureModel[5];
@@ -247,7 +247,7 @@ public class PredatorSwarmTests
             foreach (var bee in bees) bee.Tick(0.05f, targetPosition, PlayerRadius, Cooldown);
 
         Assert.IsTrue(victim.IsAlive);
-        Assert.GreaterOrEqual(victim.Health.Current, 1);
+        Assert.GreaterOrEqual(victim.Health.Current, 32);
     }
 
     [Test]

@@ -136,7 +136,7 @@ public class MeteorShowerTests
             Assert.IsTrue(meteor.IsSky);
             Assert.AreEqual(1.5f, meteor.Radius, 0.001f);               // words.json: radius 1.5
             Assert.AreEqual(1.5f, meteor.StrikeWarningSeconds, 0.001f); // words.json: warningSeconds 1.5
-            Assert.AreEqual(1, meteor.Damage);
+            Assert.AreEqual(34, meteor.Damage);
             Assert.IsTrue(meteor.IsHarmful, "Botlar gölgeden kaçmalı");
         }
     }
@@ -213,19 +213,19 @@ public class MeteorShowerTests
     public void ASingleMeteor_HurtsEveryoneInsideItsShadow_WhenItLands()
     {
         var world = new FakeWorld();
-        var inside = world.Add(1, new Vector2(0f, 0f));
-        var edge = world.Add(2, new Vector2(1.6f, 0f));
-        var outside = world.Add(3, new Vector2(6f, 0f));
+        var inside = world.Add(1, new Vector2(0f, 0f), health: 100);
+        var edge = world.Add(2, new Vector2(1.6f, 0f), health: 100);
+        var outside = world.Add(3, new Vector2(6f, 0f), health: 100);
         var meteor = CreatureFactory.CreateAttack(Meteor(), inside, Vector2.zero, config, arena);
         meteor.PlaceAt(Vector2.zero);
 
         meteor.TickStrike(1.4f, world, 0.5f, new List<CreatureHit>());
-        Assert.AreEqual(3, inside.Health.Current, "Gölge görünürken hasar yok");
+        Assert.AreEqual(100, inside.Health.Current, "Gölge görünürken hasar yok");
 
         meteor.TickStrike(0.2f, world, 0.5f, new List<CreatureHit>());
-        Assert.AreEqual(2, inside.Health.Current);
-        Assert.AreEqual(2, edge.Health.Current);
-        Assert.AreEqual(3, outside.Health.Current);
+        Assert.AreEqual(66, inside.Health.Current);
+        Assert.AreEqual(66, edge.Health.Current);
+        Assert.AreEqual(100, outside.Health.Current);
     }
 
     [Test]

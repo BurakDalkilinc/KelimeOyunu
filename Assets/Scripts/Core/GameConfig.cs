@@ -9,7 +9,44 @@ using UnityEngine;
 public class GameConfig : ScriptableObject
 {
     [Header("Oyuncu")]
-    [Min(1)] public int startingHealth = 3;
+    [Tooltip("Başlangıç (ve en yüksek) can. Ekranda yazmaz; ne kadar yaralı olduğun karakterin üstünden anlaşılır (Can ve hasar).")]
+    [Min(1)] public int startingHealth = 100;
+
+    [Header("Can ve hasar (yaralar)")]
+    [Tooltip("Can bu kadara (ya da altına) inince hafif yaralı görünür: çizik, morluk, yara bandı.")]
+    [Range(1, 100)] public int woundLightHealth = 75;
+    [Tooltip("Can bu kadara (ya da altına) inince kötü yaralı görünür: yırtık, mor göz, kanlı sargı, yere kan damlar, hafif topallar.")]
+    [Range(1, 100)] public int woundBadHealth = 50;
+    [Tooltip("Can bu kadara (ya da altına) inince parçalanmış görünür: açık yara, kaburga, sarkan kol, kan izi, sinekler, ağır topallama.")]
+    [Range(1, 100)] public int woundBrutalHealth = 25;
+    [Tooltip("\"heal\" kelimesi kendi değerini yazmıyorsa verdiği can.")]
+    [Min(1)] public int defaultHealAmount = 34;
+    [Tooltip("Yara eşiği geçilince yırtılma efektinde saçılan damla/yıldız sayısı (seviye başına).")]
+    [Min(0)] public int woundTearDrops = 10;
+    [Tooltip("Yırtılma sesi (yoksa sessiz).")]
+    public string woundTearSound = "sfx_wound_tear";
+    [Range(0f, 1f)] public float woundTearVolume = 0.7f;
+    [Tooltip("Kötü yaralıyken yürürken yere kan damlama aralığı (sn).")]
+    [Min(0.05f)] public float woundDripSeconds = 1.1f;
+    [Tooltip("Parçalanmışken yürürken arkada kalan kan izinin aralığı (sn).")]
+    [Min(0.05f)] public float woundTrailSeconds = 0.22f;
+    [Tooltip("Topallama: yürürken gövdenin yana yatma açısı (derece), kötü ve parçalanmış seviyede.")]
+    [Min(0f)] public float woundLimpDegreesBad = 6f;
+    [Min(0f)] public float woundLimpDegreesBrutal = 13f;
+    [Tooltip("Topallamanın adım hızı (yürüme zıplamasına göre çarpan; küçük = ağır aksak).")]
+    [Min(0.1f)] public float woundLimpSpeed = 0.5f;
+    [Tooltip("Parçalanmışken başında dönen sinek sayısı, dönüş yarıçapı (birim) ve hızı (tur/sn).")]
+    [Min(0)] public int woundFlyCount = 3;
+    [Min(0f)] public float woundFlyRadius = 0.32f;
+    [Min(0f)] public float woundFlySpeed = 1.6f;
+    [Tooltip("Parçalanmışken ağır nefes: bekleme nefesinin katı.")]
+    [Min(1f)] public float woundHeavyBreath = 2.2f;
+    [Tooltip("İyileşince sargının görünür kalma süresi (sn); sonra yara kapanır.")]
+    [Min(0f)] public float woundBandageSeconds = 2.5f;
+    [Tooltip("\"Kan ve yaralar: Kapalı\" ayarında her yara seviyesinde karakter rengi bu kadar kararır (0-1).")]
+    [Range(0f, 0.5f)] public float woundDarkenPerLevel = 0.12f;
+    [Tooltip("Çizgi film modunda kan yerine saçılan yıldızların rengi.")]
+    public Color woundStarColor = new Color(1f, 0.9f, 0.35f, 1f);
 
     [Header("İtiş (Boşluk tuşu)")]
     [Tooltip("İtişin vurduğu mesafe (birim).")]
@@ -46,16 +83,18 @@ public class GameConfig : ScriptableObject
     [Tooltip("Ejderha gibi sürekli ateş püskürten yaratığın alanındaki karoların saniyede tutuşma olasılığı.")]
     [Min(0f)] public float creatureIgniteChancePerSecond = 1.5f;
 
-    [Min(0)] public int terrainFireDamage = 1;
+    [Tooltip("Yanan karoda duran oyuncunun aldığı hasar (100 can ölçeğinde).")]
+    [Min(0)] public int terrainFireDamage = 34;
     [Tooltip("Yanan karoda duran oyuncuya hasar aralığı (sn).")]
     [Min(0.1f)] public float terrainFireDamageIntervalSeconds = 1f;
 
-    [Min(0)] public int lavaDamage = 1;
+    [Tooltip("Lavda duran oyuncunun aldığı hasar.")]
+    [Min(0)] public int lavaDamage = 34;
     [Tooltip("Lavda duran oyuncuya hasar aralığı (sn).")]
     [Min(0.1f)] public float lavaDamageIntervalSeconds = 1f;
 
     [Tooltip("Uçuruma düşenin kaybettiği can (sonra en yakın güvenli kareye döner).")]
-    [Min(0)] public int chasmFallDamage = 1;
+    [Min(0)] public int chasmFallDamage = 34;
     [Min(0.1f)] public float chasmFallCooldownSeconds = 1.5f;
 
     [Header("Harita temaları (köy, karlı dağ, çöl)")]
@@ -68,19 +107,19 @@ public class GameConfig : ScriptableObject
     [Tooltip("Dondurucu suda yürüme hızı çarpanı (1 = normal).")]
     [Range(0.1f, 1f)] public float freezingWaterSpeedMultiplier = 0.6f;
     [Tooltip("Dondurucu suda duran oyuncunun aldığı hasar.")]
-    [Min(0)] public int freezingWaterDamage = 1;
+    [Min(0)] public int freezingWaterDamage = 34;
     [Tooltip("Dondurucu suda hasar aralığı (sn). Girişte hemen bir kez vurur.")]
     [Min(0.1f)] public float freezingWaterDamageIntervalSeconds = 1.5f;
 
     [Tooltip("Bataklık kumunda yürüme hızı çarpanı (1 = normal).")]
     [Range(0.1f, 1f)] public float quicksandSpeedMultiplier = 0.45f;
     [Tooltip("Bataklık kumunda duran oyuncunun aldığı hasar.")]
-    [Min(0)] public int quicksandDamage = 1;
+    [Min(0)] public int quicksandDamage = 34;
     [Tooltip("Bataklık kumunda hasar aralığı (sn). İlk hasar da bu kadar bekledikten sonra gelir (yavaş batar).")]
     [Min(0.1f)] public float quicksandDamageIntervalSeconds = 2.5f;
 
     [Tooltip("Kaktüse dokunan oyuncunun aldığı hasar (0 = kaktüs yalnızca engel).")]
-    [Min(0)] public int cactusDamage = 1;
+    [Min(0)] public int cactusDamage = 34;
     [Tooltip("Kaktüs batmasından sonra aynı oyuncuya yeniden batabilmesi için geçen süre (sn). Batma yalnızca temas başlarken olur.")]
     [Min(0.1f)] public float cactusDamageCooldownSeconds = 3f;
     [Tooltip("Kaktüs batınca karakterin kaktüsten geri itildiği mesafe (birim).")]
@@ -96,7 +135,7 @@ public class GameConfig : ScriptableObject
 
     [Header("Hayalet dirilişi")]
     [Tooltip("\"Yeniden canlanma\" kelimesiyle dirilen oyuncunun canı.")]
-    [Min(1)] public int reviveHealth = 1;
+    [Min(1)] public int reviveHealth = 34;
     [Min(1)] public int minPlayers = 4;
     [Min(1)] public int maxPlayers = 20;
 
@@ -157,17 +196,17 @@ public class GameConfig : ScriptableObject
     [Tooltip("Fırlatmanın kaç saniyeye yayılacağı. Ani ışınlanma olmasın diye kısa bir kayma süresi.")]
     [Min(0.05f)] public float knockbackSeconds = 0.25f;
 
-    [Tooltip("Boss kelimesi can yazmıyorsa boss'un canı (kaç vuruşta ölür).")]
-    [Min(1)] public int bossDefaultHealth = 10;
+    [Tooltip("Boss kelimesi can yazmıyorsa boss'un canı (vuruş hasarı 34 iken 10 vuruşta ölür).")]
+    [Min(1)] public int bossDefaultHealth = 334;
 
     [Tooltip("Boşluk'la boss'a bir vuruşun verdiği hasar.")]
-    [Min(1)] public int bossHitDamage = 1;
+    [Min(1)] public int bossHitDamage = 34;
 
     [Tooltip("Boss'a vururken iki vuruş arası bekleme (sn). İtişin bekleme süresinden kısa: boss dövmek hızlı olsun.")]
     [Min(0.1f)] public float bossHitCooldownSeconds = 0.5f;
 
     [Tooltip("Boss'u bitirenin kazandığı can (canı tamsa onun yerine bir vuruşluk kalkan alır).")]
-    [Min(0)] public int bossKillReward = 1;
+    [Min(0)] public int bossKillReward = 34;
 
     [Tooltip("Açıksa kovalayan yaratıklar tek kişiyi vurup kaybolmaz: hep en yakındakine geçer, süresi bitene kadar herkesi avlar.")]
     public bool creaturesHuntEveryone = true;
@@ -392,14 +431,14 @@ public class GameConfig : ScriptableObject
     [Range(0f, 1f)] public float hurtFlashMaxAlpha = 0.6f;
     [Tooltip("Kırmızı parlamanın kalınlığı, ekranın kısa kenarına göre.")]
     [Range(0.01f, 0.6f)] public float hurtFlashThickness = 0.3f;
-    [Tooltip("Can yazısının sallanma süresi (sn).")]
+    [Tooltip("Eski can yazısının (yedek gösterge) sallanma süresi (sn).")]
     [Min(0f)] public float healthShakeSeconds = 0.4f;
     [Tooltip("Can yazısının sallanma genliği (piksel).")]
     [Min(0f)] public float healthShakePixels = 9f;
     [Tooltip("Can yazısının hasar anındaki rengi.")]
     public Color healthHurtColor = new Color(1f, 0.25f, 0.2f, 1f);
-    [Tooltip("Can bu kadara (ya da altına) inince düşük can nabzı başlar.")]
-    [Min(1)] public int lowHealthThreshold = 1;
+    [Tooltip("Can bu kadara (ya da altına) inince düşük can nabzı, kalp atışı sesi ve ter/titreme başlar.")]
+    [Min(1)] public int lowHealthThreshold = 25;
     [Tooltip("Düşük can kalp atışı (dakikada).")]
     [Min(1f)] public float lowHealthHeartbeatBpm = 72f;
     [Tooltip("Düşük can nabzının en koyu hâli (0-1).")]
@@ -492,16 +531,16 @@ public class GameConfig : ScriptableObject
     [Min(0.1f)] public float vehicleCrashRadius = 2f;
 
     [Tooltip("Patlamanın çevredekilere verdiği hasar (sürücü her durumda ölür).")]
-    [Min(0)] public int vehicleCrashDamage = 2;
+    [Min(0)] public int vehicleCrashDamage = 67;
 
     [Tooltip("Boss'un canına, sahadaki her ek canlı oyuncu için eklenen can (kalabalık maçta boss hemen ölmesin).")]
-    [Min(0)] public int bossHealthPerExtraPlayer = 3;
+    [Min(0)] public int bossHealthPerExtraPlayer = 100;
 
     [Tooltip("Botların boss'a iki vuruşu arasındaki bekleme (sn). Oyuncununkinden uzun: son vuruşu oyuncu da yapabilsin.")]
     [Min(0.1f)] public float botBossHitCooldownSeconds = 1.5f;
 
     [Tooltip("Bot en az bu kadar canı varsa boss'a saldırır; daha azsa ondan kaçar.")]
-    [Min(1)] public int botBossAttackMinHealth = 2;
+    [Min(1)] public int botBossAttackMinHealth = 67;
 
     [Tooltip("Bot bu mesafedeki (birim) boss'u fark edip saldırmaya gider.")]
     [Min(0f)] public float botBossAggroRange = 14f;
@@ -1372,25 +1411,8 @@ public class GameConfig : ScriptableObject
     public Color hudPanelFallbackColor = new Color(0.08f, 0.07f, 0.12f, 0.78f);
     public Color hudPanelFallbackEdge = new Color(0.55f, 0.5f, 0.42f, 0.9f);
 
-    [Tooltip("Kalp boyu, aralığı, bir kalbin kaç can olduğu (2 ise yarım kalp çıkar), bir satırdaki en çok kalp.")]
+    [Tooltip("Hayalet simgesinin boyu (resim pikseli). Can göstergesi yok: yaralar karakterin üstünde görünür.")]
     [Min(4)] public int hudHeartSize = 12;
-    [Min(0)] public int hudHeartGap = 2;
-    [Min(1)] public int hudHealthPerHeart = 1;
-    [Min(1)] public int hudHeartsPerRow = 10;
-    [Tooltip("Kaybedilen kalbin kırılma kareleri (ui_heart_break_0..3) süresi; ardından parçaların düşme süresi.")]
-    [Min(0.01f)] public float hudHeartBreakSeconds = 0.36f;
-    [Min(0f)] public float hudHeartShardSeconds = 0.6f;
-    [Min(0)] public int hudHeartShardCount = 4;
-    [Min(1)] public int hudHeartShardSize = 3;
-    [Tooltip("Parçaların fırlama hızı ve yerçekimi (resim pikseli / sn).")]
-    [Min(0f)] public float hudHeartShardSpeed = 45f;
-    [Min(0f)] public float hudHeartShardGravity = 260f;
-    [Tooltip("Can artınca kalbin büyüyerek dolma süresi.")]
-    [Min(0.01f)] public float hudHeartFillSeconds = 0.35f;
-    [Tooltip("Düşük canda son kalbin atışta büyüme oranı (kalp atışı HitFeelDirector.LowHealthPulse'tan).")]
-    [Min(0f)] public float hudLowHealthBeatScale = 0.3f;
-    public Color hudHeartFullColor = new Color(0.9f, 0.15f, 0.2f, 1f);
-    public Color hudHeartEmptyColor = new Color(0.22f, 0.18f, 0.24f, 1f);
 
     [Tooltip("İtiş simgesinin boyu, durum simgelerinin boyu, aralık, altlarındaki süre çubuğunun kalınlığı.")]
     [Min(4)] public int hudIconSize = 12;

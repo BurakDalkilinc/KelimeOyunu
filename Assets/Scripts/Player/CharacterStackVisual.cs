@@ -6,7 +6,8 @@ using UnityEngine;
 /// resmin renginden alınır; düz resim gizlenir ama yerinde kalır (kan/parçalanma onu kullanır). Araç sürerken, ölü bot gizliyken
 /// ya da katmanlı çizim yoksa gövde çizilmez. Gövdenin iki kolu ve yumruğu <see cref="CharacterArmsVisual"/>'dadır; itişte
 /// <see cref="Punch"/> gövdeyi vuruş yönüne çevirip yumruk attırır. Bekleme animasyonu ve emote pozu (<see cref="EmotePlayer"/>)
-/// gövdeyi ezer, yatırır, döndürür ve kolları yerleştirir. Yalnızca görüntüdür; tek kişilik sahnede ve ağda aynı çalışır.
+/// gövdeyi ezer, yatırır, döndürür ve kolları yerleştirir. Yaralar (<see cref="WoundVisual"/>) gövdenin üstüne biner; topallama
+/// gövdeyi yürürken yana yatırır, "Kan ve yaralar: Kapalı"da yaralının rengi kararır. Yalnızca görüntüdür; tek kişilik sahnede ve ağda aynı çalışır.
 /// </summary>
 public class CharacterStackVisual : MonoBehaviour
 {
@@ -24,6 +25,7 @@ public class CharacterStackVisual : MonoBehaviour
     DisguiseVisual disguise;
     CharacterArmsVisual arms;
     EmotePlayer mood;
+    WoundVisual wounds;
     LightEmitter nightLight;
     Vector3 lastPosition;
     float angle = -90f; // Başta kameraya (aşağı) bakar
@@ -82,6 +84,8 @@ public class CharacterStackVisual : MonoBehaviour
         arms = CharacterArmsVisual.Attach(gameObject);
         arms.Build(stack); // Kollar gövdenin içinde: onunla döner, zıplar, gizlenir
         mood = EmotePlayer.Attach(gameObject); // Bekleme animasyonu ve emote pozu
+        wounds = WoundVisual.Attach(gameObject); // Can göstergesi yerine karakterin üstünde yaralar
+        wounds.Build(stack, mood, arms);
         SoftShadow.Attach(gameObject); // Yerde yumuşak gölge (grafik kalitesi Düşük'te yok)
         nightLight = LightEmitter.AttachEvent(gameObject, NightLightEvent); // Gece olaylarında çevresinde küçük ışık: karanlıkta da okunur
     }
@@ -103,7 +107,7 @@ public class CharacterStackVisual : MonoBehaviour
         if (!visible) { lastPosition = transform.position; if (mood != null) mood.Hidden(); return; }
 
         stack.SortingOrder = body.sortingOrder;
-        stack.SetTint(body.color);
+        stack.SetTint(wounds != null ? wounds.Tinted(body.color) : body.color);
 
         // Yürüdüğü yöne dön.
         Vector3 moved = transform.position - lastPosition;
@@ -135,9 +139,10 @@ public class CharacterStackVisual : MonoBehaviour
         float parentScale = Mathf.Max(0.01f, transform.lossyScale.y);
         float lift = Mathf.Abs(Mathf.Sin(bobPhase)) * BobHeight * moving + pose.Lift;
         stack.transform.localPosition = new Vector3(pose.Shift / parentScale, lift / parentScale, 0f);
-        stack.transform.localRotation = Quaternion.Euler(0f, 0f, pose.Tilt);
+        float limp = wounds != null && !frozen ? wounds.Limp(bobPhase, moving) : 0f; // Yaralı topallar
+        stack.transform.localRotation = Quaternion.Euler(0f, 0f, pose.Tilt + limp);
         stack.transform.localScale = new Vector3(pose.Scale.x, pose.Scale.y, 1f);
-        if (arms != null) arms.Pose(shownAngle, bobPhase, moving, body.color, pose);
+        if (arms != null) arms.Pose(shownAngle, bobPhase, moving, wounds != null ? wounds.Tinted(body.color) : body.color, pose);
     }
 
     void OnDisable()

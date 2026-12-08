@@ -34,6 +34,13 @@ public class GoreEmitter : MonoBehaviour
         return emitter;
     }
 
+    /// <summary>Kan sıçramasının büyüklüğü (1-3): hasar başlangıç canının üçte biri kadarsa 1, tamamıysa 3.</summary>
+    static int SplashSize(int lost)
+    {
+        int unit = Mathf.Max(1, GameConfigLoader.Get().startingHealth / 3);
+        return Mathf.Clamp(Mathf.CeilToInt((float)lost / unit), 1, 3);
+    }
+
     void LateUpdate()
     {
         if (health == null) return;
@@ -56,7 +63,7 @@ public class GoreEmitter : MonoBehaviour
             {
                 if (current <= 0 && (wasCharred || (Charred != null && Charred()))) Gore.ExplodeCharred(aliveSprite, at, transform.lossyScale.x, aliveColor);
                 else if (current <= 0) Gore.Explode(aliveSprite, at, transform.lossyScale.x, aliveColor, GameConfigLoader.Get().deathGorePower);
-                else Gore.Splash(at, 12 * Mathf.Min(3, lastHealth - current), 1f);
+                else Gore.Splash(at, 12 * SplashSize(lastHealth - current), 1f);
             }
         }
 

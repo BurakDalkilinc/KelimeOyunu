@@ -56,6 +56,9 @@ public class GameSettings
     /// <summary>Sağ üstteki ölüm bildirimleri (kim kimi neyle eledi) gösterilsin mi?</summary>
     public bool killFeed = true;
 
+    /// <summary>"Kan ve yaralar" (<see cref="BloodMode"/>: 0 Tam, 1 Çizgi film, 2 Kapalı). Yayıncılar için kısılabilir.</summary>
+    public int bloodMode = (int)BloodMode.Full;
+
     /// <summary>
     /// Grafik kalitesi (<see cref="GraphicsQuality"/>: 0 Düşük, 1 Orta, 2 Yüksek). -1 = henüz seçilmedi: ilk açılışta ekran kartına göre
     /// otomatik seçilir (<see cref="GraphicsQualityRules.AutoPick"/>).
@@ -78,6 +81,7 @@ public class GameSettings
         language = Language.Normalize(language) ?? DefaultLanguage;
         screenShakeStrength = ClampVolume(screenShakeStrength);
         if (!EmoteInput.IsValidWheelKey(emoteWheelKey)) emoteWheelKey = DefaultEmoteWheelKey;
+        bloodMode = (int)WoundRules.ModeFrom(bloodMode);
         if (graphicsQuality < GraphicsQualityRules.Unset || graphicsQuality > (int)GraphicsQuality.High) graphicsQuality = GraphicsQualityRules.Unset;
         version = CurrentVersion;
     }

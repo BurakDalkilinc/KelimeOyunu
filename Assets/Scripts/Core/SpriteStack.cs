@@ -11,6 +11,7 @@ public class SpriteStack : MonoBehaviour
     const float Pixel = 1f / 16f;
 
     SpriteRenderer[] layers;
+    SpriteRenderer[] overlays; // Her dilimin üstünde boyanmayan ikinci resim (karakterin yaraları); yoksa null
     SortingGroup group;
     Color tint = Color.white;
     float pixelsPerLayer = 1f;
@@ -107,6 +108,40 @@ public class SpriteStack : MonoBehaviour
         foreach (SpriteRenderer layer in layers) layer.flipY = flip;
     }
 
+    /// <summary>
+    /// Dilimlerin üstüne boyanmayan bir katman koyar (yaralar): <paramref name="slices"/>'ın her biri aynı sıradaki dilimin hemen
+    /// üstüne çizilir (bir üst dilimin altında kalır, böylece içerideki yara dışarıdan görünmez). Katman dilimle döner, kayar;
+    /// <paramref name="angleOffset"/> derece ek döner (her karakterde yara başka yerde), <paramref name="flip"/> aynalar. Rengi
+    /// beyazdır (dilim gölgesi ve saydamlık uygulanır). null ya da boş verilirse katman gizlenir.
+    /// </summary>
+    public void SetOverlay(Sprite[] slices, float angleOffset = 0f, bool flip = false)
+    {
+        if (layers == null) return;
+        bool show = slices != null && slices.Length > 0;
+        if (!show && overlays == null) return;
+        if (overlays == null)
+        {
+            overlays = new SpriteRenderer[layers.Length];
+            for (int i = 0; i < layers.Length; i++)
+            {
+                layers[i].sortingOrder = i * 2; // Her dilimin yarası kendi dilimiyle bir üstteki arasına girsin
+                var go = new GameObject("Yara " + i);
+                go.transform.SetParent(layers[i].transform, false);
+                overlays[i] = go.AddComponent<SpriteRenderer>();
+                overlays[i].sortingOrder = i * 2 + 1;
+            }
+        }
+        for (int i = 0; i < overlays.Length; i++)
+        {
+            Sprite sprite = show && i < slices.Length ? slices[i] : null;
+            overlays[i].sprite = sprite;
+            overlays[i].enabled = sprite != null;
+            overlays[i].flipY = flip;
+            overlays[i].transform.localRotation = Quaternion.Euler(0f, 0f, angleOffset);
+        }
+        ApplyColors();
+    }
+
     public int SortingOrder
     {
         get => group != null ? group.sortingOrder : 0;
@@ -145,6 +180,7 @@ public class SpriteStack : MonoBehaviour
             Color c = tint * shade;
             c.a = tint.a * alpha;
             layers[i].color = c;
+            if (overlays != null) overlays[i].color = new Color(shade, shade, shade, c.a); // Yara boyanmaz, gölgeyi ve saydamlığı alır
         }
     }
 

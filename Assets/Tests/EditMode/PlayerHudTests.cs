@@ -3,44 +3,11 @@ using NUnit.Framework;
 using UnityEngine;
 
 /// <summary>
-/// Sol üst piksel göstergenin düz hesapları: kalp dizilimi (tam/yarım/boş), piksel ölçeği, bekleme oranı, simge sırası,
-/// yanıp sönme, kalp kırılma/dolma zamanları, etkilerden simge listesi.
+/// Sol üst piksel göstergenin düz hesapları: piksel ölçeği, bekleme oranı, simge sırası,
+/// yanıp sönme, etkilerden simge listesi.
 /// </summary>
 public class PlayerHudTests
 {
-    // ---- Kalpler ----
-
-    [Test]
-    public void Hearts_OnePerHealth_FullThenEmpty()
-    {
-        HeartFill[] hearts = HudRules.Hearts(2, 3, 1);
-        CollectionAssert.AreEqual(new[] { HeartFill.Full, HeartFill.Full, HeartFill.Empty }, hearts);
-    }
-
-    [Test]
-    public void Hearts_TwoPerHeart_ShowHalf()
-    {
-        Assert.AreEqual(2, HudRules.HeartCount(3, 2), "3 can, kalp başına 2 → 2 kalp");
-        CollectionAssert.AreEqual(new[] { HeartFill.Full, HeartFill.Half }, HudRules.Hearts(3, 3, 2));
-        CollectionAssert.AreEqual(new[] { HeartFill.Half, HeartFill.Empty }, HudRules.Hearts(1, 4, 2));
-    }
-
-    [Test]
-    public void Hearts_ClampOutOfRange()
-    {
-        CollectionAssert.AreEqual(new[] { HeartFill.Empty, HeartFill.Empty }, HudRules.Hearts(-3, 2, 1));
-        CollectionAssert.AreEqual(new[] { HeartFill.Full, HeartFill.Full }, HudRules.Hearts(9, 2, 1));
-        Assert.AreEqual(1, HudRules.HeartCount(0, 1), "En az bir kalp");
-    }
-
-    [Test]
-    public void LastFilledHeart_IsRightmostNonEmpty()
-    {
-        Assert.AreEqual(0, HudRules.LastFilledHeart(HudRules.Hearts(1, 3, 1)));
-        Assert.AreEqual(1, HudRules.LastFilledHeart(new[] { HeartFill.Full, HeartFill.Half, HeartFill.Empty }));
-        Assert.AreEqual(-1, HudRules.LastFilledHeart(HudRules.Hearts(0, 3, 1)));
-    }
-
     // ---- Piksel ölçeği ----
 
     [Test]
@@ -156,78 +123,6 @@ public class PlayerHudTests
         var config = ScriptableObject.CreateInstance<GameConfig>();
         Assert.GreaterOrEqual(config.hudStatusFallbackColors.Length, System.Enum.GetValues(typeof(HudStatusKind)).Length);
         Object.DestroyImmediate(config);
-    }
-
-    // ---- Kırılma ----
-
-    [Test]
-    public void BreakFrame_StepsThroughFrames_ThenEnds()
-    {
-        Assert.AreEqual(0, HudRules.BreakFrame(0f, 0.4f, 4));
-        Assert.AreEqual(1, HudRules.BreakFrame(0.15f, 0.4f, 4));
-        Assert.AreEqual(3, HudRules.BreakFrame(0.39f, 0.4f, 4));
-        Assert.AreEqual(-1, HudRules.BreakFrame(0.4f, 0.4f, 4));
-        Assert.AreEqual(-1, HudRules.BreakFrame(-0.1f, 0.4f, 4));
-    }
-
-    [Test]
-    public void Shards_FlyOutThenFall()
-    {
-        Vector2 left = HudRules.ShardOffset(0, 4, 0.1f, 40f, 200f);
-        Vector2 right = HudRules.ShardOffset(3, 4, 0.1f, 40f, 200f);
-        Assert.Less(left.x, 0f);
-        Assert.Greater(right.x, 0f);
-        Assert.Less(left.y, 0f, "Önce yukarı fırlar (y aşağı pozitif)");
-        Vector2 late = HudRules.ShardOffset(0, 4, 1f, 40f, 200f);
-        Assert.Greater(late.y, 0f, "Sonra yerçekimiyle düşer");
-        Assert.AreEqual(Vector2.zero, HudRules.ShardOffset(1, 4, 0f, 40f, 200f));
-    }
-
-    // ---- Kalp canlandırma ----
-
-    [Test]
-    public void HeartAnimator_FirstUpdate_DoesNotAnimate()
-    {
-        var anim = new HeartRowAnimator();
-        anim.Update(2, 3, 1, 10f);
-        for (int i = 0; i < 3; i++)
-        {
-            Assert.AreEqual(float.MaxValue, anim.BreakAge(i, 10f));
-            Assert.AreEqual(float.MaxValue, anim.FillAge(i, 10f));
-        }
-    }
-
-    [Test]
-    public void HeartAnimator_LosingHealth_BreaksThatHeart()
-    {
-        var anim = new HeartRowAnimator();
-        anim.Update(3, 3, 1, 0f);
-        anim.Update(2, 3, 1, 5f);
-        Assert.AreEqual(0.5f, anim.BreakAge(2, 5.5f), 1e-5f);
-        Assert.AreEqual(HeartFill.Full, anim.BrokenFrom(2));
-        Assert.AreEqual(float.MaxValue, anim.BreakAge(1, 5.5f), "Diğer kalpler kırılmaz");
-        Assert.AreEqual(HeartFill.Empty, anim.Fills[2]);
-    }
-
-    [Test]
-    public void HeartAnimator_Healing_FillsThatHeart_AndCancelsBreak()
-    {
-        var anim = new HeartRowAnimator();
-        anim.Update(3, 3, 1, 0f);
-        anim.Update(2, 3, 1, 1f);
-        anim.Update(3, 3, 1, 2f);
-        Assert.AreEqual(0.25f, anim.FillAge(2, 2.25f), 1e-5f);
-        Assert.AreEqual(float.MaxValue, anim.BreakAge(2, 2.25f));
-    }
-
-    [Test]
-    public void HeartAnimator_Reset_SkipsAnimationOnNextUpdate()
-    {
-        var anim = new HeartRowAnimator();
-        anim.Update(3, 3, 1, 0f);
-        anim.Reset();
-        anim.Update(1, 3, 1, 1f);
-        Assert.AreEqual(float.MaxValue, anim.BreakAge(2, 1f));
     }
 
     // ---- Etkilerden simgeler ----

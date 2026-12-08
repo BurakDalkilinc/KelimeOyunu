@@ -506,13 +506,13 @@ public class TerrainTests
         FireSim fire = NewFire(map);
         fire.Ignite(4, 4);
         TerrainHazards hazards = NewHazards(map, fire);
-        var player = new PlayerState(1, "A", 10);
+        var player = new PlayerState(1, "A", 100);
         var placer = new Placer();
         placer.Positions[1] = map.CellCenter(4, 4);
 
         hazards.Tick(0.05f, new[] { player }, placer.Position, placer.Teleport);
 
-        Assert.AreEqual(9, player.Health.Current);
+        Assert.AreEqual(66, player.Health.Current);
     }
 
     // ---- TerrainSim ----

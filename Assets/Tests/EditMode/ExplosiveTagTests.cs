@@ -62,13 +62,13 @@ public class ExplosiveTagTests
     [Test]
     public void Bomba_FromRealWords_IsADelayedAreaStrikeWithCountdown()
     {
-        var target = world.Add(1, Vector2.zero);
+        var target = world.Add(1, Vector2.zero, health: 100);
         var bomb = Bomb(target, Vector2.zero);
 
         Assert.IsTrue(bomb.IsStrike);
         Assert.AreEqual(3f, bomb.StrikeWarningSeconds, 0.001f);  // words.json: warningSeconds 3
         Assert.AreEqual(2.5f, bomb.Radius, 0.001f);              // words.json: radius 2.5
-        Assert.AreEqual(1, bomb.Damage);
+        Assert.AreEqual(34, bomb.Damage);
         Assert.AreEqual(0f, bomb.KnockbackDistance, 0.0001f, "Patlama fırlatmaz");
         Assert.AreEqual(config.explosiveDropDistance, bomb.PlacementOffset, 0.0001f);
         Assert.IsTrue(bomb.ShowsCountdown);
@@ -101,17 +101,17 @@ public class ExplosiveTagTests
     [Test]
     public void Bomb_Explodes_HurtingEveryoneInsideTheRadius_WithoutKnockback()
     {
-        var target = world.Add(1, new Vector2(0f, 0f));
-        var nearby = world.Add(2, new Vector2(2.0f, 1.0f));
-        var farAway = world.Add(3, new Vector2(7f, 0f));
+        var target = world.Add(1, new Vector2(0f, 0f), health: 100);
+        var nearby = world.Add(2, new Vector2(2.0f, 1.0f), health: 100);
+        var farAway = world.Add(3, new Vector2(7f, 0f), health: 100);
         var bomb = Bomb(target, new Vector2(1.5f, 0f));
 
         int affected = bomb.TickStrike(3f, world, PlayerRadius, hits);
 
         Assert.AreEqual(2, affected);
-        Assert.AreEqual(2, target.Health.Current);
-        Assert.AreEqual(2, nearby.Health.Current);
-        Assert.AreEqual(3, farAway.Health.Current);
+        Assert.AreEqual(66, target.Health.Current);
+        Assert.AreEqual(66, nearby.Health.Current);
+        Assert.AreEqual(100, farAway.Health.Current);
         Assert.IsEmpty(hits, "Patlamada fırlatma olmaz");
         Assert.IsTrue(bomb.HasStruck);
         Assert.IsFalse(bomb.IsHarmful, "Patladıktan sonra artık zararlı değil");

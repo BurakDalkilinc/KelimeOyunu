@@ -54,18 +54,18 @@ public class BossTests
     [Test]
     public void Hitting_InFrontAndInRange_Works_BehindOrFar_DoesNot()
     {
-        var hitter = new PlayerState(1, "a", 3);
-        CreatureModel boss = Boss(5, new Vector2(2.5f, 0f), hitter);
+        var hitter = new PlayerState(1, "a", 100);
+        CreatureModel boss = Boss(170, new Vector2(2.5f, 0f), hitter);
         var list = new List<CreatureModel> { boss };
 
         Assert.AreEqual(0, BossRules.HitBosses(list, hitter, Vector2.zero, Vector2.left, config, apply: true), "arkası dönük");
-        Assert.AreEqual(5, boss.BossHealth);
+        Assert.AreEqual(170, boss.BossHealth);
 
         Assert.AreEqual(1, BossRules.HitBosses(list, hitter, Vector2.zero, Vector2.right, config, apply: false));
-        Assert.AreEqual(5, boss.BossHealth, "apply false canı düşürmez");
+        Assert.AreEqual(170, boss.BossHealth, "apply false canı düşürmez");
 
         Assert.AreEqual(1, BossRules.HitBosses(list, hitter, Vector2.zero, Vector2.right, config, apply: true));
-        Assert.AreEqual(4, boss.BossHealth);
+        Assert.AreEqual(136, boss.BossHealth);
 
         Assert.AreEqual(0, BossRules.HitBosses(list, hitter, new Vector2(-6f, 0f), Vector2.right, config, apply: true), "uzakta");
         Assert.AreEqual(1, BossRules.HitBosses(list, hitter, new Vector2(2.4f, 0f), Vector2.left, config, apply: true), "içindeyken her yöne vurur");
@@ -74,10 +74,10 @@ public class BossTests
     [Test]
     public void LastHitter_KillsBoss_AndGetsHealth_OrShieldIfFull()
     {
-        var weak = new PlayerState(1, "a", 3);
-        weak.TakeDamage(2);
-        var full = new PlayerState(2, "b", 3);
-        CreatureModel boss = Boss(2, new Vector2(1.5f, 0f), weak);
+        var weak = new PlayerState(1, "a", 100);
+        weak.TakeDamage(67);
+        var full = new PlayerState(2, "b", 100);
+        CreatureModel boss = Boss(68, new Vector2(1.5f, 0f), weak);
         var list = new List<CreatureModel> { boss };
 
         BossRules.HitBosses(list, full, Vector2.zero, Vector2.right, config, apply: true);
@@ -87,11 +87,11 @@ public class BossTests
         BossRules.HitBosses(list, weak, Vector2.zero, Vector2.right, config, apply: true);
         Assert.IsTrue(boss.IsFinished, "can bitince ölür");
         Assert.AreEqual(weak, boss.LastBossHitter);
-        Assert.AreEqual(2, weak.Health.Current, "son vuran +1 can");
+        Assert.AreEqual(67, weak.Health.Current, "son vuran +34 can");
 
-        CreatureModel second = Boss(1, new Vector2(1.5f, 0f), full);
+        CreatureModel second = Boss(34, new Vector2(1.5f, 0f), full);
         BossRules.HitBosses(new List<CreatureModel> { second }, full, Vector2.zero, Vector2.right, config, apply: true);
-        Assert.AreEqual(3, full.Health.Current);
+        Assert.AreEqual(100, full.Health.Current);
         Assert.IsTrue(full.Status.HasShield, "canı tamsa kalkan alır");
     }
 
@@ -119,7 +119,7 @@ public class BossTests
     [Test]
     public void Bot_PicksNearestBoss_OnlyWhenHealthyUnarmedAndInRange()
     {
-        var bot = new PlayerState(1, "bot", 3);
+        var bot = new PlayerState(1, "bot", 100);
         CreatureModel far = Boss(5, new Vector2(10f, 0f), bot);
         CreatureModel near = Boss(5, new Vector2(4f, 0f), bot);
         var list = new List<CreatureModel> { far, near };
@@ -130,10 +130,10 @@ public class BossTests
         Assert.IsNull(BossRules.PickBossToAttack(list, bot, Vector2.zero, config), "menzil dışı");
         config.botBossAggroRange = 14f;
 
-        bot.TakeDamage(2);
+        bot.TakeDamage(67);
         Assert.IsNull(BossRules.PickBossToAttack(list, bot, Vector2.zero, config), "canı az: kaçar");
 
-        var armed = new PlayerState(2, "b", 3);
+        var armed = new PlayerState(2, "b", 100);
         armed.Status.ArmWeapon(new WordEntry { id = "silah", display = "Silah", stats = new WordStats() }, 1, 10f);
         Assert.IsNull(BossRules.PickBossToAttack(list, armed, Vector2.zero, config), "silahlı bot boss'a vurmaz");
     }

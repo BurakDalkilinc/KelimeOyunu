@@ -38,8 +38,8 @@ public class RevivalTests
 
     static PlayerState Dead(int id, bool bot = false)
     {
-        var player = new PlayerState(id, "P" + id, 3, bot);
-        player.Health.TakeDamage(99);
+        var player = new PlayerState(id, "P" + id, 100, bot);
+        player.Health.TakeDamage(999);
         return player;
     }
 

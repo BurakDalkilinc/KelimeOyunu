@@ -88,19 +88,19 @@ public class NetTurnPanel : MonoBehaviour
         DrawHealth();
     }
 
-    /// <summary>Sol altta bu bilgisayardaki oyuncunun canı; elendiyse hayalet uyarısı.</summary>
+    /// <summary>Sol altta, elendiyse hayalet uyarısı (can sayısı gösterilmez; yaralar karakterin üstündedir).</summary>
     void DrawHealth()
     {
-        if (PlayerHud.IsShowing) return; // Sol üst gösterge canı zaten çiziyor; çifte gösterme olmasın
+        if (PlayerHud.IsShowing) return; // Sol üst gösterge hayaleti zaten çiziyor; çifte gösterme olmasın
         var manager = NetworkManager.Singleton;
         if (manager == null || manager.LocalClient == null || manager.LocalClient.PlayerObject == null) return;
 
         NetworkPlayer mine = manager.LocalClient.PlayerObject.GetComponent<NetworkPlayer>();
         if (mine == null) return;
 
+        if (!mine.IsGhost) return;
         var style = new GUIStyle(bigStyle) { alignment = TextAnchor.LowerLeft };
-        string text = mine.IsGhost ? Loc.T("health.ghost_net") : Loc.F("health.value_net", mine.Health);
-        GUI.Label(new Rect(12, Screen.height - 54, 520, 44), text, style);
+        GUI.Label(new Rect(12, Screen.height - 54, 520, 44), Loc.T("health.ghost_net"), style);
     }
 
     /// <summary>Maç bitince: yazılan kelimeler (tek kişilik sahnedeki özetle aynı metin) ve host için "Yeni maç" düğmesi.</summary>

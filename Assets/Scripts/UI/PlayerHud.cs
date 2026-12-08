@@ -3,20 +3,15 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Sol üstteki piksel gösterge (IMGUI): panel içinde kalpler (kırılır, büyüyerek dolar, düşük canda son kalp atar), itiş simgesi
-/// + bekleme çubuğu + "BOŞLUK" tuş kapağı, durum simgeleri (süre çubuğu, sayı rozeti, bitmek üzereyken yanıp söner).
-/// Elenince kalplerin yerine "HAYALET" çıkar. Bilgiyi tur kaynağının <see cref="TurnViewSource.FillHud"/>'undan okur, yalnızca çizer;
-/// hesaplar <see cref="HudRules"/>, <see cref="HeartRowAnimator"/>, <see cref="DurationGauge"/>'tedir. Açıkken eski düz yazılar
+/// Sol üstteki piksel gösterge (IMGUI): panel içinde itiş simgesi + bekleme çubuğu + "BOŞLUK" tuş kapağı, durum simgeleri
+/// (süre çubuğu, sayı rozeti, bitmek üzereyken yanıp söner). Can gösterilmez: ne kadar yaralı olduğun karakterin üstünden
+/// anlaşılır (<see cref="WoundVisual"/>). Elenince en üstte "HAYALET" çıkar. Bilgiyi tur kaynağının <see cref="TurnViewSource.FillHud"/>'undan
+/// okur, yalnızca çizer; hesaplar <see cref="HudRules"/>, <see cref="DurationGauge"/>'tedir. Açıkken eski düz yazılar
 /// (<see cref="HealthDisplay"/>, <see cref="ShoveDisplay"/>, <see cref="StatusEffectDisplay"/>) kendini gizler.
 /// Tur kaynağının yanına kendiliğinden eklenir; sahneye elle koymak gerekmez. Resimler yoksa düz şekillere düşer.
 /// </summary>
 public class PlayerHud : MonoBehaviour
 {
-    const string HeartFullSprite = "ui_heart_full";
-    const string HeartHalfSprite = "ui_heart_half";
-    const string HeartEmptySprite = "ui_heart_empty";
-    const string HeartBreakPrefix = "ui_heart_break_";
-    const int HeartBreakFrames = 4;
     const string PanelSprite = "ui_hud_panel";
     const string ShoveSprite = "ui_icon_shove";
     const string FistSprite = "yumruk"; // İtiş simgesi yoksa envanterdeki yumruk resmi
@@ -59,7 +54,6 @@ public class PlayerHud : MonoBehaviour
     TurnViewSource source;
     GameConfig config;
     readonly HudSnapshot hud = new HudSnapshot();
-    readonly HeartRowAnimator hearts = new HeartRowAnimator();
     readonly DurationGauge shoveGauge = new DurationGauge();
     readonly Dictionary<HudStatusKind, DurationGauge> statusGauges = new Dictionary<HudStatusKind, DurationGauge>();
     readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
@@ -98,9 +92,6 @@ public class PlayerHud : MonoBehaviour
 
         source.FillHud(hud);
         float now = Time.unscaledTime;
-
-        if (hud.HasPlayer && hud.Alive) hearts.Update(hud.Health, hud.MaxHealth, config.hudHealthPerHeart, now);
-        else hearts.Reset();
 
         // İtiş: bekleme bitince kısa "pop".
         bool cooling = hud.ShowShove && !hud.Armed && hud.ShoveLeft > 0f;
@@ -149,37 +140,43 @@ public class PlayerHud : MonoBehaviour
         int statusBlock = config.hudStatusIconSize + 1 + config.hudBarHeight;
 
         // Satır boyları
-        Vector2Int heartsSize = hud.Alive ? HeartsBlockSize() : GhostBlockSize(s);
+        Vector2Int ghostSize = hud.Alive ? Vector2Int.zero : GhostBlockSize(s); // Can yok: yalnızca elenince hayalet satırı
         bool showShove = hud.Alive && hud.ShowShove;
         int keyWidth = showShove ? KeyCapWidth(s) : 0;
         int shoveWidth = showShove ? config.hudIconSize + config.hudIconGap + keyWidth : 0;
         int statusCount = hud.Alive ? hud.Statuses.Count : 0;
         int statusWidth = statusCount > 0 ? statusCount * config.hudStatusIconSize + (statusCount - 1) * config.hudIconGap : 0;
 
-        int contentWidth = Mathf.Max(heartsSize.x, Mathf.Max(shoveWidth, statusWidth));
-        int contentHeight = heartsSize.y;
-        if (showShove) contentHeight += rowGap + iconBlock;
-        if (statusCount > 0) contentHeight += rowGap + statusBlock;
+        int contentWidth = Mathf.Max(ghostSize.x, Mathf.Max(shoveWidth, statusWidth));
+        int contentHeight = ghostSize.y;
+        if (showShove) contentHeight += (contentHeight > 0 ? rowGap : 0) + iconBlock;
+        if (statusCount > 0) contentHeight += (contentHeight > 0 ? rowGap : 0) + statusBlock;
+        bool hasPanel = contentHeight > 0;
 
         int originX = config.hudMargin, originY = config.hudMargin;
-        Rect panel = ToScreen(originX, originY, contentWidth + 2 * pad, contentHeight + 2 * pad, s);
-        DrawPanel(panel, s);
+        if (hasPanel)
+        {
+            Rect panel = ToScreen(originX, originY, contentWidth + 2 * pad, contentHeight + 2 * pad, s);
+            DrawPanel(panel, s);
+        }
 
         int x = originX + pad, y = originY + pad;
-        if (hud.Alive) DrawHearts(x, y, s, now);
-        else DrawGhost(x, y, heartsSize.y, s);
-        y += heartsSize.y;
+        if (!hud.Alive)
+        {
+            DrawGhost(x, y, ghostSize.y, s);
+            y += ghostSize.y;
+        }
 
         if (showShove)
         {
-            y += rowGap;
+            if (y > originY + pad) y += rowGap;
             DrawShove(x, y, keyWidth, s, now);
             y += iconBlock;
         }
 
         if (statusCount > 0)
         {
-            y += rowGap;
+            if (y > originY + pad) y += rowGap;
             DrawStatuses(x, y, s, now);
         }
 
@@ -264,71 +261,7 @@ public class PlayerHud : MonoBehaviour
         UiDraw.Fill(panel, config.hudPanelFallbackColor);
     }
 
-    // ---- Kalpler ----
-
-    Vector2Int HeartsBlockSize()
-    {
-        int count = HudRules.HeartCount(hud.MaxHealth, config.hudHealthPerHeart);
-        int perRow = Mathf.Clamp(count, 1, config.hudHeartsPerRow);
-        int rows = (count + perRow - 1) / perRow;
-        int size = config.hudHeartSize, gap = config.hudHeartGap;
-        return new Vector2Int(perRow * size + (perRow - 1) * gap, rows * size + (rows - 1) * gap);
-    }
-
-    void DrawHearts(int x, int y, int s, float now)
-    {
-        HeartFill[] fills = hearts.Fills;
-        int size = config.hudHeartSize, gap = config.hudHeartGap;
-        int perRow = Mathf.Max(1, config.hudHeartsPerRow);
-        int beating = HitFeelDirector.LowHealthPulse > 0f ? HudRules.LastFilledHeart(fills) : -1;
-
-        // Vurulunca sallanma ve kırmızımsı parlama (eski can yazısındaki his), düşük canda kalp atışı.
-        float age = HitFeelDirector.LocalHitAge;
-        float seconds = config.healthShakeSeconds;
-        float hurt = seconds > 0f && age < seconds && !HitFeelDirector.LastLocalHitBlocked ? 1f - age / seconds : 0f;
-        float shake = hurt * hurt * config.healthShakePixels * SettingsService.ScreenShakeScale;
-        float shakeX = HudRules.SnapToPixel(Mathf.Sin(age * 70f) * shake, s);
-        float shakeY = HudRules.SnapToPixel(Mathf.Cos(age * 53f) * shake * 0.4f, s);
-        float red = Mathf.Max(hurt, HitFeelDirector.LowHealthPulse * 0.8f) * 0.6f;
-        Color tint = Color.Lerp(Color.white, config.healthHurtColor, red);
-
-        Color old = GUI.color;
-        for (int i = 0; i < fills.Length; i++)
-        {
-            int cx = x + (i % perRow) * (size + gap);
-            int cy = y + (i / perRow) * (size + gap);
-            Rect cell = ToScreen(cx, cy, size, size, s);
-            cell.x += shakeX;
-            cell.y += shakeY;
-
-            GUI.color = tint;
-            DrawHeartSprite(cell, HeartFill.Empty, 1f);
-
-            float breakAge = hearts.BreakAge(i, now);
-            int frame = HudRules.BreakFrame(breakAge, config.hudHeartBreakSeconds, HeartBreakFrames);
-            if (frame >= 0)
-            {
-                Sprite breakSprite = Find(HeartBreakPrefix + frame);
-                if (breakSprite != null) DrawCrisp(cell, breakSprite, 1f);
-                else DrawHeartSprite(cell, hearts.BrokenFrom(i), 1f - breakAge / config.hudHeartBreakSeconds); // Resim yoksa söner
-                if (fills[i] == HeartFill.Half) DrawHeartSprite(cell, HeartFill.Half, 1f);
-                continue;
-            }
-
-            if (fills[i] == HeartFill.Empty) continue;
-
-            float scale = 1f;
-            float fillAge = hearts.FillAge(i, now);
-            if (fillAge < config.hudHeartFillSeconds) scale = Easing.OutBack(fillAge / config.hudHeartFillSeconds);
-            if (i == beating) scale *= 1f + HitFeelDirector.LowHealthPulse * config.hudLowHealthBeatScale;
-            DrawHeartSprite(ScaledCell(cx, cy, size, scale, s, shakeX, shakeY), fills[i], 1f);
-        }
-        GUI.color = old;
-
-        DrawShards(fills, x, y, s, now);
-    }
-
-    /// <summary>Kalbi ortasından büyütür/küçültür; boyu tam resim pikseline yuvarlanır ki pikseller bozulmasın.</summary>
+    /// <summary>Simgeyi ortasından büyütür/küçültür; boyu tam resim pikseline yuvarlanır ki pikseller bozulmasın.</summary>
     static Rect ScaledCell(int cx, int cy, int size, float scale, int s, float shakeX, float shakeY)
     {
         int scaled = Mathf.Max(0, Mathf.RoundToInt(size * scale));
@@ -336,62 +269,6 @@ public class PlayerHud : MonoBehaviour
         float left = HudRules.SnapToPixel((cx + offset) * s, s) + shakeX;
         float top = HudRules.SnapToPixel((cy + offset) * s, s) + shakeY;
         return new Rect(left, top, scaled * s, scaled * s);
-    }
-
-    void DrawHeartSprite(Rect cell, HeartFill fill, float alpha)
-    {
-        if (alpha <= 0f) return;
-        string name = fill == HeartFill.Full ? HeartFullSprite : fill == HeartFill.Half ? HeartHalfSprite : HeartEmptySprite;
-        Sprite sprite = Find(name);
-        if (sprite != null)
-        {
-            DrawCrisp(cell, sprite, alpha);
-            return;
-        }
-
-        // Yedek: düz kare kalp (dolu kırmızı, boş koyu, yarım sol yarısı kırmızı).
-        Color tint = GUI.color;
-        Color empty = config.hudHeartEmptyColor * tint;
-        Color full = config.hudHeartFullColor * tint;
-        empty.a *= alpha;
-        full.a *= alpha;
-        Rect inner = UiDraw.Shrink(cell, 0.85f);
-        if (fill == HeartFill.Empty) UiDraw.Fill(inner, empty);
-        else if (fill == HeartFill.Full) UiDraw.Fill(inner, full);
-        else
-        {
-            UiDraw.Fill(inner, empty);
-            UiDraw.Fill(new Rect(inner.x, inner.y, inner.width * 0.5f, inner.height), full);
-        }
-    }
-
-    /// <summary>Kırılma kareleri bitince kalpten küçük parçalar fırlayıp düşer.</summary>
-    void DrawShards(HeartFill[] fills, int x, int y, int s, float now)
-    {
-        int count = config.hudHeartShardCount;
-        if (count <= 0 || config.hudHeartShardSeconds <= 0f) return;
-
-        int size = config.hudHeartSize, gap = config.hudHeartGap;
-        int perRow = Mathf.Max(1, config.hudHeartsPerRow);
-        int shard = config.hudHeartShardSize;
-        for (int i = 0; i < fills.Length; i++)
-        {
-            float t = hearts.BreakAge(i, now) - config.hudHeartBreakSeconds;
-            if (t < 0f || t >= config.hudHeartShardSeconds) continue;
-
-            float fade = 1f - t / config.hudHeartShardSeconds;
-            Color color = config.hudHeartFullColor;
-            color.a *= fade;
-            float centerX = x + (i % perRow) * (size + gap) + size * 0.5f;
-            float centerY = y + (i / perRow) * (size + gap) + size * 0.5f;
-            for (int k = 0; k < count; k++)
-            {
-                Vector2 offset = HudRules.ShardOffset(k, count, t, config.hudHeartShardSpeed, config.hudHeartShardGravity);
-                float px = Mathf.Round(centerX + offset.x - shard * 0.5f);
-                float py = Mathf.Round(centerY + offset.y - shard * 0.5f);
-                UiDraw.Fill(ToScreen(px, py, shard, shard, s), color);
-            }
-        }
     }
 
     // ---- Hayalet ----

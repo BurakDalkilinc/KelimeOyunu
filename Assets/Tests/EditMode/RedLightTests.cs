@@ -247,8 +247,8 @@ public class RedLightTests
     public void MovingOnRed_LosesOneLife_AndGoesBackToStart_OncePerRed()
     {
         var world = new FakeWorld();
-        PlayerState runner = world.Add(1, new Vector2(-10f, 0f));
-        PlayerState statue = world.Add(2, new Vector2(-10f, 4f));
+        PlayerState runner = world.Add(1, new Vector2(-10f, 0f), health: 100);
+        PlayerState statue = world.Add(2, new Vector2(-10f, 4f), health: 100);
         (GlobalThreat threat, FreezeWatchEffect effect) = Start(world);
 
         world.Move(1, new Vector2(5f, 1f)); // Yeşilde pistin ortasına kadar koştu
@@ -259,17 +259,17 @@ public class RedLightTests
         world.Move(1, world.PositionOf(1) + effect.Finish.Direction * 0.25f);
         threat.Tick(0.05f);
 
-        Assert.AreEqual(2, runner.Health.Current, "Kırmızıda kımıldayan 1 can kaybeder");
+        Assert.AreEqual(66, runner.Health.Current, "Kırmızıda kımıldayan 1 can kaybeder");
         Vector2 back = world.PositionOf(1);
         Assert.Less(back.x, effect.Track.StartX, "ve en başa, başlangıç çizgisinin gerisine döner");
         Assert.AreEqual(1f, back.y, 0.001f, "Kendi kulvarında");
         Assert.AreEqual(statueAt, world.PositionOf(2), "Kımıldamayan yerinde kalır");
-        Assert.AreEqual(3, statue.Health.Current, "Kımıldamayan kurtulur");
+        Assert.AreEqual(100, statue.Health.Current, "Kımıldamayan kurtulur");
         Assert.IsTrue(effect.WasCaught(1));
 
         world.Move(1, world.PositionOf(1) + effect.Finish.Direction * 0.25f);
         threat.Tick(0.05f);
-        Assert.AreEqual(2, runner.Health.Current, "Aynı kırmızıda ikinci kez yakalanmaz");
+        Assert.AreEqual(66, runner.Health.Current, "Aynı kırmızıda ikinci kez yakalanmaz");
         Assert.AreEqual(1, effect.Caught);
     }
 
@@ -306,14 +306,14 @@ public class RedLightTests
     public void ShovedOnRed_CountsAsMoving()
     {
         var world = new FakeWorld();
-        PlayerState victim = world.Add(1, new Vector2(-10f, 0f));
+        PlayerState victim = world.Add(1, new Vector2(-10f, 0f), health: 100);
         (GlobalThreat threat, FreezeWatchEffect effect) = Start(world);
         WaitForRed(threat, effect, config.redLightGraceSeconds + 0.01f);
 
         world.Move(1, world.PositionOf(1) + new Vector2(0f, 1f)); // Biri itti
         threat.Tick(0.05f);
 
-        Assert.AreEqual(2, victim.Health.Current, "Robot affetmez");
+        Assert.AreEqual(66, victim.Health.Current, "Robot affetmez");
     }
 
     [Test]

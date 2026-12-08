@@ -1,5 +1,5 @@
 /// <summary>
-/// "heal": yazana can verir (kelimenin "stats.heal" değeri kadar, yazmıyorsa 1). Başlangıç canını aşmaz.
+/// "heal": yazana can verir (kelimenin "stats.heal" değeri kadar, yazmıyorsa <see cref="GameConfig.defaultHealAmount"/>). Başlangıç canını aşmaz.
 /// Elenmiş oyuncu iyileşmez.
 /// </summary>
 public class HealTag : ITagBehaviour, ISelfEffectTag
@@ -11,6 +11,7 @@ public class HealTag : ITagBehaviour, ISelfEffectTag
     public void ApplySelf(SelfEffectContext context)
     {
         int amount = context.Word?.stats != null ? UnityEngine.Mathf.RoundToInt(context.Word.stats.heal) : 0;
-        context.Writer.Health.Heal(amount > 0 ? amount : 1);
+        int fallback = context.Config != null ? context.Config.defaultHealAmount : 1;
+        context.Writer.Health.Heal(amount > 0 ? amount : fallback);
     }
 }

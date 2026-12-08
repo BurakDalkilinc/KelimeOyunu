@@ -12,9 +12,9 @@ public class VehicleTests
 
         public IReadOnlyList<PlayerState> Players => players;
 
-        public PlayerState Add(int id, Vector2 position)
+        public PlayerState Add(int id, Vector2 position, int health = 3)
         {
-            var player = new PlayerState(id, "P" + id, 3);
+            var player = new PlayerState(id, "P" + id, health);
             players.Add(player);
             positions[id] = position;
             return player;
@@ -170,8 +170,8 @@ public class VehicleTests
         var world = new FakeWorld();
         PlayerState driver = MountedDriver(world, "araba", Vector2.zero);
         driver.Status.ApplyShield(3, 30f);
-        PlayerState near = world.Add(2, new Vector2(1f, 0f));
-        PlayerState far = world.Add(3, new Vector2(8f, 0f));
+        PlayerState near = world.Add(2, new Vector2(1f, 0f), health: 100);
+        PlayerState far = world.Add(3, new Vector2(8f, 0f), health: 100);
         var pushes = new Dictionary<int, Vector2>();
 
         bool exploded = VehicleRules.Crash(driver, Vector2.zero, world, (id, push) => pushes[id] = push, null, config);
@@ -179,9 +179,9 @@ public class VehicleTests
         Assert.IsTrue(exploded);
         Assert.IsFalse(driver.IsAlive, "sürücü ölür (kalkan kurtarmaz)");
         Assert.IsFalse(driver.Status.IsDriving);
-        Assert.AreEqual(3 - config.vehicleCrashDamage, near.Health.Current);
+        Assert.AreEqual(100 - config.vehicleCrashDamage, near.Health.Current);
         Assert.Greater(pushes[2].x, 0f, "dışarı savrulur");
-        Assert.AreEqual(3, far.Health.Current);
+        Assert.AreEqual(100, far.Health.Current);
         Assert.IsFalse(pushes.ContainsKey(3));
     }
 

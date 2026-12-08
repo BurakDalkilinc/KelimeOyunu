@@ -420,11 +420,11 @@ public class NetMatchSimTests
     [Test]
     public void HealWord_RestoresOneHealth()
     {
-        victim.Health.TakeDamage(2);
+        victim.Health.TakeDamage(67);
 
         sim.OnWordPlayed(victim, Word("can"));
 
-        Assert.AreEqual(2, victim.Health.Current);
+        Assert.AreEqual(67, victim.Health.Current);
     }
 
     [Test]

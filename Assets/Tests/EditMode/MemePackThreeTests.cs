@@ -198,8 +198,8 @@ public class MemePackThreeTests
     public void AtTheEnd_OnlyThoseOutsideExitsLoseALife_AndWallsFall()
     {
         var world = new FakeWorld();
-        PlayerState lost = world.Add(1, Vector2.zero);
-        PlayerState saved = world.Add(2, new Vector2(3f, 3f));
+        PlayerState lost = world.Add(1, Vector2.zero, health: 100);
+        PlayerState saved = world.Add(2, new Vector2(3f, 3f), health: 100);
         var walls = new WallField();
 
         GlobalThreat threat = Start(world, walls, 2);
@@ -208,11 +208,11 @@ public class MemePackThreeTests
         world.Move(lost.Id, FarFrom(threat.Zones.Zones));
 
         threat.Tick(10f);
-        Assert.AreEqual(3, lost.Health.Current, "Süre bitmeden hasar yok");
+        Assert.AreEqual(100, lost.Health.Current, "Süre bitmeden hasar yok");
 
         threat.Tick(5.5f);
-        Assert.AreEqual(2, lost.Health.Current, "Kapıda olmayan 1 can kaybeder");
-        Assert.AreEqual(3, saved.Health.Current, "Kapıdaki kurtulur");
+        Assert.AreEqual(66, lost.Health.Current, "Kapıda olmayan 1 can kaybeder");
+        Assert.AreEqual(100, saved.Health.Current, "Kapıdaki kurtulur");
         Assert.AreEqual(1, ((MazeEffect)threat.Effects[0]).Affected);
         Assert.IsTrue(threat.EffectsFinished);
         Assert.IsNull(threat.PathHint);

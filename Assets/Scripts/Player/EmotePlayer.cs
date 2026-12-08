@@ -52,8 +52,11 @@ public class EmotePlayer : MonoBehaviour
     /// <summary>Oyuncu kimliği: rastgelelik bundan tohumlanır, kazanan bununla bulunur.</summary>
     public int PlayerId { get; set; } = -1;
 
-    /// <summary>Şu anki can (azalınca uyuyan irkilir; 1 ise terler).</summary>
+    /// <summary>Şu anki can (azalınca uyuyan irkilir; düşük can eşiğindeyse terler ve titrer).</summary>
     public int Health { get; set; } = int.MaxValue;
+
+    /// <summary>Bekleme nefesinin katı (1 = normal; parçalanmış karakter ağır nefes alır, <see cref="WoundVisual"/>).</summary>
+    public float BreathScale { get; set; } = 1f;
 
     /// <summary>Hayatta mı? Hayalet terlemez, yazmaz, zafer dansı yapmaz.</summary>
     public bool Alive { get; set; } = true;
@@ -142,12 +145,12 @@ public class EmotePlayer : MonoBehaviour
                 Won = Alive && PlayerId >= 0 && EmoteWorld.WinnerId == PlayerId,
             };
             IdleMove move = idle.Tick(dt, input);
-            pose = CharacterPoses.Idle(move, idle.MoveTime, breath, config.idleBreathSpeed, config.idleBreathAmount,
+            pose = CharacterPoses.Idle(move, idle.MoveTime, breath, config.idleBreathSpeed, config.idleBreathAmount * BreathScale,
                                        config.idleFidgetSeconds, config.emoteBeatSeconds);
             IdleEffects(move, dt, alpha);
         }
 
-        if (Alive && Health == 1 && emote == null)
+        if (Alive && Health > 0 && Health <= config.lowHealthThreshold && emote == null) // Düşük can: ter ve titreme
         {
             pose = CharacterPoses.Shiver(pose, breath);
             Every(ref propTimer, dt, config.idlePropInterval * 1.4f, () => Image(SweatProp, new Vector2(Side(0.3f), -0.15f), new Vector2(0f, -0.4f), alpha));
