@@ -70,3 +70,4 @@ Kısa tut: 1-3 sn ideal.
 | 59 | Emote: ölü taklidi (düşen düdük + pof) | slide whistle fall | `sfx_emote_play_dead` | ✅ sfx_emote_play_dead (üretilmiş) |
 | 60 | Dans yumrukla kesilince plak cızırtısı | record scratch | `sfx_record_scratch` | ✅ sfx_record_scratch (üretilmiş) |
 | 61 | Yara eşiği geçilince yırtılma (yırtık + vıcık) | flesh tear, squelch | `sfx_wound_tear` | ✅ sfx_wound_tear (üretilmiş) |
+| 62 | Kol kopması (kemik çatırtısı + ıslak kopma + fışkıran kan) | bone crack, squelch, spurt | `sfx_wound_sever` | ✅ sfx_wound_sever (üretilmiş) |

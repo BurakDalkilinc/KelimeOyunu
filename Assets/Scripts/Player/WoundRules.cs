@@ -68,11 +68,51 @@ public static class WoundRules
             Drips = full && level == WoundLevel.Bad,
             Trail = full && brutal,
             Flies = shown && brutal,
-            HangingArm = shown && brutal,
+            HangingArm = shown && level == WoundLevel.Bad,
+            SeveredArms = 0, // Cana bağlı: Look(health, ...) doldurur
+            Spurts = false,
             LimpDegrees = brutal ? config.woundLimpDegreesBrutal : bad ? config.woundLimpDegreesBad : 0f,
             BreathScale = shown && brutal ? config.woundHeavyBreath : 1f,
             Darken = mode == BloodMode.Off ? Mathf.Clamp01((int)level * config.woundDarkenPerLevel) : 0f,
         };
+    }
+
+    /// <summary>Can + kan ayarı → bütün görünüş, kopan kollar dahil.</summary>
+    public static WoundLook Look(int health, BloodMode mode, GameConfig config)
+    {
+        WoundLook look = Look(Level(health, config), mode, config);
+        look.SeveredArms = SeveredArms(health, mode, config);
+        look.Spurts = mode == BloodMode.Full && look.SeveredArms > 0;
+        return look;
+    }
+
+    /// <summary>
+    /// Kaç kol kopmuş: can <see cref="GameConfig.woundAmputateHealth"/> ve altında sol kol, <see cref="GameConfig.woundDoubleAmputateHealth"/>
+    /// ve altında iki kol. Hayalet (can 0) ve "Kapalı" ayarı 0. İyileşince kol geri gelir (çizgi film mantığı, sargıyla).
+    /// </summary>
+    public static int SeveredArms(int health, BloodMode mode, GameConfig config)
+    {
+        if (health <= 0 || mode == BloodMode.Off) return 0;
+        if (health <= config.woundDoubleAmputateHealth) return 2;
+        if (health <= config.woundAmputateHealth) return 1;
+        return 0;
+    }
+
+    /// <summary>Kol (0 sol, 1 sağ) kopmuş mu? Önce sol kopar, sonra sağ (silah tutan el en son gider).</summary>
+    public static bool IsArmSevered(int hand, int severedArms)
+    {
+        return hand == PunchAnimation.LeftHand ? severedArms >= 1 : severedArms >= 2;
+    }
+
+    /// <summary>
+    /// Yumruğu hangi el atar: kopmamış olan (sol koptuysa hep sağ). null = sırayla; iki kol da koptuysa da null: el görünmez,
+    /// "pat" yıldızı güdükten çıkar.
+    /// </summary>
+    public static int? PunchHand(int severedArms, bool holdingWeapon)
+    {
+        if (severedArms >= 2) return null;
+        if (severedArms == 1) return PunchAnimation.RightHand;
+        return holdingWeapon ? PunchAnimation.LeftHand : (int?)null;
     }
 
     /// <summary>Yara kötüleşti mi (yırtılma efekti ve sesi)?</summary>

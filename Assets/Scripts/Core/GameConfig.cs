@@ -47,6 +47,25 @@ public class GameConfig : ScriptableObject
     [Range(0f, 0.5f)] public float woundDarkenPerLevel = 0.12f;
     [Tooltip("Çizgi film modunda kan yerine saçılan yıldızların rengi.")]
     public Color woundStarColor = new Color(1f, 0.9f, 0.35f, 1f);
+    [Tooltip("Can bu değere inince (ve altında) sol kol kopar (Tam ve Çizgi film ayarında; Kapalı'da kopmaz).")]
+    [Range(0, 100)] public int woundAmputateHealth = 25;
+    [Tooltip("Can bu değere inince (ve altında) sağ kol da kopar: iki kol da yok.")]
+    [Range(0, 100)] public int woundDoubleAmputateHealth = 10;
+    [Tooltip("Kol koparken saçılan kan damlası (ya da yıldız) sayısı.")]
+    [Min(0)] public int woundSeverDrops = 34;
+    [Tooltip("Kol koparken çalan ses (Resources/Audio).")]
+    public string woundSeverSound = "sfx_wound_sever";
+    [Range(0f, 1f)] public float woundSeverVolume = 0.85f;
+    [Tooltip("Kopan kolun savrulma hızı (birim/sn) ve havaya fırlama hızı.")]
+    [Min(0f)] public float woundSeverFlingSpeed = 3.2f;
+    [Min(0f)] public float woundSeverUpSpeed = 7f;
+    [Tooltip("Kopan kolun yerdeki boyu (birim).")]
+    [Min(0.05f)] public float woundSeverArmSize = 0.55f;
+    [Tooltip("Güdükten kan fışkırma aralığı (sn; yalnızca Tam ayarında). Nabız gibi: her fışkırmada birkaç damla.")]
+    [Min(0.05f)] public float woundSpurtSeconds = 0.45f;
+    [Min(0)] public int woundSpurtDrops = 3;
+    [Tooltip("Güdük resminin boyu (birim).")]
+    [Min(0.02f)] public float woundStumpSize = 0.2f;
 
     [Header("İtiş (Boşluk tuşu)")]
     [Tooltip("İtişin vurduğu mesafe (birim).")]

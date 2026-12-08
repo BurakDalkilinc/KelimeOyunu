@@ -563,6 +563,21 @@ def sfx_wound_tear(rng):
     return buf
 
 
+
+def sfx_wound_sever(rng):
+    """Kol koptu: kemik 'krak' (sert kisa gurultu + catirti), islak 'slorp' kopma, sonra fiskiran kanin 'fsss' sesi."""
+    buf = silence(0.55)
+    mix_into(buf, noise(0.03, rng, attack=0.001, release=0.025, cutoff=5200, hold=1, gain=1.0), 0)              # krak
+    for k in range(4):                                                                                       # catirti
+        mix_into(buf, noise(0.008, rng, attack=0.0005, release=0.006, cutoff=4200, hold=1, gain=0.7), seconds(0.03 + k * 0.014))
+    pop = seconds(0.08)
+    mix_into(buf, tone(180, 0.16, "sine", attack=0.002, release=0.12, slide_to=55, gain=0.85), pop)          # slorp
+    mix_into(buf, tone(420, 0.07, "triangle", attack=0.002, release=0.06, slide_to=120, gain=0.3), pop)
+    for k in range(3):                                                                                       # fsss (nabiz gibi)
+        mix_into(buf, noise(0.07, rng, attack=0.01, release=0.05, cutoff=1800, hold=3, gain=0.35 - k * 0.08), seconds(0.22 + k * 0.1))
+    return buf
+
+
 EFFECTS = [
     ("sfx_dice_roll", sfx_dice_roll), ("sfx_dice_land", sfx_dice_land), ("sfx_key", sfx_key),
     ("sfx_word_ok", sfx_word_ok), ("sfx_word_bad", sfx_word_bad), ("sfx_spawn", sfx_spawn),
@@ -573,7 +588,7 @@ EFFECTS = [
     ("sfx_eliminated", sfx_eliminated), ("sfx_victory", sfx_victory), ("sfx_defeat", sfx_defeat),
     ("sfx_ui_click", sfx_ui_click), ("sfx_book_page", sfx_book_page),
     ("sfx_shot", sfx_shot), ("sfx_shot_bow", sfx_shot_bow), ("sfx_shot_throw", sfx_shot_throw), ("sfx_shot_zap", sfx_shot_zap),
-    ("sfx_hitmarker", sfx_hitmarker), ("sfx_wound_tear", sfx_wound_tear),
+    ("sfx_hitmarker", sfx_hitmarker), ("sfx_wound_tear", sfx_wound_tear), ("sfx_wound_sever", sfx_wound_sever),
 ]
 
 

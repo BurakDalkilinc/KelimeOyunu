@@ -72,7 +72,9 @@ public class WoundTests
     {
         WoundLook brutal = WoundRules.Look(WoundLevel.Brutal, BloodMode.Full, config);
         Assert.AreEqual("char_wound_3", brutal.Overlay);
-        Assert.IsTrue(brutal.Trail && brutal.Flies && brutal.HangingArm && brutal.TearBurst);
+        Assert.IsTrue(brutal.Trail && brutal.Flies && brutal.TearBurst);
+        Assert.IsFalse(brutal.HangingArm, "Parçalanınca kol sarkmaz, kopar");
+        Assert.IsTrue(WoundRules.Look(WoundLevel.Bad, BloodMode.Full, config).HangingArm, "Kötü yaralıyken kol sarkar");
         Assert.Greater(brutal.LimpDegrees, WoundRules.Look(WoundLevel.Bad, BloodMode.Full, config).LimpDegrees);
         Assert.Greater(brutal.BreathScale, 1f);
         Assert.AreEqual(0f, brutal.Darken);
@@ -124,6 +126,57 @@ public class WoundTests
         settings.Clamp();
         Assert.AreEqual((int)BloodMode.Full, settings.bloodMode);
         Assert.AreEqual((int)BloodMode.Full, new GameSettings().bloodMode, "Varsayılan: Tam");
+    }
+
+    // ---- Kopan kollar ----
+
+    [TestCase(26, 0)]
+    [TestCase(25, 1)]
+    [TestCase(11, 1)]
+    [TestCase(10, 2)]
+    [TestCase(1, 2)]
+    [TestCase(0, 0)]
+    public void Arms_SeverAtThresholds_GhostIsWhole(int health, int expected)
+    {
+        Assert.AreEqual(expected, WoundRules.SeveredArms(health, BloodMode.Full, config));
+        Assert.AreEqual(expected, WoundRules.SeveredArms(health, BloodMode.Cartoon, config), "Çizgi filmde de kopar (kansız)");
+        Assert.AreEqual(0, WoundRules.SeveredArms(health, BloodMode.Off, config), "Kapalı'da kopmaz");
+    }
+
+    [Test]
+    public void LeftArmGoesFirst_WeaponHandLast()
+    {
+        Assert.IsFalse(WoundRules.IsArmSevered(PunchAnimation.LeftHand, 0));
+        Assert.IsTrue(WoundRules.IsArmSevered(PunchAnimation.LeftHand, 1));
+        Assert.IsFalse(WoundRules.IsArmSevered(PunchAnimation.RightHand, 1), "Silah tutan sağ el ikinci sırada");
+        Assert.IsTrue(WoundRules.IsArmSevered(PunchAnimation.RightHand, 2));
+    }
+
+    [Test]
+    public void Punch_UsesTheRemainingHand()
+    {
+        Assert.AreEqual(PunchAnimation.RightHand, WoundRules.PunchHand(1, false));
+        Assert.AreEqual(PunchAnimation.RightHand, WoundRules.PunchHand(1, true), "Sol kol yoksa silahlı el vurur");
+        Assert.AreEqual(PunchAnimation.LeftHand, WoundRules.PunchHand(0, true));
+        Assert.IsNull(WoundRules.PunchHand(0, false), "Sağlamken sırayla");
+    }
+
+    [Test]
+    public void Spurts_OnlyWithBlood_AndOnlyWhenSevered()
+    {
+        Assert.IsTrue(WoundRules.Look(20, BloodMode.Full, config).Spurts);
+        Assert.AreEqual(1, WoundRules.Look(20, BloodMode.Full, config).SeveredArms);
+        Assert.IsFalse(WoundRules.Look(20, BloodMode.Cartoon, config).Spurts, "Çizgi filmde kan fışkırmaz");
+        Assert.IsFalse(WoundRules.Look(40, BloodMode.Full, config).Spurts, "Kol yerindeyken fışkırmaz");
+        Assert.AreEqual(2, WoundRules.Look(5, BloodMode.Full, config).SeveredArms);
+    }
+
+    [Test]
+    public void SeveredArmAndStumpSprites_Exist()
+    {
+        foreach (string name in new[] { "gib_arm", "gib_arm_c", "wound_stump", "wound_stump_c" })
+            Assert.IsNotNull(SpriteLibrary.Get(name), name);
+        Assert.Greater(config.woundAmputateHealth, config.woundDoubleAmputateHealth);
     }
 
     // ---- Yara yeri ve topallama ----

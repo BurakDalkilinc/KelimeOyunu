@@ -5124,6 +5124,17 @@ def _wound_brutal(cvs, cartoon):
         _w_arc(cvs, i, -158, -148, R)
     _w_line(cvs, 7, [(6, 6), (7, 6), (8, 7), (8, 8)], WOUND_IN)     # Tepede derin yarık
     _w_line(cvs, 6, [(4, 9), (5, 9), (10, 4), (11, 5)], R)
+    # Kafatası açılmış: tepede kemik, çatlak ve kanlı kenar (çizgi film abartısı)
+    _w_line(cvs, 7, [(5, 6), (5, 7), (6, 7), (5, 8), (6, 8), (7, 8)], BONE)
+    _w_line(cvs, 7, [(6, 7), (5, 8)], WOUND_IN)                      # Çatlak
+    _w_arc(cvs, 6, -200, -130, R, rim=1.0)
+    _w_arc(cvs, 6, -180, -150, BONE, rim=0.6)
+    for i in (1, 2, 3, 4, 5):                                       # Arkada sırıtan omurga (aralıklı kemik)
+        _w_arc(cvs, i, 172, 188, BONE if i % 2 else WOUND_IN, rim=1.0)
+    for i in (2, 3, 4):                                             # Öbür yanda pençe yarığı (3 paralel çizik)
+        _w_arc(cvs, i, -75, -35, WOUND_IN, rim=1.0, every=3, phase=i)
+        _w_arc(cvs, i, -75, -35, R, rim=1.5, every=3, phase=i + 1)
+    _w_arc(cvs, 0, -180, 180, R, rim=1.2, every=2)                  # Altta kan birikintisi (gövdenin dibi)
 
 
 def _bandage(cvs):
@@ -5133,8 +5144,54 @@ def _bandage(cvs):
     _w_line(cvs, 6, [(3, 8)], P)                                    # Çengelli iğne
 
 
+def make_gib_arm(cartoon):
+    """Kopan kol (yerde kalan parça): soldan sağa kol, sağda yumruk, solda kopuk uç. Açık gri çizilir; oyunda karakterin rengiyle boyanır."""
+    c = Canvas()
+    c.rect(4, 7, 11, 9, w)                    # Kol
+    c.rect(4, 7, 11, 7, W)                    # Üstte ışık
+    c.ellipse(12.5, 8, 2.2, 2.2, W)           # Yumruk
+    c.set(13, 7, w); c.set(13, 9, w)          # Parmak arası
+    if cartoon:
+        c.rect(2, 6, 4, 10, BAND)             # Kopuk uç sargılı (kan yok)
+        c.set(3, 6, BAND_D); c.set(3, 8, BAND_D); c.set(3, 10, BAND_D)
+    else:
+        c.rect(2, 6, 4, 10, R)                # Kopuk uç: et
+        c.rect(3, 7, 4, 9, WOUND_IN)
+        c.rect(0, 8, 3, 8, BONE)              # Dışarı fırlamış kemik
+        c.set(0, 7, BONE); c.set(0, 9, BONE)  # Kemiğin topuzu
+        c.set(5, 10, R); c.set(7, 10, r)      # Kan damlaları
+    c.outline()
+    return c
+
+
+def make_wound_stump(cartoon):
+    """Omuzda kopan kolun yeri (güdük), yukarıdan bakış: kanlı halka, ortada kemik; çizgi filmde sargı düğümü."""
+    c = Canvas(8, 8)
+    if cartoon:
+        c.ellipse(3.5, 3.5, 3.0, 3.0, BAND)
+        c.ellipse(3.5, 3.5, 1.6, 1.6, BAND_D)
+        c.set(2, 2, K); c.set(5, 5, K); c.set(5, 2, K); c.set(2, 5, K)   # Çapraz dikiş
+    else:
+        c.ellipse(3.5, 3.5, 3.2, 3.2, R)
+        c.ellipse(3.5, 3.5, 2.2, 2.2, WOUND_IN)
+        c.rect(3, 3, 4, 4, BONE)
+        c.set(0, 4, r); c.set(6, 1, r); c.set(1, 0, R); c.set(7, 5, R)   # Yırtık et kenarı
+    c.outline()
+    return c
+
+
+def save_wound_sprites():
+    """Kopan kol ve güdük resimleri (Resources/Sprites): gib_arm(_c), wound_stump(_c)."""
+    for cartoon in (False, True):
+        suffix = "_c" if cartoon else ""
+        make_gib_arm(cartoon).save("gib_arm" + suffix)
+        make_wound_stump(cartoon).save("wound_stump" + suffix)
+    return 4
+
+
 def save_wound_stacks():
     """Yara katmanlarını (char_wound_1..3, çizgi film 1c..3c, sargı) ve normal map'lerini (gövdeninkinden) yazar."""
+    save_wound_sprites()
     made = {}
     for level, fn in ((1, _wound_light), (2, _wound_bad), (3, _wound_brutal)):
         for cartoon in (False, True):

@@ -7,6 +7,8 @@ using UnityEngine;
 /// (<see cref="SpriteStack.SetOverlay"/>, yeri oyuncu kimliğinden), eşik geçilince yırtılma (ses + kan ya da yıldız), kötü
 /// yaralıyken yere kan damlası, parçalanmışken kan izi, başında dönen sinekler, sarkan kol, ağır nefes; topallama ve "Kapalı"
 /// ayarındaki kararma <see cref="CharacterStackVisual"/>'de uygulanır. İyileşince bir süre sargı görünür, sonra yara kapanır.
+/// Can <see cref="GameConfig.woundAmputateHealth"/>'a inince sol kol, <see cref="GameConfig.woundDoubleAmputateHealth"/>'a inince sağ kol
+/// kopar: kemik sesi, büyük kan sıçraması, kol dönerek savrulup yerde kalır, omuzda güdük, güdükten nabız gibi kan fışkırır.
 /// Hayalet temizdir. Yaratıklara eklenmez.
 /// </summary>
 public class WoundVisual : MonoBehaviour
@@ -15,6 +17,9 @@ public class WoundVisual : MonoBehaviour
     const float FlyHeadroom = 0.2f;   // Sinekler gövdenin tepesinin bu kadar üstünde döner (birim)
     const float FlySize = 0.06f;
     const float MoveEpsilon = 0.000004f;
+    const string GibArmSprite = "gib_arm";
+    const string CartoonSuffix = "_c";
+    const float SpurtHeight = 0.35f;
 
     static readonly Color FlyColor = new Color(0.08f, 0.08f, 0.1f, 1f);
 
@@ -33,6 +38,8 @@ public class WoundVisual : MonoBehaviour
     float dripClock;
     Vector3 lastPosition;
     float flyPhase;
+    int severed;
+    float spurtClock;
 
     /// <summary>Şu anki yara seviyesi.</summary>
     public WoundLevel Level => level;
@@ -80,11 +87,21 @@ public class WoundVisual : MonoBehaviour
         int health = mood.Alive ? mood.Health : 0;
         WoundLevel next = WoundRules.Level(health, config);
         BloodMode mode = SettingsService.Blood;
-        WoundLook look = WoundRules.Look(next, mode, config);
+        WoundLook look = WoundRules.Look(health, mode, config);
 
         if (known && WoundRules.Worsened(level, next)) Tear(next - level, look);
         if (known && WoundRules.Healed(level, next, health)) bandageLeft = config.woundBandageSeconds;
         if (next == WoundLevel.None && health <= 0) bandageLeft = 0f; // Hayalet temiz
+        bool visible = stack.gameObject.activeInHierarchy && (body == null || body.color.a > 0.5f);
+        if (arms != null)
+        {
+            arms.CartoonStumps = mode == BloodMode.Cartoon;
+            if (known && look.SeveredArms > severed && visible)
+                for (int hand = 0; hand < 2; hand++)
+                    if (WoundRules.IsArmSevered(hand, look.SeveredArms) && !WoundRules.IsArmSevered(hand, severed)) Sever(hand, mode);
+            arms.SeveredArms = look.SeveredArms;
+        }
+        severed = look.SeveredArms;
         level = next;
         known = true;
         Look = look;
@@ -97,12 +114,51 @@ public class WoundVisual : MonoBehaviour
         mood.BreathScale = look.BreathScale;
         if (arms != null) arms.DroopArm = look.HangingArm;
 
-        bool visible = stack.gameObject.activeInHierarchy && (body == null || body.color.a > 0.5f);
         Vector3 moved = transform.position - lastPosition;
         lastPosition = transform.position;
         bool moving = moved.sqrMagnitude > MoveEpsilon && Time.deltaTime > 0f;
         UpdateDrips(look, visible && moving);
         UpdateFlies(look.Flies && visible);
+        UpdateSpurts(look.Spurts && visible);
+    }
+
+    /// <summary>Kol koptu: kemik sesi, kan (ya da yıldız) patlaması, kol dönerek savrulur ve yerde kalır.</summary>
+    void Sever(int hand, BloodMode mode)
+    {
+        Vector3 shoulder = arms.ShoulderWorld(hand);
+        if (!string.IsNullOrEmpty(config.woundSeverSound)) GameAudio.Play(config.woundSeverSound, config.woundSeverVolume);
+        Gore.Splash(shoulder, config.woundSeverDrops, 1.1f); // Kan ayarına uyar
+
+        Sprite arm = SpriteLibrary.Get(mode == BloodMode.Cartoon ? GibArmSprite + CartoonSuffix : GibArmSprite);
+        if (arm == null) return;
+        Vector2 outward = shoulder - transform.position;
+        outward = outward.sqrMagnitude > 0.0001f ? outward.normalized : Random.insideUnitCircle.normalized;
+        Vector2 velocity = (outward + Random.insideUnitCircle * 0.4f).normalized * config.woundSeverFlingSpeed;
+        float width = arm.rect.width / arm.pixelsPerUnit;
+        GibPiece.Spawn(arm, shoulder, velocity, config.woundSeverUpSpeed, config.woundSeverArmSize / Mathf.Max(0.001f, width), arms.LastTint);
+    }
+
+    /// <summary>Güdükten nabız gibi kan fışkırır (yalnızca Tam): her aralıkta birkaç damla, omuzdan dışarı ve yukarı.</summary>
+    void UpdateSpurts(bool show)
+    {
+        if (!show || arms == null)
+        {
+            spurtClock = 0f;
+            return;
+        }
+        spurtClock += Time.deltaTime;
+        if (spurtClock < config.woundSpurtSeconds) return;
+        spurtClock -= config.woundSpurtSeconds;
+
+        for (int hand = 0; hand < 2; hand++)
+        {
+            if (!WoundRules.IsArmSevered(hand, severed)) continue;
+            Vector3 shoulder = arms.ShoulderWorld(hand);
+            Vector2 outward = shoulder - transform.position;
+            outward = outward.sqrMagnitude > 0.0001f ? outward.normalized : Vector2.right;
+            for (int i = 0; i < config.woundSpurtDrops; i++)
+                BloodDrop.Spawn(shoulder, (outward + Random.insideUnitCircle * 0.35f) * Random.Range(1.2f, 2.6f), SpurtHeight, Random.Range(2.5f, 4.5f));
+        }
     }
 
     void ShowOverlay(string name)

@@ -18,8 +18,14 @@ public struct WoundLook
     /// <summary>Başında sinekler döner.</summary>
     public bool Flies;
 
-    /// <summary>Sol kol sarkar.</summary>
+    /// <summary>Sol kol sarkar (kötü yaralı; parçalanınca kol zaten kopmuştur).</summary>
     public bool HangingArm;
+
+    /// <summary>Kopmuş kol sayısı: 0, 1 (sol) ya da 2 (iki kol); yerinde güdük kalır.</summary>
+    public int SeveredArms;
+
+    /// <summary>Güdükten nabız gibi kan fışkırır (yalnızca Tam).</summary>
+    public bool Spurts;
 
     /// <summary>Topallama: yürürken gövdenin yana yatma açısı (derece); 0 ise topallamaz.</summary>
     public float LimpDegrees;

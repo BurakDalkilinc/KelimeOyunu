@@ -7,7 +7,8 @@ using UnityEngine;
 /// gövdeninkidir. İtişte <see cref="Punch"/> yumruk atar (zamanlama <see cref="PunchAnimation"/>'da): en ileriye uzandığı anda
 /// ucunda küçük bir "pat" yıldızı çıkar. Silah tutarken sağ el silahı tutar (resmi ele bağlanır), yumruğu sol el atar. Bekleme ve
 /// emote pozları (<see cref="CharacterPose"/>) kolları başka yere götürebilir (havada, başta, belde); silah tutan el ve yumruk atan
-/// el pozdan etkilenmez.
+/// el pozdan etkilenmez. Parçalanmış karakterde kol kopar (<see cref="SeveredArms"/>, <see cref="WoundVisual"/> söyler): kol ve
+/// yumruk gizlenir, omuzda güdük görünür; sağ kol da koptuysa silah güdükte durur.
 /// </summary>
 public class CharacterArmsVisual : MonoBehaviour
 {
@@ -36,8 +37,13 @@ public class CharacterArmsVisual : MonoBehaviour
     const float DroopForward = -0.04f;      // Parçalanmışken sol kol sarkar: biraz geride, dışarıda ve aşağıda, sallanmaz
     const float DroopSide = 0.47f;
     const float DroopDrop = -0.07f;
+    const float StumpPatForward = 0.3f;     // İki kol da yokken yumruğun "pat" yıldızı güdüğün bu kadar önünde
+    const string StumpSprite = "wound_stump";
+    const string CartoonSuffix = "_c";
 
     readonly Hand[] hands = new Hand[2];
+    readonly SpriteRenderer[] stumps = new SpriteRenderer[2];
+    string shownStump;
     GameConfig config;
     PunchAnimation punch;
     SpriteRenderer weapon;
@@ -60,6 +66,22 @@ public class CharacterArmsVisual : MonoBehaviour
 
     /// <summary>Sol kol sarksın mı (ağır yaralı, <see cref="WoundVisual"/>)? Yumruk atarken ve emote pozunda sarkmaz.</summary>
     public bool DroopArm { get; set; }
+
+    /// <summary>Kopmuş kol sayısı: 0, 1 (sol) ya da 2 (iki kol). <see cref="WoundRules.SeveredArms"/>.</summary>
+    public int SeveredArms { get; set; }
+
+    /// <summary>Güdük çizgi film resmiyle mi çizilsin (sargı düğümü, kan yok)?</summary>
+    public bool CartoonStumps { get; set; }
+
+    /// <summary>Son karede gövdenin rengi (kopan kol bu renge boyanır).</summary>
+    public Color LastTint { get; private set; } = Color.white;
+
+    /// <summary>Omzun (güdüğün) dünyadaki yeri; kol koparken parça ve kan buradan çıkar.</summary>
+    public Vector3 ShoulderWorld(int hand)
+    {
+        SpriteRenderer stump = hand >= 0 && hand < stumps.Length ? stumps[hand] : null;
+        return stump != null ? stump.transform.position : transform.position;
+    }
 
     /// <summary>Elde tutulan silahın resim adı (boş = silah yok). Sahibi (oyuncu, bot, ağ) her kare söyler.</summary>
     public string HeldWeaponSprite { get; set; }
@@ -95,6 +117,14 @@ public class CharacterArmsVisual : MonoBehaviour
             };
         }
 
+        for (int i = 0; i < stumps.Length; i++)
+        {
+            var stumpGo = new GameObject(i == PunchAnimation.RightHand ? "Sağ güdük" : "Sol güdük");
+            stumpGo.transform.SetParent(body.transform, false);
+            stumps[i] = stumpGo.AddComponent<SpriteRenderer>();
+            stumps[i].enabled = false;
+        }
+
         var weaponGo = new GameObject("Eldeki silah");
         weaponGo.transform.SetParent(body.transform, false);
         weapon = weaponGo.AddComponent<SpriteRenderer>();
@@ -106,7 +136,7 @@ public class CharacterArmsVisual : MonoBehaviour
     {
         if (!built) return;
         punch.Configure(config.punchSeconds, config.punchWindupFraction, config.punchStrikeFraction);
-        punch.Start(HoldingWeapon ? PunchAnimation.LeftHand : (int?)null);
+        punch.Start(WoundRules.PunchHand(SeveredArms, HoldingWeapon));
     }
 
     /// <summary>
@@ -120,6 +150,8 @@ public class CharacterArmsVisual : MonoBehaviour
         angle = bodyAngle;
 
         if (punch.Tick(Time.deltaTime)) SpawnPat();
+        LastTint = tint;
+        UpdateStumpSprite();
 
         float radians = angle * Mathf.Deg2Rad;
         var forward = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
@@ -166,10 +198,13 @@ public class CharacterArmsVisual : MonoBehaviour
 
             bool behind = fist.y > BehindThreshold && raise < Lift; // Havaya kalkan kol gövdenin önünde görünsün
             int order = behind ? BehindOrder : FrontOrder;
-            Place(hand.Arm, elbow + Vector2.up * (raise * 0.5f), order, armTint);
-            Place(hand.Fist, fist + Vector2.up * raise, order + 2, fistTint);
+            bool severed = WoundRules.IsArmSevered(i, SeveredArms);
+            Color hidden = new Color(armTint.r, armTint.g, armTint.b, 0f);
+            Place(hand.Arm, elbow + Vector2.up * (raise * 0.5f), order, severed ? hidden : armTint);
+            Place(hand.Fist, fist + Vector2.up * raise, order + 2, severed ? hidden : fistTint);
+            PlaceStump(i, shoulder, severed, shoulder.y > BehindThreshold ? BehindOrder + 3 : FrontOrder + 3, tint.a);
 
-            if (holds) PlaceWeapon(fist, forward, order + 1, tint);
+            if (holds) PlaceWeapon(severed ? shoulder : fist, forward, order + 1, tint); // Kol yoksa silah güdükte
         }
 
         UpdateWeapon(tint);
@@ -181,6 +216,32 @@ public class CharacterArmsVisual : MonoBehaviour
         piece.Angle = angle;
         piece.SortingOrder = order;
         piece.SetTint(tint);
+    }
+
+    void PlaceStump(int i, Vector2 shoulder, bool show, int order, float alpha)
+    {
+        SpriteRenderer stump = stumps[i];
+        if (stump == null) return;
+        stump.transform.localPosition = new Vector3(shoulder.x, shoulder.y + Lift * SpriteStack.TiltScale, 0f);
+        stump.sortingOrder = order;
+        stump.color = new Color(1f, 1f, 1f, alpha);
+        stump.enabled = show && stump.sprite != null && alpha > 0.01f;
+    }
+
+    void UpdateStumpSprite()
+    {
+        string name = CartoonStumps ? StumpSprite + CartoonSuffix : StumpSprite;
+        if (name == shownStump) return;
+        shownStump = name;
+        Sprite sprite = SpriteLibrary.Get(name);
+        foreach (SpriteRenderer stump in stumps)
+        {
+            if (stump == null) continue;
+            stump.sprite = sprite;
+            if (sprite == null) continue;
+            float width = sprite.rect.width / sprite.pixelsPerUnit;
+            stump.transform.localScale = Vector3.one * (config.woundStumpSize / Mathf.Max(0.001f, width)); // Eldeki silahla aynı ölçü
+        }
     }
 
     void PlaceWeapon(Vector2 fist, Vector2 forward, int order, Color tint)
@@ -214,7 +275,9 @@ public class CharacterArmsVisual : MonoBehaviour
         Hand hand = hands[punch.Hand];
         float radians = angle * Mathf.Deg2Rad;
         var forward = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
-        Vector3 fistWorld = hand.Fist.transform.position;
+        Vector3 fistWorld = WoundRules.IsArmSevered(punch.Hand, SeveredArms)
+            ? ShoulderWorld(punch.Hand) + (Vector3)(forward * StumpPatForward) // Kol yok: güdükle vurur
+            : hand.Fist.transform.position;
         Vector2 at = (Vector2)fistWorld + forward * (PieceWorldSize * 0.3f);
         AttackMarkEffect.Spawn(PatEffect, at, config.punchPatSize, forward.x < 0f, PatFrameSeconds);
     }
