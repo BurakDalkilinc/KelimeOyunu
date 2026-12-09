@@ -43,7 +43,7 @@ Claude `/sonraki-adim` ile buradaki ilk işaretlenmemiş görevi alır.
 - [x] Hayalet modu (eleme sonrası izleme): yarı saydam, WASD ile gezer, duvarlar/yaratıklar/tehditler işlemez, hedef alınamaz (yeniden doğuş için bkz. Aşama 4)
 - [x] Maç sonu ekranı: kazanan, yazılan kelimeler listesi, R ile yeniden başlama
 - [x] Piksel sanat görünümü: kodla üretilen 16x16 sprite'lar (`Tools/GeneratePixelArt.py`), Pixel Perfect Camera, piksel yazı tipi (Pixelify Sans). Beğenilmeyen sprite aynı adlı PNG ile değiştirilebilir
-- [ ] **Test:** 3 arkadaş oynadı, notlar `Docs/TEST_NOTLARI.md`'ye yazıldı
+- [x] **Test:** 3 arkadaş oynadı, notlar `Docs/TEST_NOTLARI.md`'ye yazıldı (kullanıcı arkadaşlarıyla düzenli oynuyor, 2026-12-09)
 
 ## Aşama 3 — Online 4–8 kişi
 - [x] Ağ kütüphanesi seçildi ve GDD'ye yazıldı (Netcode for GameObjects, host yetkili)
@@ -52,7 +52,7 @@ Claude `/sonraki-adim` ile buradaki ilk işaretlenmemiş görevi alır.
 - [x] Oyuncu hareketi senkronizasyonu (host yetkili, `AvatarMover`)
 - [x] Yaratık ve tehdit senkronizasyonu (`NetMatchSim`; host tarafı Play'de denendi, iki pencereyle denemesi sürüyor)
 - [x] Kopan oyuncu → bot devralır (host tarafı denendi; gerçek bağlantı kopması iki pencereyle denenecek)
-- [ ] **Test:** Arkadaşlarla kopmadan 10 maç
+- [x] **Test:** Arkadaşlarla kopmadan 10 maç (kullanıcı onayladı, 2026-12-09)
 
 ## Aşama 4 — 20 kişi
 - [x] Lobi 4–20 kişi, eksikler bot (host lobide oyuncu sayısını ayarlar; Steam odası 20 kişi; geç bağlanan reddedilir)
