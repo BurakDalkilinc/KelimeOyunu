@@ -9,7 +9,7 @@ Kısa tut: 1-3 sn ideal.
 
 | # | Olay | Arama (İngilizce) | Dosya adı | Şu an |
 |---|---|---|---|---|
-| 1 | Atom bombası | nuclear explosion | `sfx_atom_bombasi` | siren (ortak) |
+| 1 | Atom bombası | nuclear explosion | `sfx_atom_bombasi` | ✔ eklendi (mp3) |
 | 2 | Tsunami | tsunami wave roar | `sfx_tsunami` | siren (ortak) |
 | 3 | Ejderha | dragon roar | `sfx_ejderha` | siren (ortak) |
 | 4 | Meteor yağmuru | meteor impact | `sfx_meteor_yagmuru` | siren (ortak) |

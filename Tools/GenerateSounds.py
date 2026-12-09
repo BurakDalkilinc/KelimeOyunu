@@ -854,9 +854,9 @@ def main(only=None):
                 write_wav(name, make(random.Random(f"{SEED}-{name}")))
         return
     for name, make in EFFECTS + EMOTE_EFFECTS:
-        # Kenney "Digital Audio" (CC0) .ogg ile değiştirilen sesler yeniden üretilmez:
+        # Elle konmuş sesler (.ogg/.mp3: Kenney CC0, kullanıcının indirdikleri) yeniden üretilmez:
         # aynı adda .wav olursa Resources.Load hangisini alacağını bilemez.
-        if os.path.exists(os.path.join(OUT_DIR, name + ".ogg")):
+        if any(os.path.exists(os.path.join(OUT_DIR, name + ext)) for ext in (".ogg", ".mp3")):
             continue
         write_wav(name, make(random.Random(f"{SEED}-{name}")))
     for name, make in MUSIC:
